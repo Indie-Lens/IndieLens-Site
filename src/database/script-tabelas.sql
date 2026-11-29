@@ -342,6 +342,17 @@ INSERT INTO usuario (id_perfil, nome, email, senha) VALUES
 (3, "DevTeste", "Dev@Teste.com", "123"),
 (4, "StreamerTeste", "indielens.inc@gmail.com", "123");
 
+-- Inserindo streamer de teste (id_streamer = 1).
+-- O front da tela de Jogos usa id_streamer = 1 por padrão (sessionStorage.ID_STREAMER || 1),
+-- e avaliacao_jogo.id_streamer tem FK para streamer.id_streamer. Sem esta linha, qualquer
+-- interação (curtir, lista de desejos, já transmitido, nota) falha com ER_NO_REFERENCED_ROW_2.
+INSERT INTO streamer (id_streamer, id_usuario, nickname, nome_twitch, url_canal) VALUES
+(1, 4, 'StreamerTeste', 'streamerteste', 'https://twitch.tv/streamerteste');
+
+-- Inserindo desenvolvedor de teste vinculado ao usuário DevTeste (id_usuario = 3).
+INSERT INTO desenvolvedor (id_desenvolvedor, id_usuario, nome_studio, url_studio, tipo_jogo) VALUES
+(1, 3, 'Studio Teste', 'https://studioteste.dev', 'Indie');
+
 INSERT INTO notificacao (id_usuario, id_jogo, tipo, titulo, mensagem) VALUES
 (NULL, NULL, 'GLOBAL', 'nova base de dados!', 'teste de atualização da base de dados foi um sucesso!'),
 (1, NULL, 'INDIVIDUAL', 'Notificação individual de teste', 'O teste da notificação individual foi um sucesso!');
