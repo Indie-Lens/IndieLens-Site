@@ -439,8 +439,6 @@
     </script>
 
     <script>
-        const API = 'http://localhost:3333';
-
         const mapaIdJogo = {
             hades: 1,
             stardew: 2,
@@ -510,7 +508,7 @@
             idJogoAtual = mapaIdJogo[jogoAtual];
             if (!idJogoAtual) return;
 
-            fetch(`${API}/avaliacoes/${idStreamer}/${idJogoAtual}`)
+            fetch(`/avaliacoes/${idStreamer}/${idJogoAtual}`)
                 .then(res => res.json())
                 .then(estado => aplicarEstado(estado))
                 .catch(erro => console.log('Erro ao carregar avaliação:', erro));
@@ -519,7 +517,7 @@
         function toggle(tipo) {
             if (!idJogoAtual) return;
 
-            fetch(`${API}/avaliacoes/toggle`, {
+            fetch(`/avaliacoes/toggle`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, tipo })
@@ -548,7 +546,7 @@
 
         function salvarNota() {
             const texto = document.getElementById('textarea-nota').value.trim();
-            fetch(`${API}/avaliacoes/nota`, {
+            fetch(`/avaliacoes/nota`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, notaPessoal: texto })
@@ -558,7 +556,7 @@
         }
 
         function excluirNota() {
-            fetch(`${API}/avaliacoes/nota`, {
+            fetch(`/avaliacoes/nota`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, notaPessoal: '' })
