@@ -71,8 +71,28 @@ function lancamentos(req, res) {
         });
 }
 
+function buscarPorId(req, res) {
+    var idJogo = parseInteiroPositivo(req.params.id, 0, 1);
+    if (!idJogo) {
+        return res.status(400).json({ erro: "id do jogo inválido" });
+    }
+
+    jogoModel.buscarPorId(idJogo)
+        .then(function (jogo) {
+            if (!jogo) {
+                return res.status(404).json({ erro: "Jogo não encontrado" });
+            }
+            res.json(jogo);
+        })
+        .catch(function (erro) {
+            console.error("Erro ao buscar jogo:", erro);
+            res.status(500).json({ erro: erro.sqlMessage || erro.message || "Erro ao buscar jogo" });
+        });
+}
+
 module.exports = {
     listar,
     populares,
-    lancamentos
+    lancamentos,
+    buscarPorId
 };

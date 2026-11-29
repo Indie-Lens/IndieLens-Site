@@ -102,4 +102,27 @@ router.get("/lancamentos", function (req, res) {
     jogoController.lancamentos(req, res);
 });
 
+/**
+ * @swagger
+ * /jogos/{id}:
+ *   get:
+ *     summary: Busca os detalhes de um jogo pelo id no registro mais recente
+ *     tags: [Jogos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID lógico do jogo (id_jogo)
+ *     responses:
+ *       200:
+ *         description: Detalhes do jogo
+ *       404:
+ *         description: Jogo não encontrado
+ */
+router.get("/:id", function (req, res) {
+    jogoController.buscarPorId(req, res);
+});
+
 module.exports = router;

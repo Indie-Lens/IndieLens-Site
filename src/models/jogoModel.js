@@ -350,9 +350,181 @@ async function listarLancamentosPorMes({ mes, ano } = {}) {
     };
 }
 
+async function buscarPorId(idJogo) {
+    const idParsed = Number.parseInt(idJogo, 10);
+    if (!Number.isInteger(idParsed) || idParsed <= 0) {
+        return null;
+    }
+
+    const { idRegistroAtual } = await obterRegistrosReferencia();
+    if (idRegistroAtual === null || idRegistroAtual === undefined) {
+        return null;
+    }
+
+    const sql = `
+        SELECT
+            m.id_jogo AS idJogo,
+            m.nome AS nome,
+            m.desenvolvedor AS desenvolvedor,
+            m.idade_minima AS idadeMinima,
+            m.proprietarios_estimados AS proprietariosEstimados,
+            m.preco AS preco,
+            DATE_FORMAT(m.data_lancamento, '%d/%m/%Y') AS dataLancamento,
+            d.generos AS generos,
+            d.tags AS tags,
+            d.descricao AS descricao,
+            d.categorias AS categorias,
+            aux.site_oficial AS siteOficial,
+            aux.desconto_pct AS descontoPct,
+            mid.imagem_cabecalho AS imagem,
+            COALESCE(mt.peak_CCU, 0) AS peakCcu,
+            ROUND(COALESCE(mt.peak_CCU, 0) / 10, 0) AS avgViewers,
+            mt.avaliacoes_positivas AS avaliacoesPositivas,
+            mt.avaliacoes_negativas AS avaliacoesNegativas,
+            ROUND(
+                COALESCE(
+                    mt.taxa_aprovacao,
+                    (mt.avaliacoes_positivas * 100.0) / NULLIF(mt.avaliacoes_positivas + mt.avaliacoes_negativas, 0),
+                    0
+                ),
+                0
+            ) AS taxaAprovacao,
+            mt.qtd_conquistas AS qtdConquistas,
+            COALESCE(pt.mediana_horas_total, 0) AS horasMedianas,
+            s.suporte_windows AS suporteWindows,
+            s.suporte_MAC AS suporteMac,
+            s.suporte_linux AS suporteLinux,
+            s.idiomas_suportados AS idiomasSuportados
+        FROM jogo_main m
+        LEFT JOIN jogo_detalhes d
+            ON d.id_registro = m.id_registro AND d.id_jogo = m.id_jogo
+        LEFT JOIN jogo_auxiliar aux
+            ON aux.id_jogo = m.id_jogo AND aux.id_registro = m.id_registro
+        LEFT JOIN jogo_midia mid
+            ON mid.id_jogo = m.id_jogo AND mid.id_registro = m.id_registro
+        LEFT JOIN jogo_metricas mt
+            ON mt.id_jogo = m.id_jogo AND mt.id_registro = m.id_registro
+        LEFT JOIN jogo_playtime pt
+            ON pt.id_jogo = m.id_jogo AND pt.id_registro = m.id_registro
+        LEFT JOIN jogo_suporte s
+            ON s.id_jogo = m.id_jogo AND s.id_registro = m.id_registro
+        WHERE m.id_registro = ? AND m.id_jogo = ?
+        LIMIT 1;
+    `;
+
+    const linhas = await database.executar(sql, [idRegistroAtual, idParsed]);
+    if (!linhas || linhas.length === 0) {
+        return null;
+    }
+
+    const rankRows = await database.executar(
+        `SELECT COUNT(*) + 1 AS posicao
+         FROM jogo_metricas
+         WHERE id_registro = ?
+           AND peak_CCU > (
+               SELECT COALESCE(peak_CCU, 0) FROM jogo_metricas
+               WHERE id_registro = ? AND id_jogo = ?
+           );`,
+        [idRegistroAtual, idRegistroAtual, idParsed]
+    );
+    const rank = rankRows && rankRows[0] ? rankRows[0].posicao : null;
+
+    return montarDetalheJogo(linhas[0], rank);
+}
+
+function faixaAprovacaoSteam(taxa, totalAvaliacoes) {
+    if (taxa === null || taxa === undefined || totalAvaliacoes === 0) {
+        return "Sem avaliações";
+    }
+    if (taxa >= 95) return "Extremamente positivo";
+    if (taxa >= 80) return "Muito positivo";
+    if (taxa >= 70) return "Positivo";
+    if (taxa >= 40) return "Neutro";
+    if (taxa >= 20) return "Negativo";
+    return "Muito negativo";
+}
+
+function classificacaoIndicativa(idadeMinima) {
+    if (idadeMinima === null || idadeMinima === undefined) return "—";
+    if (Number(idadeMinima) <= 0) return "Livre";
+    return `${idadeMinima} anos`;
+}
+
+function formatarJogadores(proprietarios) {
+    const n = Number(proprietarios);
+    if (!Number.isFinite(n) || n <= 0) return "—";
+    if (n >= 1000000) {
+        const milhoes = Math.round(n / 1000000);
+        return `${milhoes} milhões+`;
+    }
+    if (n >= 1000) {
+        const milhares = Math.round(n / 1000);
+        return `${milhares} mil+`;
+    }
+    return String(n);
+}
+
+function montarListaPlataformas(suporteWindows, suporteMac, suporteLinux) {
+    const lista = [];
+    if (suporteWindows === 1) lista.push("PC (Windows)");
+    if (suporteMac === 1) lista.push("Mac");
+    if (suporteLinux === 1) lista.push("Linux");
+    return lista;
+}
+
+function montarListaIdiomas(idiomasSuportados) {
+    if (!idiomasSuportados || String(idiomasSuportados).trim() === "") {
+        return [];
+    }
+    return String(idiomasSuportados)
+        .split(",")
+        .map((i) => i.trim())
+        .filter((i) => i !== "");
+}
+
+function montarDetalheJogo(linha, rank) {
+    const positivas = linha.avaliacoesPositivas !== null && linha.avaliacoesPositivas !== undefined
+        ? Number(linha.avaliacoesPositivas) : null;
+    const negativas = linha.avaliacoesNegativas !== null && linha.avaliacoesNegativas !== undefined
+        ? Number(linha.avaliacoesNegativas) : null;
+    const totalAvaliacoes = (positivas || 0) + (negativas || 0);
+    const taxa = linha.taxaAprovacao !== null && linha.taxaAprovacao !== undefined
+        ? Number(linha.taxaAprovacao) : null;
+
+    const precoNumero = linha.preco !== null && linha.preco !== undefined ? Number(linha.preco) : null;
+
+    return {
+        idJogo: linha.idJogo,
+        nome: linha.nome,
+        desenvolvedor: linha.desenvolvedor,
+        descricao: linha.descricao,
+        imagem: linha.imagem,
+        genero: linha.generos,
+        tags: linha.tags,
+        dataLancamento: linha.dataLancamento,
+        siteOficial: linha.siteOficial,
+        qtdConquistas: linha.qtdConquistas,
+        preco: precoNumero,
+        descontoPct: linha.descontoPct,
+        classificacaoIndicativa: classificacaoIndicativa(linha.idadeMinima),
+        jogadoresEstimados: formatarJogadores(linha.proprietariosEstimados),
+        avgViewers: Number(linha.avgViewers) || 0,
+        ccuMedio: Number(linha.peakCcu) || 0,
+        horasMedianas: Number(linha.horasMedianas) || 0,
+        taxaAprovacao: taxa,
+        avaliacaoTexto: faixaAprovacaoSteam(taxa, totalAvaliacoes),
+        avaliacoesPositivas: positivas,
+        avaliacoesNegativas: negativas,
+        rank: rank,
+        plataformas: montarListaPlataformas(linha.suporteWindows, linha.suporteMac, linha.suporteLinux),
+        idiomas: montarListaIdiomas(linha.idiomasSuportados)
+    };
+}
+
 module.exports = {
     obterRegistrosReferencia,
     listarJogos,
     listarPopulares,
-    listarLancamentosPorMes
+    listarLancamentosPorMes,
+    buscarPorId
 };

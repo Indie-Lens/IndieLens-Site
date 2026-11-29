@@ -38,9 +38,9 @@
             </div>
 
             <div class="banner-jogo">
-                <img id="banner-bg" src="../../assets/imgs/Hades.jpg" alt="" class="banner-bg">
+                <img id="banner-bg" src="../../assets/imgs/Logo.jpeg" alt="" class="banner-bg">
                 <div class="banner-conteudo">
-                    <p class="banner-titulo" id="banner-titulo">HADES</p>
+                    <p class="banner-titulo" id="banner-titulo"></p>
                     <div class="banner-desc" id="banner-desc"></div>
                     <div class="banner-streamers" id="banner-streamers"></div>
                     <div>
@@ -200,7 +200,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <p class="reviews-titulo">Veja o que estão falando:</p>
+                            <p class="reviews-titulo" id="reviews-titulo">Veja o que estão falando:</p>
                             <div class="reviews-lista" id="reviews-lista"></div>
                         </div>
 
@@ -229,201 +229,122 @@
     </div>
 
     <script>
-        let jogoAtual = null;
+        const API_BASE = window.location.protocol === "file:" ? "http://localhost:3333" : "";
+        const IMAGEM_FALLBACK = "../../assets/imgs/Logo.jpeg";
 
-        const jogos = {
-            hades: {
-                titulo: 'HADES',
-                banner: '../../assets/imgs/Hades.jpg',
-                desc: 'Desafie o deus da morte em batalhas roguelike frenéticas. Combine armas e habilidades únicas, aprofunde relações com personagens memoráveis e descubra os segredos da família do Olimpo.',
-                streamers: '98% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 44,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'Roguelike, Ação', dev: 'Supergiant Games', lancamento: '17/09/2020',
-                site: 'supergiantgames.com', conquistas: '49',
-                idiomas: ['Inglês', 'Português', 'Espanhol', 'Francês'],
-                plataformas: ['PC', 'PS4/PS5', 'Xbox', 'Nintendo Switch'],
-                avg: '2.400', ccu: '12.000', horas: '48h', classif: '16 anos',
-                avaliacoes: 'Extremamente positivo', jogadores: '4 milhões+',
-                tags: 'Roguelike, Ação, Indie, RPG',
-                revPos: '129.800', revNeg: '2.600', rank: '#1',
-                reviews: [
-                    '"Simplesmente um dos melhores roguelikes que já joguei. A narrativa se mistura perfeitamente com o gameplay e cada run parece diferente."',
-                    '"Excelente para stream. O chat fica engajado o tempo todo, especialmente nas runs mais difíceis. Recomendo muito para streamers."',
-                    '"A trilha sonora, os personagens, o combate... tudo é perfeito. Supergiant acertou em cheio com esse título."'
-                ]
-            },
-            stardew: {
-                titulo: 'STARDEW VALLEY',
-                banner: '../../assets/imgs/StardewValleyBanner.png',
-                desc: 'Gerencie sua fazenda, cultive amizades e explore masmorras em um RPG de simulação relaxante criado inteiramente por uma única pessoa.',
-                streamers: '97% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 24,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'Simulação, RPG', dev: 'ConcernedApe', lancamento: '26/02/2016',
-                site: 'stardewvalley.net', conquistas: '40',
-                idiomas: ['Inglês', 'Português', 'Espanhol', 'Japonês'],
-                plataformas: ['PC', 'PS4/PS5', 'Xbox', 'Switch', 'Mobile'],
-                avg: '1.800', ccu: '8.200', horas: '130h', classif: 'Livre',
-                avaliacoes: 'Extremamente positivo', jogadores: '30 milhões+',
-                tags: 'Fazenda, Simulação, RPG, Relaxante',
-                revPos: '756.600', revNeg: '23.400', rank: '#3',
-                reviews: [
-                    '"Impossível parar de jogar. Cada dia in-game é diferente e a progressão é muito satisfatória."',
-                    '"Perfeito para streams longas e relaxantes. Meu chat adora quando eu faço fazenda e converso."',
-                    '"Um dos jogos mais completos do mercado indie. Vale cada centavo."'
-                ]
-            },
-            hollow: {
-                titulo: 'HOLLOW KNIGHT',
-                banner: '../../assets/imgs/Hollow.jpg',
-                desc: 'Explore um enorme reino de insetos subterrâneo em um metroidvania desafiador com combate preciso, mundo vasto e atmosfera única.',
-                streamers: '95% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 22,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'Metroidvania, Aventura', dev: 'Team Cherry', lancamento: '24/02/2017',
-                site: 'hollowknight.com', conquistas: '63',
-                idiomas: ['Inglês', 'Português', 'Espanhol', 'Francês'],
-                plataformas: ['PC', 'PS4/PS5', 'Xbox', 'Nintendo Switch'],
-                avg: '1.200', ccu: '5.600', horas: '52h', classif: '10 anos',
-                avaliacoes: 'Extremamente positivo', jogadores: '3 milhões+',
-                tags: 'Metroidvania, Plataforma, Indie, Difícil',
-                revPos: '201.400', revNeg: '10.600', rank: '#5',
-                reviews: [
-                    '"Uma obra de arte. O mundo é denso, o combate é preciso e cada nova área é uma descoberta."',
-                    '"Difícil mas completamente justo. Stream perfeita para quem gosta de ver o streamer sofrendo."',
-                    '"O melhor metroidvania indie que existe. Team Cherry entregou um jogo perfeito."'
-                ]
-            },
-            cuphead: {
-                titulo: 'CUPHEAD',
-                banner: '../../assets/imgs/Cuphead.jpg',
-                desc: 'Run-and-gun com arte estilo animação dos anos 30 e chefes extremamente desafiadores. Alta dificuldade com visual único e trilha de jazz ao vivo.',
-                streamers: '93% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 39,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'Ação, Run & Gun', dev: 'Studio MDHR', lancamento: '29/09/2017',
-                site: 'cupheadgame.com', conquistas: '34',
-                idiomas: ['Inglês', 'Português', 'Espanhol'],
-                plataformas: ['PC', 'PS4', 'Xbox', 'Nintendo Switch'],
-                avg: '980', ccu: '3.100', horas: '16h', classif: '12 anos',
-                avaliacoes: 'Muito positivo', jogadores: '6 milhões+',
-                tags: 'Run & Gun, Difícil, Ação, Arte Única',
-                revPos: '91.300', revNeg: '6.900', rank: '#7',
-                reviews: [
-                    '"Visual inacreditável. Cada fase parece um episódio de desenho animado dos anos 30."',
-                    '"Streamer material dos bons. Meu chat enlouquece quando eu bato a cabeça nos chefes."',
-                    '"A trilha sonora de jazz ao vivo é de cair o queixo. Jogo imperdível."'
-                ]
-            },
-            dave: {
-                titulo: 'DAVE THE DIVER',
-                banner: '../../assets/imgs/DaveTheDiver.jpg',
-                desc: 'Mergulhe no oceano de dia capturando peixes e gerencie um restaurante de sushi à noite. Um híbrido casual irresistível com toneladas de conteúdo.',
-                streamers: '96% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 59,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'Aventura, Casual', dev: 'MINTROCKET (Nexon)', lancamento: '28/06/2023',
-                site: 'mintrocket.nexon.com', conquistas: '52',
-                idiomas: ['Inglês', 'Português', 'Coreano', 'Japonês'],
-                plataformas: ['PC', 'PS4/PS5', 'Nintendo Switch'],
-                avg: '1.500', ccu: '6.800', horas: '38h', classif: 'Livre',
-                avaliacoes: 'Extremamente positivo', jogadores: '3 milhões+',
-                tags: 'Casual, Aventura, Culinária, Exploração',
-                revPos: '84.900', revNeg: '3.500', rank: '#4',
-                reviews: [
-                    '"Impossível largar. A loop de mergulhar de dia e servir sushi à noite é viciante demais."',
-                    '"Meu chat amou. Muito carisma, muito conteúdo. Recomendo para qualquer streamer."',
-                    '"Surpreendeu muito. Pensava que era simples mas tem uma profundidade absurda."'
-                ]
-            },
-            celeste: {
-                titulo: 'CELESTE',
-                banner: '../../assets/imgs/celeste-e1534205369647.jpg',
-                desc: 'Ajude Madeline a escalar uma montanha enquanto enfrenta seus próprios medos. Plataforma de precisão com narrativa emocional impactante.',
-                streamers: '99% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 34,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'Plataforma, Indie', dev: 'Maddy Makes Games', lancamento: '25/01/2018',
-                site: 'celestegame.com', conquistas: '25',
-                idiomas: ['Inglês', 'Português', 'Espanhol', 'Francês'],
-                plataformas: ['PC', 'PS4', 'Xbox', 'Nintendo Switch'],
-                avg: '870', ccu: '2.400', horas: '10h', classif: 'Livre',
-                avaliacoes: 'Extremamente positivo', jogadores: '1 milhão+',
-                tags: 'Plataforma, Difícil, Narrativo, Indie',
-                revPos: '101.500', revNeg: '1.000', rank: '#2',
-                reviews: [
-                    '"Chorei jogando. A história é linda e o gameplay é extremamente satisfatório."',
-                    '"O jogo mais bem avaliado do catálogo e merece cada nota. Stream emocionante."',
-                    '"Curto, mas denso. A sensação de superar cada fase é incomparável."'
-                ]
-            },
-            undertale: {
-                titulo: 'UNDERTALE',
-                banner: '../../assets/imgs/tela.jpg',
-                desc: 'RPG onde você não precisa matar ninguém. Cada escolha altera o jogo completamente, revelando narrativas diferentes e fins inesquecíveis.',
-                streamers: '98% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 19,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'RPG, Indie', dev: 'Toby Fox', lancamento: '15/09/2015',
-                site: 'undertale.com', conquistas: '10',
-                idiomas: ['Inglês', 'Português', 'Espanhol', 'Japonês'],
-                plataformas: ['PC', 'PS4', 'Xbox', 'Nintendo Switch'],
-                avg: '1.100', ccu: '4.200', horas: '8h', classif: '10 anos',
-                avaliacoes: 'Extremamente positivo', jogadores: '5 milhões+',
-                tags: 'RPG, Narrativo, Indie, Cult',
-                revPos: '215.600', revNeg: '4.400', rank: '#2',
-                reviews: [
-                    '"Mudou minha visão sobre jogos. Cada decisão tem peso e as reações do chat são impagáveis."',
-                    '"Impossível fazer stream sem spoiler. Mas vale cada momento de reação autêntica."',
-                    '"Toby Fox fez isso sozinho. Incrível do começo ao fim."'
-                ]
-            },
-            deadcells: {
-                titulo: 'DEAD CELLS',
-                banner: '../../assets/imgs/MeninaJogando.jpg',
-                desc: 'Metroidvania roguelike de ação frenética com progressão permanente, combinações de armas infinitas e dificuldade crescente a cada run.',
-                streamers: '94% DOS STREAMERS RECOMENDAM ESSE JOGO',
-                preco: 'R$ 44,99', loja: 'Disponível para comprar em: Steam',
-                genero: 'Roguelike, Metroidvania', dev: 'Motion Twin', lancamento: '07/08/2018',
-                site: 'deadcells.com', conquistas: '60',
-                idiomas: ['Inglês', 'Português', 'Espanhol', 'Francês'],
-                plataformas: ['PC', 'PS4/PS5', 'Xbox', 'Nintendo Switch'],
-                avg: '760', ccu: '2.900', horas: '35h', classif: '16 anos',
-                avaliacoes: 'Muito positivo', jogadores: '5 milhões+',
-                tags: 'Roguelike, Ação, Metroidvania, Difícil',
-                revPos: '136.300', revNeg: '8.700', rank: '#6',
-                reviews: [
-                    '"Cada run é única. A variedade de builds e armas mantém o jogo fresco por horas."',
-                    '"Ótimo para stream. Combate fluido e momentos de adrenalina frequentes."',
-                    '"Motion Twin capricha nas atualizações. O jogo só melhorou desde o lançamento."'
-                ]
+        const idStreamer = sessionStorage.getItem('ID_STREAMER') || 1;
+        let idJogoAtual = null;
+        let notaAtual = '';
+
+        function formatarMilhar(valor) {
+            const n = Number(valor);
+            if (!Number.isFinite(n)) return "—";
+            return n.toLocaleString("pt-BR");
+        }
+
+        function formatarCompacto(valor) {
+            const n = Number(valor) || 0;
+            if (n >= 1000) {
+                return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
             }
-        };
+            return Math.round(n).toString();
+        }
+
+        function formatarPreco(preco, descontoPct) {
+            const n = Number(preco);
+            if (!Number.isFinite(n) || n <= 0) return "Gratuito";
+            if (Number(descontoPct) > 0) {
+                const comDesconto = n * (1 - Number(descontoPct) / 100);
+                return "R$ " + comDesconto.toFixed(2).replace(".", ",") + " (-" + descontoPct + "%)";
+            }
+            return "R$ " + n.toFixed(2).replace(".", ",");
+        }
+
+        function resolverImagem(url) {
+            if (typeof url !== "string" || url.trim() === "") return IMAGEM_FALLBACK;
+            const limpa = url.trim();
+            const lower = limpa.toLowerCase();
+            if (lower.startsWith("javascript:") || lower.startsWith("data:")) return IMAGEM_FALLBACK;
+            return limpa;
+        }
+
+        function aplicarJogo(j) {
+            document.title = (j.nome || "Jogo") + ' | INDIE LENS';
+            document.getElementById('titulo-pagina').textContent = j.nome || "—";
+
+            const bannerBg = document.getElementById('banner-bg');
+            bannerBg.src = resolverImagem(j.imagem);
+            bannerBg.onerror = function () { this.onerror = null; this.src = IMAGEM_FALLBACK; };
+
+            document.getElementById('banner-titulo').textContent = (j.nome || "").toUpperCase();
+            document.getElementById('banner-desc').textContent = j.descricao || "";
+
+            const taxa = Number(j.taxaAprovacao);
+            document.getElementById('banner-streamers').textContent =
+                Number.isFinite(taxa) ? taxa + "% DE APROVAÇÃO ENTRE OS JOGADORES" : "";
+
+            document.getElementById('banner-preco').textContent = formatarPreco(j.preco, j.descontoPct);
+            document.getElementById('banner-loja').textContent = "Disponível para comprar em: Steam";
+
+            document.getElementById('info-titulo').textContent = j.nome || "—";
+            document.getElementById('info-genero').textContent = j.genero || "—";
+            document.getElementById('info-dev').textContent = j.desenvolvedor || "—";
+            document.getElementById('info-lancamento').textContent = j.dataLancamento || "—";
+
+            const site = document.getElementById('info-site');
+            if (j.siteOficial) {
+                const href = /^https?:\/\//i.test(j.siteOficial) ? j.siteOficial : 'https://' + j.siteOficial;
+                site.textContent = j.siteOficial.replace(/^https?:\/\//i, "");
+                site.href = href;
+            } else {
+                site.textContent = "—";
+                site.removeAttribute("href");
+            }
+
+            document.getElementById('info-conquistas').textContent =
+                (j.qtdConquistas === null || j.qtdConquistas === undefined) ? "—" : j.qtdConquistas;
+            document.getElementById('info-classif').textContent = j.classificacaoIndicativa || "—";
+            document.getElementById('info-avaliacoes').textContent = j.avaliacaoTexto || "—";
+            document.getElementById('info-jogadores').textContent = j.jogadoresEstimados || "—";
+            document.getElementById('info-tags').textContent = j.tags || "—";
+
+            document.getElementById('info-avg').textContent = formatarCompacto(j.avgViewers);
+            document.getElementById('info-ccu').textContent = formatarCompacto(j.ccuMedio);
+            document.getElementById('info-horas').textContent = (Number(j.horasMedianas) || 0) + "h";
+
+            const idiomas = Array.isArray(j.idiomas) ? j.idiomas : [];
+            document.getElementById('info-idiomas-lista').innerHTML =
+                idiomas.length ? idiomas.map(i => `<p>${i}</p>`).join("") : "<p>—</p>";
+
+            const plataformas = Array.isArray(j.plataformas) ? j.plataformas : [];
+            document.getElementById('info-plataformas-lista').innerHTML =
+                plataformas.length ? plataformas.map(p => `<p>${p}</p>`).join("") : "<p>—</p>";
+
+            document.getElementById('rev-pos').textContent =
+                (j.avaliacoesPositivas === null || j.avaliacoesPositivas === undefined) ? "—" : formatarMilhar(j.avaliacoesPositivas);
+            document.getElementById('rev-neg').textContent =
+                (j.avaliacoesNegativas === null || j.avaliacoesNegativas === undefined) ? "—" : formatarMilhar(j.avaliacoesNegativas);
+            document.getElementById('rev-rank').textContent = j.rank ? ("#" + j.rank) : "—";
+
+            document.getElementById('reviews-lista').innerHTML = "";
+            document.getElementById('reviews-titulo').style.display = "none";
+        }
 
         function carregarJogo(id) {
-            const j = jogos[id] || jogos['hades'];
-            document.title = j.titulo + ' | INDIE LENS';
-            document.getElementById('titulo-pagina').textContent    = j.titulo;
-            document.getElementById('banner-bg').src                = j.banner;
-            document.getElementById('banner-titulo').textContent    = j.titulo;
-            document.getElementById('banner-desc').textContent      = j.desc;
-            document.getElementById('banner-streamers').textContent = j.streamers;
-            document.getElementById('banner-preco').textContent     = j.preco;
-            document.getElementById('banner-loja').textContent      = j.loja;
-            document.getElementById('info-titulo').textContent      = j.titulo.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-            document.getElementById('info-genero').textContent      = j.genero;
-            document.getElementById('info-dev').textContent         = j.dev;
-            document.getElementById('info-lancamento').textContent  = j.lancamento;
-            document.getElementById('info-site').textContent        = j.site;
-            document.getElementById('info-site').href               = 'https://' + j.site;
-            document.getElementById('info-conquistas').textContent  = j.conquistas;
-            document.getElementById('info-classif').textContent     = j.classif;
-            document.getElementById('info-avaliacoes').textContent  = j.avaliacoes;
-            document.getElementById('info-jogadores').textContent   = j.jogadores;
-            document.getElementById('info-tags').textContent        = j.tags;
-            document.getElementById('info-avg').textContent         = j.avg;
-            document.getElementById('info-ccu').textContent         = j.ccu;
-            document.getElementById('info-horas').textContent       = j.horas;
-            document.getElementById('info-idiomas-lista').innerHTML    = j.idiomas.map(i => `<p>${i}</p>`).join('');
-            document.getElementById('info-plataformas-lista').innerHTML = j.plataformas.map(p => `<p>${p}</p>`).join('');
-            document.getElementById('rev-pos').textContent  = j.revPos;
-            document.getElementById('rev-neg').textContent  = j.revNeg;
-            document.getElementById('rev-rank').textContent = j.rank;
-            document.getElementById('reviews-lista').innerHTML = j.reviews.map(r => `<div class="review-card"><p>${r}</p></div>`).join('');
+            fetch(API_BASE + "/jogos/" + encodeURIComponent(id))
+                .then(res => {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .then(j => {
+                    idJogoAtual = j.idJogo;
+                    aplicarJogo(j);
+                    carregarEstado();
+                })
+                .catch(erro => {
+                    console.error("Erro ao carregar jogo:", erro);
+                    document.getElementById('titulo-pagina').textContent = "Jogo não encontrado";
+                });
         }
 
         function mostrarAba(aba) {
@@ -432,27 +353,6 @@
             document.getElementById('btn-sobre').classList.toggle('active',   aba === 'sobre');
             document.getElementById('btn-reviews').classList.toggle('active', aba === 'reviews');
         }
-
-        const params = new URLSearchParams(window.location.search);
-        jogoAtual = params.get('jogo') || 'hades';
-        carregarJogo(jogoAtual);
-    </script>
-
-    <script>
-        const mapaIdJogo = {
-            hades: 1,
-            stardew: 2,
-            hollow: 3,
-            cuphead: 4,
-            dave: 5,
-            celeste: 6,
-            undertale: 7,
-            deadcells: 8
-        };
-
-        const idStreamer = sessionStorage.getItem('ID_STREAMER') || 1;
-        let idJogoAtual = null;
-        let notaAtual = '';
 
         function aplicarEstado(estado) {
             const curtido   = estado.curtido == 1;
@@ -505,10 +405,9 @@
         }
 
         function carregarEstado() {
-            idJogoAtual = mapaIdJogo[jogoAtual];
             if (!idJogoAtual) return;
 
-            fetch(`/avaliacoes/${idStreamer}/${idJogoAtual}`)
+            fetch(`${API_BASE}/avaliacoes/${idStreamer}/${idJogoAtual}`)
                 .then(res => res.json())
                 .then(estado => aplicarEstado(estado))
                 .catch(erro => console.log('Erro ao carregar avaliação:', erro));
@@ -517,7 +416,7 @@
         function toggle(tipo) {
             if (!idJogoAtual) return;
 
-            fetch(`/avaliacoes/toggle`, {
+            fetch(`${API_BASE}/avaliacoes/toggle`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, tipo })
@@ -545,8 +444,9 @@
         }
 
         function salvarNota() {
+            if (!idJogoAtual) return;
             const texto = document.getElementById('textarea-nota').value.trim();
-            fetch(`/avaliacoes/nota`, {
+            fetch(`${API_BASE}/avaliacoes/nota`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, notaPessoal: texto })
@@ -556,7 +456,8 @@
         }
 
         function excluirNota() {
-            fetch(`/avaliacoes/nota`, {
+            if (!idJogoAtual) return;
+            fetch(`${API_BASE}/avaliacoes/nota`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, notaPessoal: '' })
@@ -573,7 +474,15 @@
             if (e.key === 'Escape') fecharModalNota();
         });
 
-        carregarEstado();
+        (function iniciar() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) {
+                document.getElementById('titulo-pagina').textContent = "Jogo não informado";
+                return;
+            }
+            carregarJogo(id);
+        })();
     </script>
 
     <script>
@@ -587,4 +496,20 @@
     </script>
     <script src="./JS/global.js"></script>
 </body>
+
+<script>
+    function abrirMenuMobile() {
+        const sidebar = document.querySelector("#sidebar .left-container");
+        const fundo = document.querySelector("#sidebar .fundo-menu");
+        sidebar?.classList.add("menu-aberto");
+        fundo?.classList.add("menu-aberto");
+    }
+
+    function fecharMenuMobile() {
+        const sidebar = document.querySelector("#sidebar .left-container");
+        const fundo = document.querySelector("#sidebar .fundo-menu");
+        sidebar?.classList.remove("menu-aberto");
+        fundo?.classList.remove("menu-aberto");
+    }
+</script>
 </html>
