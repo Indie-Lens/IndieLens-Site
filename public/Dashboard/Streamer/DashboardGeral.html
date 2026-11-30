@@ -162,9 +162,8 @@
         Chart.defaults.color = '#8c8d9e';
         Chart.defaults.font.family = 'Inter, sans-serif';
         const corRoxo = '#9749e0', corVerde = '#9cff00', corBorda = '#222330', corCinza = '#8c8d9e';
-        const API = 'http://localhost:3333';
 
-        fetch(`${API}/dashboard/grafico/ccu`)
+        fetch(`/dashboard/grafico/ccu`)
             .then(res => res.json())
             .then(dados => {
                 new Chart(document.getElementById('graficoCcuConcorrencia'), {
@@ -208,7 +207,7 @@
             })
             .catch(e => console.log('Erro gráfico CCU:', e));
 
-        fetch(`${API}/dashboard/grafico/tags`)
+        fetch(`/dashboard/grafico/tags`)
             .then(res => res.json())
             .then(dados => {
                 new Chart(document.getElementById('graficoTags'), {
@@ -235,7 +234,7 @@
             })
             .catch(e => console.log('Erro gráfico Tags:', e));
 
-        fetch(`${API}/dashboard/grafico/engajamento`)
+        fetch(`/dashboard/grafico/engajamento`)
             .then(res => res.json())
             .then(dados => {
                 new Chart(document.getElementById('graficoEngajamento'), {
@@ -380,7 +379,7 @@
             document.getElementById('modalLista').innerHTML = '<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">Carregando...</p>';
             document.getElementById('modalJogos').classList.add('ativo');
 
-            fetch(`${API}/dashboard/lista/${tipo}`)
+            fetch(`/dashboard/lista/${tipo}`)
                 .then(res => res.json())
                 .then(jogos => {
                     if (!jogos.length) {
@@ -417,7 +416,7 @@
         });
 
         function carregarDestaque() {
-            fetch(`${API}/dashboard/destaque`)
+            fetch(`/dashboard/destaque`)
                 .then(res => res.json())
                 .then(j => {
                     if (!j || !j.nome) return;
@@ -435,7 +434,7 @@
         }
 
         function carregarIndicadores() {
-            fetch(`${API}/dashboard/indicadores`)
+            fetch(`/dashboard/indicadores`)
                 .then(res => res.json())
                 .then(d => {
                     const kpis = document.querySelectorAll('.linha-kpis .kpi-valor');

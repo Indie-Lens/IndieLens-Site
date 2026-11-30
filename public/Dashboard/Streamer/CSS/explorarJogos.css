@@ -393,13 +393,65 @@ body {
         flex-wrap: wrap;
     }
 
+    .input-grupo {
+        flex: 1 1 100%;
+    }
+
+    .select-grupo {
+        flex: 1 1 calc(50% - 6px);
+        min-width: 0;
+    }
+
     .grid-jogos {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .container > .sidebar {
+        display: none;
+    }
+
+    .conteudo-principal {
+        padding: 20px 18px 24px 18px;
+    }
+
+    .cabecalho-pagina {
+        padding-left: 44px;
+    }
+
+    .cabecalho-pagina h1 {
+        font-size: 1.25rem;
+    }
+
+    .acoes-usuario {
+        gap: 12px;
+    }
+
+    .perfil .nome {
+        display: none;
     }
 }
 
 @media (max-width: 540px) {
     .grid-jogos {
         grid-template-columns: 1fr;
+    }
+
+    .select-grupo {
+        flex: 1 1 100%;
+    }
+
+    .cabecalho-pagina {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .cabecalho-pagina p {
+        display: none;
+    }
+
+    .card-capa {
+        height: 160px;
     }
 }

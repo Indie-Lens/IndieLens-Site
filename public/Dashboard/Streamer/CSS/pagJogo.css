@@ -686,3 +686,213 @@ body {
 .btn-modal-excluir:hover {
     background-color: rgba(220, 38, 38, 0.1);
 }
+
+@media (max-width: 1024px) {
+    .banner-jogo {
+        height: 60vh;
+        min-height: 360px;
+    }
+
+    .banner-conteudo {
+        width: 60%;
+        padding-right: 30px;
+    }
+
+    .banner-desc {
+        width: 80%;
+    }
+
+    .banner-titulo {
+        font-size: 30px;
+    }
+
+    .container-sobre {
+        width: 92%;
+    }
+
+    .cards {
+        flex-wrap: wrap;
+    }
+
+    .card01,
+    .card02,
+    .card04-dashboard {
+        width: calc(50% - 10px);
+    }
+
+    .reviews-lista {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .container > .sidebar {
+        display: none;
+    }
+
+    .cabecalho-topo {
+        padding: 14px 18px 14px 60px;
+    }
+
+    .cabecalho-topo h1 {
+        font-size: 1.05rem;
+    }
+
+    .acoes-usuario {
+        gap: 12px;
+    }
+
+    .perfil .nome {
+        display: none;
+    }
+
+    .banner-jogo {
+        height: auto;
+        min-height: 0;
+        align-items: stretch;
+    }
+
+    .banner-conteudo {
+        width: 100%;
+        height: auto;
+        align-items: flex-start;
+        text-align: left;
+        padding: 24px 18px 28px;
+        gap: 12px;
+    }
+
+    .banner-desc {
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .banner-titulo {
+        font-size: 26px;
+    }
+
+    .banner-preco-valor {
+        font-size: 24px;
+    }
+
+    .barra-acoes {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 18px;
+    }
+
+    .acoes-grupo {
+        flex-wrap: wrap;
+        justify-content: stretch;
+    }
+
+    .btn-acao,
+    .btn-acao-nota {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .container-sobre-jogo {
+        padding: 20px 0 30px;
+    }
+
+    .container-sobre {
+        width: 92%;
+    }
+
+    .opcoes-buttons {
+        height: 46px;
+    }
+
+    .btn-opcao {
+        flex: 1;
+        width: auto;
+        font-size: 16px;
+    }
+
+    .container-informacoes {
+        padding: 20px;
+        gap: 24px;
+    }
+
+    .cards {
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .card01,
+    .card02,
+    .card04-dashboard {
+        width: 100%;
+    }
+
+    .div-infos {
+        white-space: normal;
+    }
+
+    .card-suporte {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .card-suporte .separador-vertical {
+        display: none;
+    }
+
+    .card04 {
+        width: calc(50% - 8px);
+    }
+
+    .reviews-topo {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .reviews-stats {
+        gap: 30px;
+    }
+
+    .rank {
+        padding-right: 0;
+    }
+
+    .reviews-lista {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .cabecalho-topo {
+        padding: 12px 14px 12px 56px;
+    }
+
+    .cabecalho-topo p {
+        display: none;
+    }
+
+    .banner-titulo {
+        font-size: 22px;
+    }
+
+    .btn-opcao {
+        font-size: 14px;
+    }
+
+    .card-suporte .card04 {
+        width: 100%;
+    }
+
+    .reviews-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .modal-nota {
+        padding: 18px;
+    }
+
+    .modal-nota-acoes {
+        flex-wrap: wrap;
+    }
+}
