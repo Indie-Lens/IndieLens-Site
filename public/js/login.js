@@ -1,9 +1,56 @@
 const ROTAS_POR_PERFIL = {
-    1: "Dashboard/Streamer/DashboardGeral.html",
-    2: "Dashboard/LeadGame/dashPrincipalLead.html",
-    3: "Dashboard/LeadGame/dashPrincipalLead.html",
-    4: "Dashboard/Streamer/DashboardGeral.html"
+    STREAMER: "Dashboard/Streamer/DashboardGeral.html",
+    LEAD: "Dashboard/LeadGame/dashPrincipalLead.html"
 };
+
+const MAPA_PERFIL_LOGIN = {
+    STREAMER: "STREAMER",
+    LEAD: "LEAD",
+    "1": "STREAMER",
+    "4": "STREAMER",
+    "2": "LEAD",
+    "3": "LEAD"
+};
+
+function normalizarPerfilLogin(valor) {
+    if (valor === undefined || valor === null) return null;
+    const chave = String(valor).trim().toUpperCase();
+    return MAPA_PERFIL_LOGIN[chave] || null;
+}
+
+function salvarSessaoUsuario(json, tipoUsuario) {
+    const chavesLimpar = [
+        "ID_USUARIO",
+        "NOME_USUARIO",
+        "EMAIL_USUARIO",
+        "PERFIL_USUARIO",
+        "ID_STREAMER",
+        "NICKNAME_STREAMER",
+        "TWITCH_STREAMER",
+        "URL_CANAL_STREAMER",
+        "ID_CORPORACAO",
+        "NOME_ESTUDIO",
+        "URL_ESTUDIO",
+        "TIPO_JOGO"
+    ];
+    chavesLimpar.forEach(function (chave) {
+        sessionStorage.removeItem(chave);
+    });
+
+    sessionStorage.ID_USUARIO = String(json.id);
+    sessionStorage.NOME_USUARIO = json.nome || "";
+    sessionStorage.EMAIL_USUARIO = json.email || "";
+    sessionStorage.PERFIL_USUARIO = tipoUsuario;
+
+    if (json.idStreamer) sessionStorage.ID_STREAMER = String(json.idStreamer);
+    if (json.nickname) sessionStorage.NICKNAME_STREAMER = json.nickname;
+    if (json.nomeTwitch) sessionStorage.TWITCH_STREAMER = json.nomeTwitch;
+    if (json.urlCanal) sessionStorage.URL_CANAL_STREAMER = json.urlCanal;
+    if (json.idCorporacao) sessionStorage.ID_CORPORACAO = String(json.idCorporacao);
+    if (json.nomeEstudio) sessionStorage.NOME_ESTUDIO = json.nomeEstudio;
+    if (json.urlEstudio) sessionStorage.URL_ESTUDIO = json.urlEstudio;
+    if (json.tipoJogo) sessionStorage.TIPO_JOGO = json.tipoJogo;
+}
 
 document.addEventListener("DOMContentLoaded", function () {
     const inputs = [document.getElementById("email_input"), document.getElementById("senha_input")];
@@ -97,12 +144,12 @@ function entrar() {
     }).then(function (resposta) {
         if (resposta.ok) {
             return resposta.json().then(function (json) {
-                const perfilNum = Number(json.perfil);
-                const destino = ROTAS_POR_PERFIL[perfilNum];
+                const tipoUsuario = normalizarPerfilLogin(json.tipoUsuario ?? json.perfil);
+                const destino = tipoUsuario ? ROTAS_POR_PERFIL[tipoUsuario] : null;
 
                 if (!destino) {
                     exibirFeedbackLogin(
-                        `Perfil de usuário (${json.perfil}) não reconhecido para acesso.`,
+                        `Perfil de usuário (${json.tipoUsuario ?? json.perfil}) não reconhecido para acesso.`,
                         "erro"
                     );
                     if (botao) {
@@ -112,10 +159,7 @@ function entrar() {
                     return;
                 }
 
-                sessionStorage.ID_USUARIO = json.id;
-                sessionStorage.NOME_USUARIO = json.nome;
-                sessionStorage.EMAIL_USUARIO = json.email;
-                sessionStorage.PERFIL_USUARIO = String(perfilNum);
+                salvarSessaoUsuario(json, tipoUsuario);
 
                 exibirFeedbackLogin("Login realizado com sucesso! Redirecionando...", "sucesso");
                 setTimeout(function () {

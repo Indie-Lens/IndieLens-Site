@@ -1,11 +1,26 @@
+function normalizarPerfilSidebar(valor) {
+    const chave = String(valor || '').trim().toUpperCase();
+    if (chave === 'STREAMER' || chave === '4' || chave === '1') return 'STREAMER';
+    if (chave === 'LEAD' || chave === '3' || chave === '2') return 'LEAD';
+    return '';
+}
+
 (function verificarAcessoPerfil() {
     try {
-        const perfil = String(sessionStorage.getItem('PERFIL_USUARIO') || '').trim();
+        const idUsuario = String(sessionStorage.getItem('ID_USUARIO') || '').trim();
+        const perfil = normalizarPerfilSidebar(sessionStorage.getItem('PERFIL_USUARIO'));
         const path = window.location.pathname.toLowerCase();
 
-        if (perfil === '4' && (path.includes('/dashboard/leadgame/') || path.includes('/dashboard/desenvolvedor/'))) {
+        if (!idUsuario || !perfil) {
+            if (window.location.protocol !== 'file:' && path.includes('/dashboard/')) {
+                window.location.replace('/login.html');
+            }
+            return;
+        }
+
+        if (perfil === 'STREAMER' && (path.includes('/dashboard/leadgame/') || path.includes('/dashboard/desenvolvedor/'))) {
             window.location.replace('/Dashboard/Streamer/DashboardGeral.html');
-        } else if (perfil === '3' && path.includes('/dashboard/streamer/')) {
+        } else if (perfil === 'LEAD' && path.includes('/dashboard/streamer/')) {
             window.location.replace('/Dashboard/LeadGame/dashPrincipalLead.html');
         }
     } catch (erro) {
@@ -14,8 +29,10 @@
 })();
 
 const ROTULOS_PERFIL_SIDEBAR = {
-    '1': 'Teste',
-    '2': 'Admin',
+    STREAMER: 'Streamer',
+    LEAD: 'Lead Game',
+    '1': 'Streamer',
+    '2': 'Lead Game',
     '3': 'Lead Game',
     '4': 'Streamer'
 };
@@ -67,14 +84,24 @@ window.atualizarUsuarioSidebar = (escopo = document) => {
             }
         });
 
+        const perfilNormalizado = normalizarPerfilSidebar(perfil);
         raiz.querySelectorAll('.btn-perfil').forEach((botao) => {
             if (!botao.getAttribute('onclick') && !botao.dataset.perfilBound) {
                 botao.dataset.perfilBound = '1';
                 botao.addEventListener('click', () => {
-                    const destino = (perfil === '4' || currentPath.includes('/dashboard/streamer/'))
+                    const destino = (perfilNormalizado === 'STREAMER' || currentPath.includes('/dashboard/streamer/'))
                         ? '/Dashboard/Streamer/Perfil.html'
                         : '/Dashboard/Desenvolvedor/Perfil.html';
                     window.location.href = destino;
+                });
+            }
+        });
+
+        raiz.querySelectorAll('.opcao[href$="index.html"]').forEach((linkSair) => {
+            if (!linkSair.dataset.logoutBound) {
+                linkSair.dataset.logoutBound = '1';
+                linkSair.addEventListener('click', () => {
+                    sessionStorage.clear();
                 });
             }
         });

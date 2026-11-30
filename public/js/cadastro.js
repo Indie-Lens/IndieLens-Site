@@ -2,6 +2,26 @@
 let listaNumeros = ["1","2","3","4","5","6","7","8","9","0"];
 let listaEspeciais = ["!","@","#","$","%","¨","&","*","(",")","_","-","=","+","{","[","´","`","]","}",`"`,"^","~","|",`\``,",","<",">",":",";","?","/","°","¹","²","³","£","¢","¬","§","ª","º"];
 
+document.addEventListener("DOMContentLoaded", function () {
+    ["nome_input", "email_input", "senha_input", "confirmacao_senha_input"].forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                cadastrar();
+            }
+        });
+    });
+});
+
+function normalizarTipoCadastro(valor) {
+    const chave = String(valor || "").trim().toUpperCase();
+    if (chave === "STREAMER" || chave === "4" || chave === "1") return "STREAMER";
+    if (chave === "LEAD" || chave === "3" || chave === "2") return "LEAD";
+    return null;
+}
+
 function cadastrar(){
     let nome = nome_input.value.trim();
     let email = email_input.value.trim();
@@ -9,16 +29,15 @@ function cadastrar(){
     let senhaConfirmacao = confirmacao_senha_input.value;
 
     let radioSelecionado = document.querySelector('input[name="tipo_usuario"]:checked');
-    if (!radioSelecionado) {
+    let tipoUsuario = normalizarTipoCadastro(radioSelecionado && radioSelecionado.value);
+    if (!tipoUsuario) {
         alert("Selecione um tipo de perfil (Streamer ou Lead Game) antes de continuar.");
         return;
     }
 
-    let perfil = radioSelecionado.value;
-
     //validações simples
-    let nomeValido = (nome.length >= 1 && nome.length <= 50) ? true : false;
-    let senhasValidas = (senha === senhaConfirmacao) ? true : false;
+    let nomeValido = nome.length >= 1 && nome.length <= 50;
+    let senhasValidas = senha === senhaConfirmacao;
 
     esconderErros();
 
@@ -30,7 +49,8 @@ function cadastrar(){
     let emailValido = validarEmail(email);
 
     // MOSTRA O ERRO DA SENHA
-    if(!validarSenha(senha)){
+    let senhaValida = validarSenha(senha);
+    if(!senhaValida){
         exibirErro("senha");
     }
 
@@ -39,15 +59,19 @@ function cadastrar(){
         exibirErro("distintas");
     }
 
-    if(nomeValido && emailValido && validarSenha(senha) && senhasValidas){
-        sessionStorage.setItem("cadastro", JSON.stringify({ nome, email, senha, perfil }));
+    if(nomeValido && emailValido && senhaValida && senhasValidas){
+        sessionStorage.setItem("cadastro", JSON.stringify({
+            nome,
+            email,
+            senha,
+            tipoUsuario,
+            perfil: tipoUsuario
+        }));
 
-        window.location.href = perfil === "4"
+        window.location.href = tipoUsuario === "STREAMER"
             ? "cadastro2-streamer.html"
             : "cadastro2-desenvolvedor.html";
     }
-
-
 }
 
 function validarNulo(input){
@@ -59,7 +83,7 @@ function validarNulo(input){
 }
 
 function validarSenha(senha){
-    if(validarNulo(senha)){return false;}
+    if(validarNulo(senha) || senha.length > 45){return false;}
 
     let maiuscula = false, minuscula = false, especial = false, numero = false;
 
@@ -97,28 +121,19 @@ function validarSenha(senha){
 }
 
 function validarEmail(email){
-    if(validarNulo(email)){
+    if(validarNulo(email) || email.length > 100 || /\s/.test(email)){
         exibirErro("email");
         return false;
     }
 
-    let especial = false, pontoDepois = false;
+    let indiceArroba = email.indexOf("@");
+    let pontoDepois = indiceArroba > 0 && email.indexOf(".", indiceArroba) > indiceArroba + 1;
 
-    if (email.indexOf("@") != -1) {
-        especial = true;
-        let posicaoPonto = email.indexOf(".", email.indexOf("@"));
-
-        if(posicaoPonto != -1){
-            pontoDepois = true;
-        }
-    }  
-
-    if (especial && pontoDepois){
-        return true
-    } else {
-        exibirErro("email");
+    if (pontoDepois){
+        return true;
     }
 
+    exibirErro("email");
     return false;
 }
 
@@ -141,7 +156,7 @@ function exibirErro(campo){
 
         case "senha" :
             document.getElementById("erro_senha").style.display = "block";
-            document.querySelector("#erro_senha .mensagem-erro").innerText = "Senha inválida";
+            document.querySelector("#erro_senha .mensagem-erro").innerText = "Use maiúscula, minúscula, número e símbolo (máx. 45)";
             break;
 
         case "distintas" : 

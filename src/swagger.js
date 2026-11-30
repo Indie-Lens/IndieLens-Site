@@ -50,8 +50,14 @@ const opcoes = {
                     properties: {
                         nomeServer: { type: "string", example: "Ana Silva" },
                         emailServer: { type: "string", format: "email", example: "ana@email.com" },
-                        tipoServer: { type: "integer", example: 2 },
-                        senhaServer: { type: "string", format: "password" }
+                        tipoServer: { type: "string", enum: ["STREAMER", "LEAD"], example: "STREAMER" },
+                        senhaServer: { type: "string", format: "password" },
+                        nicknameServer: { type: "string", example: "AnaPlays" },
+                        nomeTwitchServer: { type: "string", example: "anaplays" },
+                        urlCanalServer: { type: "string", example: "twitch.tv/anaplays" },
+                        nomeEstudioServer: { type: "string", example: "Studio Indie" },
+                        urlEstudioServer: { type: "string", example: "studioindie.com" },
+                        tipoJogoServer: { type: "string", example: "RPG" }
                     }
                 },
                 Credenciais: {
@@ -66,9 +72,12 @@ const opcoes = {
                     type: "object",
                     properties: {
                         id: { type: "integer", example: 12 },
-                        perfil: { type: "integer", example: 2 },
+                        tipoUsuario: { type: "string", enum: ["STREAMER", "LEAD"], example: "STREAMER" },
+                        perfil: { type: "string", enum: ["STREAMER", "LEAD"], example: "STREAMER" },
                         nome: { type: "string", example: "Ana Silva" },
-                        email: { type: "string", format: "email", example: "ana@email.com" }
+                        email: { type: "string", format: "email", example: "ana@email.com" },
+                        idStreamer: { type: "integer", nullable: true, example: 3 },
+                        idCorporacao: { type: "integer", nullable: true, example: null }
                     }
                 },
                 SimulacaoInput: {

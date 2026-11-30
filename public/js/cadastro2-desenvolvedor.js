@@ -5,6 +5,11 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
+    if (cadastroSalvo.tipoUsuario !== "LEAD") {
+        window.location.href = "cadastro2-streamer.html";
+        return;
+    }
+
     const form = document.getElementById("form-desenvolvedor");
     if (!form) return;
 
@@ -26,7 +31,12 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        if (!validarUrlSemProtocolo(urlEstudio)) {
+        if (nomeEstudio.length > 45 || tipoJogo.length > 45) {
+            exibirFeedback(feedbackEl, "Nome do estúdio e tipo de jogo devem ter no máximo 45 caracteres.", "erro");
+            return;
+        }
+
+        if (!validarUrlSemProtocolo(urlEstudio) || urlEstudio.length > 245) {
             exibirFeedback(
                 feedbackEl,
                 "Informe uma URL do estúdio válida, sem espaços e contendo ponto (ex: meu-estudio.com).",
@@ -47,15 +57,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 body: JSON.stringify({
                     nomeServer: cadastroSalvo.nome,
                     emailServer: cadastroSalvo.email,
-                    tipoServer: Number(cadastroSalvo.perfil),
-                    senhaServer: cadastroSalvo.senha
+                    tipoServer: cadastroSalvo.tipoUsuario,
+                    senhaServer: cadastroSalvo.senha,
+                    nomeEstudioServer: nomeEstudio,
+                    urlEstudioServer: urlEstudio,
+                    tipoJogoServer: tipoJogo
                 })
             });
 
             if (resposta.ok) {
                 sessionStorage.removeItem("cadastro");
                 exibirFeedback(feedbackEl, "Cadastro realizado com sucesso! Redirecionando para o login...", "sucesso");
-                window.location.href = "login.html";
+                setTimeout(function () {
+                    window.location.href = "login.html";
+                }, 600);
                 return;
             }
 
@@ -73,16 +88,24 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+function normalizarTipoEtapa1(valor) {
+    const chave = String(valor || "").trim().toUpperCase();
+    if (chave === "STREAMER" || chave === "4" || chave === "1") return "STREAMER";
+    if (chave === "LEAD" || chave === "3" || chave === "2") return "LEAD";
+    return null;
+}
+
 function lerCadastroEtapa1() {
     const raw = sessionStorage.getItem("cadastro");
     if (!raw) return null;
 
     try {
         const dados = JSON.parse(raw);
-        if (!dados || !dados.nome || !dados.email || !dados.senha || !dados.perfil) {
+        const tipoUsuario = normalizarTipoEtapa1(dados && (dados.tipoUsuario || dados.perfil));
+        if (!dados || !dados.nome || !dados.email || !dados.senha || !tipoUsuario) {
             return null;
         }
-        return dados;
+        return { ...dados, tipoUsuario };
     } catch (e) {
         return null;
     }

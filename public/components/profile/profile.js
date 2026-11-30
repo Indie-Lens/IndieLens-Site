@@ -8,6 +8,8 @@ function obterDadosSessaoPerfil(page) {
     const nomeSessao = (sessionStorage.getItem('NOME_USUARIO') || '').trim();
     const emailSessao = (sessionStorage.getItem('EMAIL_USUARIO') || '').trim();
     const avatarSessao = (sessionStorage.getItem('AVATAR_USUARIO') || '').trim();
+    const twitchSessao = (sessionStorage.getItem('TWITCH_STREAMER') || '').trim();
+    const canalSessao = (sessionStorage.getItem('URL_CANAL_STREAMER') || '').trim();
     const fallbackNome = page === 'developer' ? 'Desenvolvedor' : 'Streamer';
 
     return {
@@ -15,8 +17,8 @@ function obterDadosSessaoPerfil(page) {
         email: emailSessao || 'E-mail não informado',
         role: page,
         avatar: avatarSessao || 'https://marketplace.canva.com/Dz63E/MAF4KJDz63E/1/tl/canva-%C3%ADcone-do-usu%C3%A1rio-MAF4KJDz63E.png',
-        twitch: nomeSessao || 'Canal Twitch não vinculado',
-        channel: nomeSessao || 'Canal YouTube não vinculado',
+        twitch: twitchSessao || nomeSessao || 'Canal Twitch não vinculado',
+        channel: canalSessao || nomeSessao || 'Canal YouTube não vinculado',
         games: page === 'streamer' ? ['celeste-e1534205369647.jpg', 'StardewValleyBanner.png', 'yakuza.png'] : []
     };
 }

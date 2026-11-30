@@ -17,7 +17,7 @@ var usuarioController = require("../controllers/usuarioController");
  *           schema:
  *             $ref: '#/components/schemas/CadastroUsuario'
  *     responses:
- *       '200':
+ *       '201':
  *         description: Usuário cadastrado.
  *       '400':
  *         description: Dados obrigatórios ausentes ou perfil inválido.

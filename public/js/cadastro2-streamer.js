@@ -5,6 +5,11 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
+    if (cadastroSalvo.tipoUsuario !== "STREAMER") {
+        window.location.href = "cadastro2-desenvolvedor.html";
+        return;
+    }
+
     const form = document.getElementById("form-streamer");
     if (!form) return;
 
@@ -26,7 +31,12 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        if (!validarUrlSemProtocolo(urlCanal)) {
+        if (nickname.length > 50 || nomeTwitch.length > 50) {
+            exibirFeedback(feedbackEl, "Nickname e nome da Twitch devem ter no máximo 50 caracteres.", "erro");
+            return;
+        }
+
+        if (!validarUrlSemProtocolo(urlCanal) || urlCanal.length > 255) {
             exibirFeedback(
                 feedbackEl,
                 "Informe uma URL do canal válida, sem espaços e contendo ponto (ex: twitch.tv/seucanal).",
@@ -47,15 +57,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 body: JSON.stringify({
                     nomeServer: cadastroSalvo.nome,
                     emailServer: cadastroSalvo.email,
-                    tipoServer: Number(cadastroSalvo.perfil),
-                    senhaServer: cadastroSalvo.senha
+                    tipoServer: cadastroSalvo.tipoUsuario,
+                    senhaServer: cadastroSalvo.senha,
+                    nicknameServer: nickname,
+                    nomeTwitchServer: nomeTwitch,
+                    urlCanalServer: urlCanal
                 })
             });
 
             if (resposta.ok) {
                 sessionStorage.removeItem("cadastro");
                 exibirFeedback(feedbackEl, "Cadastro realizado com sucesso! Redirecionando para o login...", "sucesso");
-                window.location.href = "login.html";
+                setTimeout(function () {
+                    window.location.href = "login.html";
+                }, 600);
                 return;
             }
 
@@ -73,16 +88,24 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+function normalizarTipoEtapa1(valor) {
+    const chave = String(valor || "").trim().toUpperCase();
+    if (chave === "STREAMER" || chave === "4" || chave === "1") return "STREAMER";
+    if (chave === "LEAD" || chave === "3" || chave === "2") return "LEAD";
+    return null;
+}
+
 function lerCadastroEtapa1() {
     const raw = sessionStorage.getItem("cadastro");
     if (!raw) return null;
 
     try {
         const dados = JSON.parse(raw);
-        if (!dados || !dados.nome || !dados.email || !dados.senha || !dados.perfil) {
+        const tipoUsuario = normalizarTipoEtapa1(dados && (dados.tipoUsuario || dados.perfil));
+        if (!dados || !dados.nome || !dados.email || !dados.senha || !tipoUsuario) {
             return null;
         }
-        return dados;
+        return { ...dados, tipoUsuario };
     } catch (e) {
         return null;
     }

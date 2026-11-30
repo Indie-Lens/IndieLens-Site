@@ -1,11 +1,26 @@
+function normalizarPerfilGlobal(valor) {
+    var chave = String(valor || "").trim().toUpperCase();
+    if (chave === "STREAMER" || chave === "4" || chave === "1") return "STREAMER";
+    if (chave === "LEAD" || chave === "3" || chave === "2") return "LEAD";
+    return "";
+}
+
 (function verificarAcessoPerfil() {
     try {
-        var perfil = String(sessionStorage.getItem("PERFIL_USUARIO") || "").trim();
+        var idUsuario = String(sessionStorage.getItem("ID_USUARIO") || "").trim();
+        var perfil = normalizarPerfilGlobal(sessionStorage.getItem("PERFIL_USUARIO"));
         var path = window.location.pathname.toLowerCase();
 
-        if (perfil === "4" && (path.includes("/dashboard/leadgame/") || path.includes("/dashboard/desenvolvedor/"))) {
+        if (!idUsuario || !perfil) {
+            if (window.location.protocol !== "file:" && path.includes("/dashboard/")) {
+                window.location.replace("/login.html");
+            }
+            return;
+        }
+
+        if (perfil === "STREAMER" && (path.includes("/dashboard/leadgame/") || path.includes("/dashboard/desenvolvedor/"))) {
             window.location.replace("/Dashboard/Streamer/DashboardGeral.html");
-        } else if (perfil === "3" && path.includes("/dashboard/streamer/")) {
+        } else if (perfil === "LEAD" && path.includes("/dashboard/streamer/")) {
             window.location.replace("/Dashboard/LeadGame/dashPrincipalLead.html");
         }
     } catch (erro) {
@@ -14,8 +29,10 @@
 })();
 
 var ROTULOS_PERFIL_STREAMER = {
-    "1": "Teste",
-    "2": "Admin",
+    STREAMER: "Streamer",
+    LEAD: "Lead Game",
+    "1": "Streamer",
+    "2": "Lead Game",
     "3": "Lead Game",
     "4": "Streamer"
 };
@@ -61,14 +78,24 @@ function atualizarDadosUsuarioSidebar(escopo) {
             }
         });
 
+        var perfilNormalizado = normalizarPerfilGlobal(perfil);
         raiz.querySelectorAll(".btn-perfil").forEach(function (botao) {
             if (!botao.getAttribute("onclick") && !botao.dataset.perfilBound) {
                 botao.dataset.perfilBound = "1";
                 botao.addEventListener("click", function () {
-                    var destino = perfil === "3"
+                    var destino = perfilNormalizado === "LEAD"
                         ? "/Dashboard/Desenvolvedor/Perfil.html"
                         : "/Dashboard/Streamer/Perfil.html";
                     window.location.href = destino;
+                });
+            }
+        });
+
+        raiz.querySelectorAll('.opcao[href$="index.html"]').forEach(function (linkSair) {
+            if (!linkSair.dataset.logoutBound) {
+                linkSair.dataset.logoutBound = "1";
+                linkSair.addEventListener("click", function () {
+                    sessionStorage.clear();
                 });
             }
         });
