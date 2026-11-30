@@ -1,24 +1,28 @@
 CREATE DATABASE IF NOT EXISTS indieLens;
 USE indieLens;
 
--- Perfil
-CREATE TABLE IF NOT EXISTS perfil (
-  id_perfil INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
-  tipo VARCHAR(45) NULL,
-  descricao VARCHAR(100) NULL
-);
-
 -- Usuario
 CREATE TABLE IF NOT EXISTS usuario (
   id_usuario INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
-  id_perfil INT NOT NULL,
+  tipo_usuario ENUM('STREAMER', 'LEAD') NOT NULL,
   nome VARCHAR(50) NULL,
   email VARCHAR(100) NULL,
-  senha VARCHAR(45) NULL,
-  receber_notificacoes TINYINT NULL,
-  CONSTRAINT fk_usuario_perfil1
-    FOREIGN KEY (id_perfil)
-    REFERENCES perfil (id_perfil)
+  senha VARCHAR(45) NULL
+);
+
+-- Configuracao
+CREATE TABLE IF NOT EXISTS configuracao (
+  id_configuracao INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+  id_usuario INT NOT NULL,
+  base_atualizada TINYINT(1) NOT NULL DEFAULT 1,
+  promo TINYINT(1) NOT NULL DEFAULT 1,
+  lancamento TINYINT(1) NOT NULL DEFAULT 1,
+  trends TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT uq_configuracao_usuario
+    UNIQUE (id_usuario),
+  CONSTRAINT fk_configuracao_usuario
+    FOREIGN KEY (id_usuario)
+    REFERENCES usuario (id_usuario)
 );
 
 -- Sessao Usuario
@@ -64,31 +68,30 @@ CREATE TABLE IF NOT EXISTS projeto_simulacao (
     REFERENCES usuario (id_usuario)
 );
 
--- Registro
-CREATE TABLE IF NOT EXISTS registro (
-  id_registro INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
-  dataResgistro DATETIME NULL,
-  dataMetrica DATE NULL,
-  statusRegistro TINYINT NULL
+CREATE TABLE IF NOT EXISTS historico_base (
+  id_historico INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
+  data_registro DATETIME NULL,
+  data_metrica DATE NULL,
+  status_registro TINYINT NULL
 );
 
 -- Jogo Main
 CREATE TABLE IF NOT EXISTS jogo_main (
   id_jogo_rastreavel INT NOT NULL AUTO_INCREMENT,
   id_jogo INT NOT NULL,
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   nome TEXT NULL,
   desenvolvedor TEXT NULL,
   idade_minima INT NULL,
   proprietarios_estimados INT NULL,
   preco DECIMAL(8,2) NULL,
   data_lancamento DATE NULL,
-  PRIMARY KEY (id_jogo_rastreavel, id_jogo, id_registro),
-  CONSTRAINT uq_jogo_main_jogo_registro
-    UNIQUE (id_jogo, id_registro),
-  CONSTRAINT fk_jogo_main_Registro1
-    FOREIGN KEY (id_registro)
-    REFERENCES registro (id_registro)
+  PRIMARY KEY (id_jogo_rastreavel, id_jogo, id_historico),
+  CONSTRAINT uq_jogo_main_jogo_historico
+    UNIQUE (id_jogo, id_historico),
+  CONSTRAINT fk_jogo_main_historico_base1
+    FOREIGN KEY (id_historico)
+    REFERENCES historico_base (id_historico)
 );
 
 -- Notificações
@@ -111,22 +114,22 @@ CREATE TABLE IF NOT EXISTS notificacao (
 -- Jogo Suporte
 CREATE TABLE IF NOT EXISTS jogo_suporte (
   id_jogo INT NOT NULL,
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   suporte_MAC TINYINT NULL,
   suporte_linux TINYINT NULL,
   suporte_windows TINYINT NULL,
   idiomas_suportados TEXT NULL,
   idiomas_suportados_audio TEXT NULL,
-  PRIMARY KEY (id_jogo, id_registro),
+  PRIMARY KEY (id_jogo, id_historico),
   CONSTRAINT fk_jogo_suporte_jogo_main1
-    FOREIGN KEY (id_jogo, id_registro)
-    REFERENCES jogo_main (id_jogo, id_registro)
+    FOREIGN KEY (id_jogo, id_historico)
+    REFERENCES jogo_main (id_jogo, id_historico)
 );
 
 -- Jogo Metricas
 CREATE TABLE IF NOT EXISTS jogo_metricas (
   id_jogo INT NOT NULL,
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   peak_CCU INT NULL,
   avaliacoes_positivas INT NULL,
   avaliacoes_negativas INT NULL,
@@ -137,29 +140,29 @@ CREATE TABLE IF NOT EXISTS jogo_metricas (
   qtd_recomendacoes INT NULL,
   qtd_conquistas INT NULL,
   nota_score INT NULL,
-  PRIMARY KEY (id_jogo, id_registro),
+  PRIMARY KEY (id_jogo, id_historico),
   CONSTRAINT fk_jogo_metricas_jogo_main1
-    FOREIGN KEY (id_jogo, id_registro)
-    REFERENCES jogo_main (id_jogo, id_registro)
+    FOREIGN KEY (id_jogo, id_historico)
+    REFERENCES jogo_main (id_jogo, id_historico)
 );
 
 -- Jogo Playtime
 CREATE TABLE IF NOT EXISTS jogo_playtime (
   id_jogo INT NOT NULL,
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   media_horas_total INT NULL,
   mediana_horas_total INT NULL,
   media_horas_duas_semanas INT NULL,
   mediana_horas_duas_semanas INT NULL,
-  PRIMARY KEY (id_jogo, id_registro),
+  PRIMARY KEY (id_jogo, id_historico),
   CONSTRAINT fk_jogo_playtime_jogo_main1
-    FOREIGN KEY (id_jogo, id_registro)
-    REFERENCES jogo_main (id_jogo, id_registro)
+    FOREIGN KEY (id_jogo, id_historico)
+    REFERENCES jogo_main (id_jogo, id_historico)
 );
 
 -- Jogo Detalhes
 CREATE TABLE IF NOT EXISTS jogo_detalhes (
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   id_jogo INT NOT NULL,
   tags TEXT NULL,
   generos TEXT NULL,
@@ -167,26 +170,26 @@ CREATE TABLE IF NOT EXISTS jogo_detalhes (
   categorias TEXT NULL,
   publicante TEXT NULL,
   jogo_anotacoes TEXT NULL,
-  PRIMARY KEY (id_registro, id_jogo),
+  PRIMARY KEY (id_historico, id_jogo),
   CONSTRAINT fk_jogo_detalhes_jogo_main1
-    FOREIGN KEY (id_jogo, id_registro)
-    REFERENCES jogo_main (id_jogo, id_registro)
+    FOREIGN KEY (id_jogo, id_historico)
+    REFERENCES jogo_main (id_jogo, id_historico)
 );
 
 -- Jogo Auxiliar
 CREATE TABLE IF NOT EXISTS jogo_auxiliar (
   id_jogo INT NOT NULL,
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   url_suporte TEXT NULL,
   site_oficial TEXT NULL,
   email_suporte TEXT NULL,
   url_metacritic TEXT NULL,
   usuario_review TEXT NULL,
   desconto_pct INT NULL,
-  PRIMARY KEY (id_jogo, id_registro),
+  PRIMARY KEY (id_jogo, id_historico),
   CONSTRAINT fk_jogo_auxiliar_jogo_main1
-    FOREIGN KEY (id_jogo, id_registro)
-    REFERENCES jogo_main (id_jogo, id_registro)
+    FOREIGN KEY (id_jogo, id_historico)
+    REFERENCES jogo_main (id_jogo, id_historico)
 );
 
 -- Analise Jogo
@@ -194,7 +197,7 @@ CREATE TABLE IF NOT EXISTS analise_jogo (
   id_analise INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
   id_jogo INT NOT NULL,
   id_usuario INT NOT NULL,
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   media_CCU_concorrencia INT NULL,
   preco_media_nicho DECIMAL(8,2) NULL,
   taxa_aprovacao_nicho DECIMAL(5,2) NULL,
@@ -204,21 +207,21 @@ CREATE TABLE IF NOT EXISTS analise_jogo (
     FOREIGN KEY (id_usuario)
     REFERENCES usuario (id_usuario),
   CONSTRAINT fk_analise_jogo_jogo_main1
-    FOREIGN KEY (id_jogo, id_registro)
-    REFERENCES jogo_main (id_jogo, id_registro)
+    FOREIGN KEY (id_jogo, id_historico)
+    REFERENCES jogo_main (id_jogo, id_historico)
 );
 
 -- Jogo Midia
 CREATE TABLE IF NOT EXISTS jogo_midia (
   id_jogo INT NOT NULL,
-  id_registro INT NOT NULL,
+  id_historico INT NOT NULL,
   videos_URL TEXT NULL,
   imagem_cabecalho TEXT NULL,
   capturas_tela_URL TEXT NULL,
-  PRIMARY KEY (id_jogo, id_registro),
+  PRIMARY KEY (id_jogo, id_historico),
   CONSTRAINT fk_jogo_midia_jogo_main1
-    FOREIGN KEY (id_jogo, id_registro)
-    REFERENCES jogo_main (id_jogo, id_registro)
+    FOREIGN KEY (id_jogo, id_historico)
+    REFERENCES jogo_main (id_jogo, id_historico)
 );
 
 -- Avaliacao Simulacao
@@ -244,29 +247,28 @@ CREATE TABLE IF NOT EXISTS streamer (
   nickname VARCHAR(50) NULL,
   nome_twitch VARCHAR(50) NULL,
   url_canal VARCHAR(255) NULL,
+  CONSTRAINT uq_streamer_usuario
+    UNIQUE (id_usuario),
   CONSTRAINT fk_streamer_usuario
     FOREIGN KEY (id_usuario)
     REFERENCES usuario (id_usuario)
 );
 
--- Desenvolvedor
-CREATE TABLE IF NOT EXISTS desenvolvedor (
-  id_desenvolvedor INT AUTO_INCREMENT NOT NULL,
+-- Corporacao : antigo desenvolvedor, pode ser usado dps como lead, marcado la em cima
+CREATE TABLE IF NOT EXISTS corporacao (
+  id_corporacao INT AUTO_INCREMENT NOT NULL,
   id_usuario INT NOT NULL,
   nome_studio VARCHAR(45) NOT NULL,
   url_studio VARCHAR(245) NULL,
   tipo_jogo VARCHAR(45) NULL,
-  PRIMARY KEY (id_desenvolvedor, id_usuario),
-  CONSTRAINT fk_dev_usuario
+  PRIMARY KEY (id_corporacao, id_usuario),
+  CONSTRAINT uq_corporacao_usuario
+    UNIQUE (id_usuario),
+  CONSTRAINT fk_corporacao_usuario
     FOREIGN KEY (id_usuario)
     REFERENCES usuario (id_usuario)
 );
 
--- Avaliacao Jogo
--- Interações do streamer com um jogo (curtir, lista de desejos, já transmitido, nota pessoal).
--- Aponta para id_jogo (o ID lógico atemporal do jogo), NÃO para o par (id_jogo, id_registro),
--- pois a base atualiza semanalmente e o mesmo jogo ganha novos registros. A avaliação do
--- streamer precisa persistir entre semanas, por isso não há FK para jogo_main.
 CREATE TABLE IF NOT EXISTS avaliacao_jogo (
   id_avaliacao INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
   id_streamer INT NOT NULL,
@@ -311,36 +313,40 @@ CREATE TABLE IF NOT EXISTS live (
 );
 
 -- Índices para consultas otimizadas em grande volume (300k+ registros)
-CREATE INDEX idx_jogo_main_reg_lanc ON jogo_main (id_registro, data_lancamento);
-CREATE INDEX idx_jogo_metricas_reg_ccu ON jogo_metricas (id_registro, peak_CCU);
-CREATE INDEX idx_jogo_metricas_reg_score ON jogo_metricas (id_registro, nota_score, peak_CCU);
-CREATE INDEX idx_jogo_auxiliar_reg_desc ON jogo_auxiliar (id_registro, desconto_pct);
-CREATE INDEX idx_jogo_playtime_reg_med ON jogo_playtime (id_registro, mediana_horas_total);
+CREATE INDEX idx_jogo_main_hist_lanc ON jogo_main (id_historico, data_lancamento);
+CREATE INDEX idx_jogo_metricas_hist_ccu ON jogo_metricas (id_historico, peak_CCU);
+CREATE INDEX idx_jogo_metricas_hist_score ON jogo_metricas (id_historico, nota_score, peak_CCU);
+CREATE INDEX idx_jogo_auxiliar_hist_desc ON jogo_auxiliar (id_historico, desconto_pct);
+CREATE INDEX idx_jogo_playtime_hist_med ON jogo_playtime (id_historico, mediana_horas_total);
 
 -- Visualizando os dados das tabelas
-SELECT * FROM perfil;
 SELECT * FROM usuario;
+SELECT * FROM configuracao;
+SELECT * FROM streamer;
+SELECT * FROM corporacao;
 SELECT * FROM sessao_usuario;
 SELECT * FROM log_usuario;
 
+SELECT * FROM historico_base;
 SELECT * FROM jogo_main;
 SELECT * FROM jogo_metricas;
 SELECT * FROM jogo_suporte;
 SELECT * FROM projeto_simulacao;
 
--- Inserindo perfis
-INSERT INTO perfil (id_perfil, tipo, descricao) VALUES
-(1, 'USUARIO_TESTE', 'Usuário com tipo de teste para que seja possivel realizar testes dentro do database'),
-(2, 'ADMIN', 'Usuário com permissões administrativas de sistema, utilizado pelos desenvolvedores da aplicação'),
-(3, 'DESENVOLVEDOR', 'Usuário com acessos envolvendo publicar, escanear e visualizar jogos de forma mais aprofundada'),
-(4, 'STREAMER', 'Usuário com permissões mais básicas, tendo foco em uma HUD limpa e de fácil uso');
+-- Inserindo usuarios
+INSERT INTO usuario (id_usuario, tipo_usuario, nome, email, senha) VALUES
+(1, 'CORPORACAO', "CorpTeste", "Dev@Teste.com", "123"),
+(2, 'STREAMER', "StreamerTeste", "indielens.inc@gmail.com", "123");
 
--- Inserindo usuario
-INSERT INTO usuario (id_perfil, nome, email, senha) VALUES
-(1, "UsuarioTeste", "Teste@Teste.com", "123"),
-(2, "AdminTeste", "Admin@Teste.com", "123"),
-(3, "DevTeste", "Dev@Teste.com", "123"),
-(4, "StreamerTeste", "indielens.inc@gmail.com", "123");
+INSERT INTO corporacao (id_usuario, nome_studio, url_studio, tipo_jogo) VALUES
+(1, "Studio Teste", "studioteste.com", "Indie");
+
+INSERT INTO streamer (id_usuario, nickname, nome_twitch, url_canal) VALUES
+(2, "StreamerTeste", "StreamerTeste", "twitch.tv/streamerteste");
+
+INSERT INTO configuracao (id_usuario, base_atualizada, promo, lancamento, trends) VALUES
+(1, 1, 1, 1, 1),
+(2, 1, 1, 1, 1);
 
 INSERT INTO notificacao (id_usuario, id_jogo, tipo, titulo, mensagem) VALUES
 (NULL, NULL, 'GLOBAL', 'nova base de dados!', 'teste de atualização da base de dados foi um sucesso!'),
