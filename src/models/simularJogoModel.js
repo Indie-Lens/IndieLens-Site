@@ -39,9 +39,16 @@ function atualizar(id, nome, preco, data, tag, genero) {
     return database.executar(instrucaoSql, [nome, preco, data, tag, genero, id]);
 }
 
-function jogos_semelhantes(genero, tag) {
+async function jogos_semelhantes(genero, tag) {
+    var regRows = await database.executar("SELECT MAX(id_historico) AS idHistoricoAtual FROM historico_base;");
+    var idHistoricoAtual = regRows && regRows[0] ? regRows[0].idHistoricoAtual : null;
+
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return [];
+    }
+
     var condicoes = [];
-    var parametros = [];
+    var parametros = [idHistoricoAtual];
 
     if (genero) {
         condicoes.push("d.generos LIKE ?");
@@ -64,10 +71,10 @@ function jogos_semelhantes(genero, tag) {
                d.tags AS tag
         FROM jogo_main m
         JOIN jogo_detalhes d
-          ON d.id_jogo = m.id_jogo AND d.id_registro = m.id_registro
+          ON d.id_jogo = m.id_jogo AND d.id_historico = m.id_historico
         LEFT JOIN jogo_metricas mt
-          ON mt.id_jogo = m.id_jogo AND mt.id_registro = m.id_registro
-        WHERE m.id_registro = (SELECT MAX(id_registro) FROM jogo_main)
+          ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
+        WHERE m.id_historico = ?
           ${filtro}
         ORDER BY mt.avaliacoes_positivas DESC
         LIMIT 3;
