@@ -1,10 +1,10 @@
 var database = require("../database/config");
 
 const MAPA_ORDEM = {
-    viewers: "avgViewers DESC, m.id_jogo ASC",
-    avaliacao: "avaliacaoPct DESC, avgViewers DESC, m.id_jogo ASC",
+    viewers: "mt.peak_CCU DESC, m.id_jogo ASC",
+    avaliacao: "avaliacaoPct DESC, mt.peak_CCU DESC, m.id_jogo ASC",
     recentes: "m.data_lancamento DESC, m.id_jogo ASC",
-    horas: "horasMedianas DESC, avgViewers DESC, m.id_jogo ASC"
+    horas: "pt.mediana_horas_total DESC, mt.peak_CCU DESC, m.id_jogo ASC"
 };
 
 const SINONIMOS_GENERO = {
@@ -244,16 +244,16 @@ async function listarPopulares(limit = 5) {
             COALESCE(s.suporte_windows, 0) AS suporteWindows,
             COALESCE(s.suporte_MAC, 0) AS suporteMac,
             COALESCE(s.suporte_linux, 0) AS suporteLinux
-        FROM jogo_main m
-        LEFT JOIN jogo_metricas mt
-            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
+        FROM jogo_metricas mt
+        JOIN jogo_main m
+            ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
         LEFT JOIN jogo_detalhes d
             ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
         LEFT JOIN jogo_midia mid
             ON mid.id_jogo = m.id_jogo AND mid.id_historico = m.id_historico
         LEFT JOIN jogo_suporte s
             ON s.id_jogo = m.id_jogo AND s.id_historico = m.id_historico
-        WHERE m.id_historico = ?
+        WHERE mt.id_historico = ?
         ORDER BY mt.peak_CCU DESC, mt.qtd_recomendacoes DESC, mt.nota_score DESC, m.id_jogo ASC
         LIMIT ?;
     `;
