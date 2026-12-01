@@ -31,12 +31,12 @@ async function jogoDestaque() {
             mt.peak_CCU            AS peakCcu,
             mt.nota_score          AS notaScore,
             a.desconto_pct         AS descontoPct
-        FROM jogo_main m
-        JOIN jogo_metricas mt ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
-        JOIN jogo_detalhes d  ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
-        LEFT JOIN jogo_midia mid ON m.id_jogo = mid.id_jogo AND m.id_historico = mid.id_historico
-        LEFT JOIN jogo_auxiliar a ON m.id_jogo = a.id_jogo AND m.id_historico = a.id_historico
-        WHERE m.id_historico = ?
+        FROM jogo_metricas mt
+        JOIN jogo_main m ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
+        JOIN jogo_detalhes d  ON d.id_historico = mt.id_historico AND d.id_jogo = mt.id_jogo
+        LEFT JOIN jogo_midia mid ON mt.id_jogo = mid.id_jogo AND mt.id_historico = mid.id_historico
+        LEFT JOIN jogo_auxiliar a ON mt.id_jogo = a.id_jogo AND mt.id_historico = a.id_historico
+        WHERE mt.id_historico = ?
         ORDER BY mt.nota_score DESC, mt.peak_CCU DESC
         LIMIT 1;
     `;
@@ -51,18 +51,11 @@ async function indicadores() {
 
     const instrucaoSQL = `
         SELECT
-            jm.jogosEmAlta,
+            (SELECT COUNT(*) FROM jogo_main WHERE id_historico = ?) AS jogosEmAlta,
             (SELECT COUNT(*) FROM jogo_auxiliar WHERE id_historico = ? AND desconto_pct > 0) AS emPromocao,
-            jm.lancamentos
-        FROM (
-            SELECT
-                COUNT(*) AS jogosEmAlta,
-                COALESCE(SUM(CASE WHEN data_lancamento >= (CURDATE() - INTERVAL 18 MONTH) THEN 1 ELSE 0 END), 0) AS lancamentos
-            FROM jogo_main
-            WHERE id_historico = ?
-        ) jm;
+            (SELECT COUNT(*) FROM jogo_main WHERE id_historico = ? AND data_lancamento >= (CURDATE() - INTERVAL 18 MONTH)) AS lancamentos;
     `;
-    return database.executar(instrucaoSQL, [idHistoricoAtual, idHistoricoAtual]);
+    return database.executar(instrucaoSQL, [idHistoricoAtual, idHistoricoAtual, idHistoricoAtual]);
 }
 
 async function listaEmAlta() {
@@ -78,11 +71,11 @@ async function listaEmAlta() {
             d.generos            AS generos,
             mt.peak_CCU          AS peakCcu,
             mid.imagem_cabecalho AS imagem
-        FROM jogo_main m
-        JOIN jogo_metricas mt ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
-        JOIN jogo_detalhes d  ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
-        LEFT JOIN jogo_midia mid ON m.id_jogo = mid.id_jogo AND m.id_historico = mid.id_historico
-        WHERE m.id_historico = ?
+        FROM jogo_metricas mt
+        JOIN jogo_main m ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
+        JOIN jogo_detalhes d  ON d.id_historico = mt.id_historico AND d.id_jogo = mt.id_jogo
+        LEFT JOIN jogo_midia mid ON mt.id_jogo = mid.id_jogo AND mt.id_historico = mid.id_historico
+        WHERE mt.id_historico = ?
         ORDER BY mt.peak_CCU DESC
         LIMIT 10;
     `;
@@ -103,11 +96,11 @@ async function listaPromocao() {
             m.preco              AS preco,
             a.desconto_pct       AS descontoPct,
             mid.imagem_cabecalho AS imagem
-        FROM jogo_main m
-        JOIN jogo_auxiliar a  ON m.id_jogo = a.id_jogo  AND m.id_historico = a.id_historico
-        JOIN jogo_detalhes d  ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
-        LEFT JOIN jogo_midia mid ON m.id_jogo = mid.id_jogo AND m.id_historico = mid.id_historico
-        WHERE m.id_historico = ? AND a.desconto_pct > 0
+        FROM jogo_auxiliar a
+        JOIN jogo_main m  ON m.id_jogo = a.id_jogo AND m.id_historico = a.id_historico
+        JOIN jogo_detalhes d  ON d.id_historico = a.id_historico AND d.id_jogo = a.id_jogo
+        LEFT JOIN jogo_midia mid ON a.id_jogo = mid.id_jogo AND a.id_historico = mid.id_historico
+        WHERE a.id_historico = ? AND a.desconto_pct > 0
         ORDER BY a.desconto_pct DESC
         LIMIT 10;
     `;
@@ -148,9 +141,9 @@ async function graficoCcu() {
             m.nome      AS nome,
             mt.peak_CCU AS peakCcu,
             ROUND((mt.avaliacoes_positivas + mt.avaliacoes_negativas) / 1000) AS concorrencia
-        FROM jogo_main m
-        JOIN jogo_metricas mt ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
-        WHERE m.id_historico = ?
+        FROM jogo_metricas mt
+        JOIN jogo_main m ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
+        WHERE mt.id_historico = ?
         ORDER BY mt.peak_CCU DESC
         LIMIT 6;
     `;
@@ -195,10 +188,10 @@ async function graficoEngajamento() {
             m.nome                       AS nome,
             p.media_horas_total          AS horasTotal,
             p.media_horas_duas_semanas   AS horasDuasSemanas
-        FROM jogo_main m
-        JOIN jogo_metricas mt ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
-        JOIN jogo_playtime p  ON m.id_jogo = p.id_jogo  AND m.id_historico = p.id_historico
-        WHERE m.id_historico = ?
+        FROM jogo_metricas mt
+        JOIN jogo_main m ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
+        JOIN jogo_playtime p  ON mt.id_jogo = p.id_jogo AND mt.id_historico = p.id_historico
+        WHERE mt.id_historico = ?
         ORDER BY mt.peak_CCU DESC
         LIMIT 4;
     `;
