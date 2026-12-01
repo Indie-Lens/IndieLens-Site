@@ -335,8 +335,8 @@ SELECT * FROM projeto_simulacao;
 
 -- Inserindo usuarios
 INSERT INTO usuario (id_usuario, tipo_usuario, nome, email, senha) VALUES
-(1, 'LEAD', "CorpTeste", "Dev@Teste.com", "123"),
-(2, 'STREAMER', "StreamerTeste", "indielens.inc@gmail.com", "123");
+(1, 'LEAD', "dev teste", "Dev@Teste.com", "123"),
+(2, 'STREAMER', "Streamer Teste", "indielens.inc@gmail.com", "123");
 
 INSERT INTO corporacao (id_usuario, nome_studio, url_studio, tipo_jogo) VALUES
 (1, "Studio Teste", "studioteste.com", "Indie");
