@@ -24,9 +24,9 @@ const MAPA_PLATAFORMA = {
     linux: "s.suporte_linux = 1"
 };
 
-function construirFiltros({ idRegistroAtual, busca, genero, plataforma }) {
-    const clausulas = ["m.id_registro = ?"];
-    const params = [idRegistroAtual];
+function construirFiltros({ idHistoricoAtual, busca, genero, plataforma }) {
+    const clausulas = ["m.id_historico = ?"];
+    const params = [idHistoricoAtual];
 
     if (busca && busca.trim() !== "") {
         const termo = `%${busca.trim()}%`;
@@ -54,37 +54,37 @@ function construirFiltros({ idRegistroAtual, busca, genero, plataforma }) {
     };
 }
 
-async function obterRegistrosReferencia(incluirAnterior = false) {
-    const regAtualRows = await database.executar("SELECT MAX(id_registro) AS idRegistroAtual FROM registro;");
-    const idRegistroAtual = regAtualRows && regAtualRows[0] ? regAtualRows[0].idRegistroAtual : null;
+async function obterHistoricosReferencia(incluirAnterior = false) {
+    const histAtualRows = await database.executar("SELECT MAX(id_historico) AS idHistoricoAtual FROM historico_base;");
+    const idHistoricoAtual = histAtualRows && histAtualRows[0] ? histAtualRows[0].idHistoricoAtual : null;
 
-    if (idRegistroAtual === null || idRegistroAtual === undefined) {
-        return { idRegistroAtual: null, idRegistroAnterior: null };
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return { idHistoricoAtual: null, idHistoricoAnterior: null };
     }
 
     if (!incluirAnterior) {
-        return { idRegistroAtual, idRegistroAnterior: null };
+        return { idHistoricoAtual, idHistoricoAnterior: null };
     }
 
-    const regAntRows = await database.executar(
-        "SELECT MAX(id_registro) AS idRegistroAnterior FROM registro WHERE id_registro < ?;",
-        [idRegistroAtual]
+    const histAntRows = await database.executar(
+        "SELECT MAX(id_historico) AS idHistoricoAnterior FROM historico_base WHERE id_historico < ?;",
+        [idHistoricoAtual]
     );
-    const idRegistroAnterior = regAntRows && regAntRows[0] ? regAntRows[0].idRegistroAnterior : null;
+    const idHistoricoAnterior = histAntRows && histAntRows[0] ? histAntRows[0].idHistoricoAnterior : null;
 
-    return { idRegistroAtual, idRegistroAnterior };
+    return { idHistoricoAtual, idHistoricoAnterior };
 }
 
 async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) {
-    // Etapa 0: buscar o registro mais recente e o penúltimo uma única vez
-    const { idRegistroAtual, idRegistroAnterior } = await obterRegistrosReferencia(true);
+    // Etapa 0: buscar o histórico mais recente e o penúltimo uma única vez
+    const { idHistoricoAtual, idHistoricoAnterior } = await obterHistoricosReferencia(true);
 
-    if (idRegistroAtual === null || idRegistroAtual === undefined) {
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         return [];
     }
 
-    // Etapa 1: paginar primeiro no registro atual (JOIN apenas nas tabelas de filtro/ordenação)
-    const { whereSql, params } = construirFiltros({ idRegistroAtual, busca, genero, plataforma });
+    // Etapa 1: paginar primeiro no histórico atual (JOIN apenas nas tabelas de filtro/ordenação)
+    const { whereSql, params } = construirFiltros({ idHistoricoAtual, busca, genero, plataforma });
     const orderBy = MAPA_ORDEM[ordem] || MAPA_ORDEM.viewers;
     const limiteConsulta = Number.isInteger(limit) && limit > 0 ? limit : 20;
     const offsetConsulta = Number.isInteger(offset) && offset >= 0 ? offset : 0;
@@ -116,13 +116,13 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
             ) AS avaliacaoPct
         FROM jogo_main m
         LEFT JOIN jogo_metricas mt
-            ON mt.id_jogo = m.id_jogo AND mt.id_registro = m.id_registro
+            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
         LEFT JOIN jogo_playtime pt
-            ON pt.id_jogo = m.id_jogo AND pt.id_registro = m.id_registro
+            ON pt.id_jogo = m.id_jogo AND pt.id_historico = m.id_historico
         LEFT JOIN jogo_detalhes d
-            ON d.id_registro = m.id_registro AND d.id_jogo = m.id_jogo
+            ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
         LEFT JOIN jogo_suporte s
-            ON s.id_jogo = m.id_jogo AND s.id_registro = m.id_registro
+            ON s.id_jogo = m.id_jogo AND s.id_historico = m.id_historico
         WHERE ${whereSql}
         ORDER BY ${orderBy}
         LIMIT ? OFFSET ?;
@@ -140,16 +140,16 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
     const promessaMidia = database.executar(
         `SELECT id_jogo AS idJogo, imagem_cabecalho AS imagem
          FROM jogo_midia
-         WHERE id_registro = ? AND id_jogo IN (${placeholders});`,
-        [idRegistroAtual, ...idsJogos]
+         WHERE id_historico = ? AND id_jogo IN (${placeholders});`,
+        [idHistoricoAtual, ...idsJogos]
     );
 
-    const promessaPlaytimeAnterior = (idRegistroAnterior !== null && idRegistroAnterior !== undefined)
+    const promessaPlaytimeAnterior = (idHistoricoAnterior !== null && idHistoricoAnterior !== undefined)
         ? database.executar(
             `SELECT id_jogo AS idJogo, mediana_horas_total AS medianaHorasAnterior
              FROM jogo_playtime
-             WHERE id_registro = ? AND id_jogo IN (${placeholders});`,
-            [idRegistroAnterior, ...idsJogos]
+             WHERE id_historico = ? AND id_jogo IN (${placeholders});`,
+            [idHistoricoAnterior, ...idsJogos]
         )
         : Promise.resolve([]);
 
@@ -157,7 +157,7 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
         `SELECT id_jogo AS idJogo, peak_CCU AS peakCcu
          FROM jogo_metricas
          WHERE id_jogo IN (${placeholders})
-         ORDER BY id_jogo ASC, id_registro DESC;`,
+         ORDER BY id_jogo ASC, id_historico DESC;`,
         idsJogos
     );
 
@@ -226,8 +226,8 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
 }
 
 async function listarPopulares(limit = 5) {
-    const { idRegistroAtual } = await obterRegistrosReferencia();
-    if (idRegistroAtual === null || idRegistroAtual === undefined) {
+    const { idHistoricoAtual } = await obterHistoricosReferencia();
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         return [];
     }
 
@@ -246,19 +246,19 @@ async function listarPopulares(limit = 5) {
             COALESCE(s.suporte_linux, 0) AS suporteLinux
         FROM jogo_main m
         LEFT JOIN jogo_metricas mt
-            ON mt.id_jogo = m.id_jogo AND mt.id_registro = m.id_registro
+            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
         LEFT JOIN jogo_detalhes d
-            ON d.id_registro = m.id_registro AND d.id_jogo = m.id_jogo
+            ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
         LEFT JOIN jogo_midia mid
-            ON mid.id_jogo = m.id_jogo AND mid.id_registro = m.id_registro
+            ON mid.id_jogo = m.id_jogo AND mid.id_historico = m.id_historico
         LEFT JOIN jogo_suporte s
-            ON s.id_jogo = m.id_jogo AND s.id_registro = m.id_registro
-        WHERE m.id_registro = ?
+            ON s.id_jogo = m.id_jogo AND s.id_historico = m.id_historico
+        WHERE m.id_historico = ?
         ORDER BY mt.peak_CCU DESC, mt.qtd_recomendacoes DESC, mt.nota_score DESC, m.id_jogo ASC
         LIMIT ?;
     `;
 
-    return database.executar(sql, [idRegistroAtual, limiteConsulta]);
+    return database.executar(sql, [idHistoricoAtual, limiteConsulta]);
 }
 
 async function listarLancamentosPorMes({ mes, ano } = {}) {
@@ -269,8 +269,8 @@ async function listarLancamentosPorMes({ mes, ano } = {}) {
         Number.isInteger(anoParsed) && anoParsed >= 1970 && anoParsed <= 2100
     );
 
-    const { idRegistroAtual } = await obterRegistrosReferencia();
-    if (idRegistroAtual === null || idRegistroAtual === undefined) {
+    const { idHistoricoAtual } = await obterHistoricosReferencia();
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         const agora = new Date();
         return {
             mes: temMesAnoValidos ? mesParsed : (agora.getMonth() + 1),
@@ -286,10 +286,10 @@ async function listarLancamentosPorMes({ mes, ano } = {}) {
         const proxRows = await database.executar(
             `SELECT MONTH(data_lancamento) AS mes, YEAR(data_lancamento) AS ano
              FROM jogo_main
-             WHERE id_registro = ? AND data_lancamento >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+             WHERE id_historico = ? AND data_lancamento >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
              ORDER BY data_lancamento ASC
              LIMIT 1;`,
-            [idRegistroAtual]
+            [idHistoricoAtual]
         );
 
         if (proxRows && proxRows.length > 0 && proxRows[0].mes && proxRows[0].ano) {
@@ -299,10 +299,10 @@ async function listarLancamentosPorMes({ mes, ano } = {}) {
             const recRows = await database.executar(
                 `SELECT MONTH(data_lancamento) AS mes, YEAR(data_lancamento) AS ano
                  FROM jogo_main
-                 WHERE id_registro = ? AND data_lancamento IS NOT NULL
+                 WHERE id_historico = ? AND data_lancamento IS NOT NULL
                  ORDER BY data_lancamento DESC
                  LIMIT 1;`,
-                [idRegistroAtual]
+                [idHistoricoAtual]
             );
 
             if (recRows && recRows.length > 0 && recRows[0].mes && recRows[0].ano) {
@@ -329,19 +329,19 @@ async function listarLancamentosPorMes({ mes, ano } = {}) {
             mid.imagem_cabecalho AS imagem
         FROM jogo_main m
         LEFT JOIN jogo_metricas mt
-            ON mt.id_jogo = m.id_jogo AND mt.id_registro = m.id_registro
+            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
         LEFT JOIN jogo_detalhes d
-            ON d.id_registro = m.id_registro AND d.id_jogo = m.id_jogo
+            ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
         LEFT JOIN jogo_midia mid
-            ON mid.id_jogo = m.id_jogo AND mid.id_registro = m.id_registro
-        WHERE m.id_registro = ?
+            ON mid.id_jogo = m.id_jogo AND mid.id_historico = m.id_historico
+        WHERE m.id_historico = ?
           AND YEAR(m.data_lancamento) = ?
           AND MONTH(m.data_lancamento) = ?
         ORDER BY m.data_lancamento ASC, mt.peak_CCU DESC, m.id_jogo ASC
         LIMIT 50;
     `;
 
-    const lancamentos = await database.executar(sql, [idRegistroAtual, anoAlvo, mesAlvo]);
+    const lancamentos = await database.executar(sql, [idHistoricoAtual, anoAlvo, mesAlvo]);
 
     return {
         mes: mesAlvo,
@@ -356,8 +356,8 @@ async function buscarPorId(idJogo) {
         return null;
     }
 
-    const { idRegistroAtual } = await obterRegistrosReferencia();
-    if (idRegistroAtual === null || idRegistroAtual === undefined) {
+    const { idHistoricoAtual } = await obterHistoricosReferencia();
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         return null;
     }
 
@@ -397,22 +397,22 @@ async function buscarPorId(idJogo) {
             s.idiomas_suportados AS idiomasSuportados
         FROM jogo_main m
         LEFT JOIN jogo_detalhes d
-            ON d.id_registro = m.id_registro AND d.id_jogo = m.id_jogo
+            ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
         LEFT JOIN jogo_auxiliar aux
-            ON aux.id_jogo = m.id_jogo AND aux.id_registro = m.id_registro
+            ON aux.id_jogo = m.id_jogo AND aux.id_historico = m.id_historico
         LEFT JOIN jogo_midia mid
-            ON mid.id_jogo = m.id_jogo AND mid.id_registro = m.id_registro
+            ON mid.id_jogo = m.id_jogo AND mid.id_historico = m.id_historico
         LEFT JOIN jogo_metricas mt
-            ON mt.id_jogo = m.id_jogo AND mt.id_registro = m.id_registro
+            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
         LEFT JOIN jogo_playtime pt
-            ON pt.id_jogo = m.id_jogo AND pt.id_registro = m.id_registro
+            ON pt.id_jogo = m.id_jogo AND pt.id_historico = m.id_historico
         LEFT JOIN jogo_suporte s
-            ON s.id_jogo = m.id_jogo AND s.id_registro = m.id_registro
-        WHERE m.id_registro = ? AND m.id_jogo = ?
+            ON s.id_jogo = m.id_jogo AND s.id_historico = m.id_historico
+        WHERE m.id_historico = ? AND m.id_jogo = ?
         LIMIT 1;
     `;
 
-    const linhas = await database.executar(sql, [idRegistroAtual, idParsed]);
+    const linhas = await database.executar(sql, [idHistoricoAtual, idParsed]);
     if (!linhas || linhas.length === 0) {
         return null;
     }
@@ -420,12 +420,12 @@ async function buscarPorId(idJogo) {
     const rankRows = await database.executar(
         `SELECT COUNT(*) + 1 AS posicao
          FROM jogo_metricas
-         WHERE id_registro = ?
+         WHERE id_historico = ?
            AND peak_CCU > (
                SELECT COALESCE(peak_CCU, 0) FROM jogo_metricas
-               WHERE id_registro = ? AND id_jogo = ?
+               WHERE id_historico = ? AND id_jogo = ?
            );`,
-        [idRegistroAtual, idRegistroAtual, idParsed]
+        [idHistoricoAtual, idHistoricoAtual, idParsed]
     );
     const rank = rankRows && rankRows[0] ? rankRows[0].posicao : null;
 
@@ -522,7 +522,7 @@ function montarDetalheJogo(linha, rank) {
 }
 
 module.exports = {
-    obterRegistrosReferencia,
+    obterHistoricosReferencia,
     listarJogos,
     listarPopulares,
     listarLancamentosPorMes,
