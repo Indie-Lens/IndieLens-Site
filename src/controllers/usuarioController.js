@@ -164,4 +164,209 @@ function autenticar(req, res) {
         });
 }
 
-module.exports = { cadastrarUsuario, autenticar };
+function parseIdUsuarioParam(valor) {
+    const parsed = Number.parseInt(valor, 10);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function formatarPerfilResposta(perfil) {
+    return {
+        id: perfil.id_usuario,
+        tipoUsuario: perfil.tipo_usuario,
+        nome: perfil.nome,
+        email: perfil.email,
+        idStreamer: perfil.id_streamer ?? null,
+        nickname: perfil.nickname ?? null,
+        nomeTwitch: perfil.nome_twitch ?? null,
+        urlCanal: perfil.url_canal ?? null,
+        idCorporacao: perfil.id_corporacao ?? null,
+        nomeEstudio: perfil.nome_studio ?? null,
+        urlEstudio: perfil.url_studio ?? null,
+        tipoJogo: perfil.tipo_jogo ?? null,
+        configuracao: {
+            base_atualizada: Number(perfil.base_atualizada) === 1,
+            promo: Number(perfil.promo) === 1,
+            lancamento: Number(perfil.lancamento) === 1,
+            trends: Number(perfil.trends) === 1
+        },
+        jogosFavoritos: perfil.jogosFavoritos || []
+    };
+}
+
+function obterPerfil(req, res) {
+    const idUsuario = parseIdUsuarioParam(req.params.idUsuario);
+    if (!idUsuario) {
+        return res.status(400).json({ mensagem: "idUsuario inválido." });
+    }
+
+    usuarioModel.buscarPerfil(idUsuario)
+        .then(function (perfil) {
+            if (!perfil) {
+                return res.status(404).json({ mensagem: "Usuário não encontrado." });
+            }
+            res.json(formatarPerfilResposta(perfil));
+        })
+        .catch(function (erro) {
+            console.error("Erro ao carregar perfil:", erro);
+            res.status(500).json({ mensagem: erro.sqlMessage || "Erro ao carregar perfil." });
+        });
+}
+
+async function atualizarPerfil(req, res) {
+    const idUsuario = parseIdUsuarioParam(req.params.idUsuario);
+    if (!idUsuario) {
+        return res.status(400).json({ mensagem: "idUsuario inválido." });
+    }
+
+    const body = req.body || {};
+    const dados = {};
+
+    if (body.nome !== undefined) {
+        const nome = textoLimpo(body.nome);
+        if (!nome || nome.length > 50) {
+            return res.status(400).json({ mensagem: "Informe um nome válido (até 50 caracteres)." });
+        }
+        dados.nome = nome;
+    }
+
+    if (body.email !== undefined) {
+        const email = textoLimpo(body.email);
+        if (!emailValido(email) || email.length > 100) {
+            return res.status(400).json({ mensagem: "Informe um e-mail válido (até 100 caracteres)." });
+        }
+        const duplicado = await usuarioModel.buscarPorEmailOutroUsuario(email, idUsuario);
+        if (duplicado && duplicado.length > 0) {
+            return res.status(409).json({ mensagem: "Já existe outra conta usando este e-mail." });
+        }
+        dados.email = email;
+    }
+
+    if (body.nomeTwitch !== undefined) {
+        const nomeTwitch = textoLimpo(body.nomeTwitch);
+        if (!nomeTwitch || nomeTwitch.length > 50) {
+            return res.status(400).json({ mensagem: "Nome do canal inválido (até 50 caracteres)." });
+        }
+        dados.nomeTwitch = nomeTwitch;
+    }
+
+    if (body.urlCanal !== undefined) {
+        const urlCanal = textoLimpo(body.urlCanal);
+        if (!urlSemEspacoValida(urlCanal) || urlCanal.length > 255) {
+            return res.status(400).json({ mensagem: "URL do canal inválida (até 255 caracteres)." });
+        }
+        dados.urlCanal = urlCanal;
+    }
+
+    if (body.nickname !== undefined) {
+        const nickname = textoLimpo(body.nickname);
+        if (!nickname || nickname.length > 50) {
+            return res.status(400).json({ mensagem: "Nickname inválido (até 50 caracteres)." });
+        }
+        dados.nickname = nickname;
+    }
+
+    if (body.nomeEstudio !== undefined) {
+        const nomeEstudio = textoLimpo(body.nomeEstudio);
+        if (!nomeEstudio || nomeEstudio.length > 45) {
+            return res.status(400).json({ mensagem: "Nome do estúdio inválido (até 45 caracteres)." });
+        }
+        dados.nomeEstudio = nomeEstudio;
+    }
+
+    if (body.urlEstudio !== undefined) {
+        const urlEstudio = textoLimpo(body.urlEstudio);
+        if (!urlSemEspacoValida(urlEstudio) || urlEstudio.length > 245) {
+            return res.status(400).json({ mensagem: "URL do estúdio inválida (até 245 caracteres)." });
+        }
+        dados.urlEstudio = urlEstudio;
+    }
+
+    if (body.tipoJogo !== undefined) {
+        const tipoJogo = textoLimpo(body.tipoJogo);
+        if (!tipoJogo || tipoJogo.length > 45) {
+            return res.status(400).json({ mensagem: "Gêneros/tipo de jogo inválidos (até 45 caracteres)." });
+        }
+        dados.tipoJogo = tipoJogo;
+    }
+
+    if (Object.keys(dados).length === 0) {
+        return res.status(400).json({ mensagem: "Nenhum campo válido enviado para atualização." });
+    }
+
+    try {
+        await usuarioModel.atualizarPerfil(idUsuario, dados);
+        const perfilAtualizado = await usuarioModel.buscarPerfil(idUsuario);
+        if (!perfilAtualizado) {
+            return res.status(404).json({ mensagem: "Usuário não encontrado." });
+        }
+        res.json(formatarPerfilResposta(perfilAtualizado));
+    } catch (erro) {
+        console.error("Erro ao atualizar perfil:", erro);
+        res.status(500).json({ mensagem: erro.sqlMessage || "Erro ao atualizar perfil." });
+    }
+}
+
+function atualizarSenha(req, res) {
+    const idUsuario = parseIdUsuarioParam(req.params.idUsuario);
+    if (!idUsuario) {
+        return res.status(400).json({ mensagem: "idUsuario inválido." });
+    }
+
+    const senhaAtual = typeof req.body?.senhaAtual === "string" ? req.body.senhaAtual : "";
+    const novaSenha = typeof req.body?.novaSenha === "string" ? req.body.novaSenha : "";
+
+    if (!senhaAtual || !novaSenha.trim()) {
+        return res.status(400).json({ mensagem: "Informe a senha atual e a nova senha." });
+    }
+    if (novaSenha.length > 45) {
+        return res.status(400).json({ mensagem: "A nova senha deve ter no máximo 45 caracteres." });
+    }
+
+    usuarioModel.verificarEAtualizarSenha(idUsuario, senhaAtual, novaSenha)
+        .then(function (resultado) {
+            if (!resultado.valida) {
+                return res.status(403).json({ mensagem: "Senha atual incorreta." });
+            }
+            res.json({ mensagem: "Senha atualizada com sucesso." });
+        })
+        .catch(function (erro) {
+            console.error("Erro ao atualizar senha:", erro);
+            res.status(500).json({ mensagem: erro.sqlMessage || "Erro ao atualizar senha." });
+        });
+}
+
+function atualizarConfiguracao(req, res) {
+    const idUsuario = parseIdUsuarioParam(req.params.idUsuario);
+    if (!idUsuario) {
+        return res.status(400).json({ mensagem: "idUsuario inválido." });
+    }
+
+    const body = req.body || {};
+    usuarioModel.atualizarConfiguracao(idUsuario, {
+        base_atualizada: Boolean(body.base_atualizada),
+        promo: Boolean(body.promo),
+        lancamento: Boolean(body.lancamento),
+        trends: Boolean(body.trends)
+    })
+        .then(function () {
+            res.json({
+                base_atualizada: Boolean(body.base_atualizada),
+                promo: Boolean(body.promo),
+                lancamento: Boolean(body.lancamento),
+                trends: Boolean(body.trends)
+            });
+        })
+        .catch(function (erro) {
+            console.error("Erro ao salvar configurações:", erro);
+            res.status(500).json({ mensagem: erro.sqlMessage || "Erro ao salvar configurações." });
+        });
+}
+
+module.exports = {
+    cadastrarUsuario,
+    autenticar,
+    obterPerfil,
+    atualizarPerfil,
+    atualizarSenha,
+    atualizarConfiguracao
+};

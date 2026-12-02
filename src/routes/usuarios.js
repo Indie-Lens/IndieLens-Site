@@ -63,6 +63,22 @@ router.post("/autenticar",
     function(req,res){
         usuarioController.autenticar(req,res);
     }
-)
+);
+
+router.get("/perfil/:idUsuario", function (req, res) {
+    usuarioController.obterPerfil(req, res);
+});
+
+router.put("/perfil/:idUsuario", function (req, res) {
+    usuarioController.atualizarPerfil(req, res);
+});
+
+router.put("/senha/:idUsuario", function (req, res) {
+    usuarioController.atualizarSenha(req, res);
+});
+
+router.put("/configuracao/:idUsuario", function (req, res) {
+    usuarioController.atualizarConfiguracao(req, res);
+});
 
 module.exports = router;
