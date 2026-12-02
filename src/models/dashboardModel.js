@@ -4,7 +4,6 @@ const { construirCondicaoGenero } = require("../utils/generosHelper");
 /*
  * Todas as consultas usam o histórico mais recente (idHistoricoAtual escalar),
  * já que a base atualiza semanalmente e o mesmo jogo tem vários registros.
- * A parte de "perfil do streamer" (match / radar) fica de fora por enquanto.
  */
 
 async function obterIdHistoricoAtual() {
@@ -12,7 +11,24 @@ async function obterIdHistoricoAtual() {
     return linhas && linhas[0] ? linhas[0].idHistoricoAtual : null;
 }
 
-async function jogoDestaque() {
+const REGEX_CONTEUDO_ADULTO = /(sexual content|nudity|hentai|nsfw|adult only|erotic|porn|sex scenes|sexual act|ecchi)/i;
+
+function ehJogoSeguroParaLive(jogo) {
+    if (!jogo) return false;
+    if (Number(jogo.idadeMinima || 0) >= 18) return false;
+
+    const texto = [
+        jogo.nome,
+        jogo.generos,
+        jogo.tags,
+        jogo.categorias,
+        jogo.descricao
+    ].filter(Boolean).join(" ");
+
+    return !REGEX_CONTEUDO_ADULTO.test(texto);
+}
+
+async function jogoDestaque({ indice = 0, excluirId = null } = {}) {
     const idHistoricoAtual = await obterIdHistoricoAtual();
     if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         return [];
@@ -23,14 +39,18 @@ async function jogoDestaque() {
             m.id_jogo              AS idJogo,
             m.nome                 AS nome,
             m.desenvolvedor        AS desenvolvedor,
+            m.idade_minima         AS idadeMinima,
             m.preco                AS preco,
             m.data_lancamento      AS dataLancamento,
             d.generos              AS generos,
             d.tags                 AS tags,
+            d.categorias           AS categorias,
             d.descricao            AS descricao,
             mid.imagem_cabecalho   AS imagem,
             mt.peak_CCU            AS peakCcu,
             mt.nota_score          AS notaScore,
+            mt.avaliacoes_positivas AS avaliacoesPositivas,
+            mt.avaliacoes_negativas AS avaliacoesNegativas,
             a.desconto_pct         AS descontoPct
         FROM jogo_metricas mt
         JOIN jogo_main m ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
@@ -38,10 +58,32 @@ async function jogoDestaque() {
         LEFT JOIN jogo_midia mid ON mt.id_jogo = mid.id_jogo AND mt.id_historico = mid.id_historico
         LEFT JOIN jogo_auxiliar a ON mt.id_jogo = a.id_jogo AND mt.id_historico = a.id_historico
         WHERE mt.id_historico = ?
-        ORDER BY mt.nota_score DESC, mt.peak_CCU DESC
-        LIMIT 1;
+          AND COALESCE(m.idade_minima, 0) < 18
+        ORDER BY mt.peak_CCU DESC, mt.nota_score DESC, m.id_jogo ASC
+        LIMIT 120;
     `;
-    return database.executar(instrucaoSQL, [idHistoricoAtual]);
+
+    const linhas = await database.executar(instrucaoSQL, [idHistoricoAtual]);
+    const seguros = (linhas || []).filter(ehJogoSeguroParaLive);
+
+    if (seguros.length === 0) {
+        return [];
+    }
+
+    const relevantes = seguros.filter(
+        (j) => Number(j.peakCcu || 0) > 0 && (Number(j.avaliacoesPositivas || 0) + Number(j.avaliacoesNegativas || 0)) >= 50
+    );
+    const pool = (relevantes.length > 0 ? relevantes : seguros).slice(0, 25);
+
+    const idExcluirNum = Number(excluirId);
+    const candidatos = (Number.isInteger(idExcluirNum) && idExcluirNum > 0 && pool.length > 1)
+        ? pool.filter((j) => Number(j.idJogo) !== idExcluirNum)
+        : pool;
+
+    const indiceNum = Math.max(0, Number.parseInt(indice, 10) || 0);
+    const escolhido = candidatos[indiceNum % candidatos.length];
+
+    return escolhido ? [escolhido] : [];
 }
 
 async function indicadores() {
@@ -52,9 +94,25 @@ async function indicadores() {
 
     const instrucaoSQL = `
         SELECT
-            (SELECT COUNT(*) FROM jogo_main WHERE id_historico = ?) AS jogosEmAlta,
-            (SELECT COUNT(*) FROM jogo_auxiliar WHERE id_historico = ? AND desconto_pct > 0) AS emPromocao,
-            (SELECT COUNT(*) FROM jogo_main WHERE id_historico = ? AND data_lancamento >= (CURDATE() - INTERVAL 18 MONTH)) AS lancamentos;
+            (SELECT COUNT(*)
+             FROM jogo_metricas
+             WHERE id_historico = ?
+               AND peak_CCU >= 1000) AS jogosEmAlta,
+            (SELECT COUNT(*)
+             FROM jogo_auxiliar a
+             JOIN jogo_metricas mt
+               ON mt.id_jogo = a.id_jogo AND mt.id_historico = a.id_historico
+             WHERE a.id_historico = ?
+               AND a.desconto_pct > 0
+               AND mt.peak_CCU >= 100) AS emPromocao,
+            (SELECT COUNT(*)
+             FROM jogo_main m
+             JOIN jogo_metricas mt
+               ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
+             WHERE m.id_historico = ?
+               AND m.data_lancamento <= CURDATE()
+               AND m.data_lancamento >= (CURDATE() - INTERVAL 12 MONTH)
+               AND mt.peak_CCU >= 50) AS lancamentos;
     `;
     return database.executar(instrucaoSQL, [idHistoricoAtual, idHistoricoAtual, idHistoricoAtual]);
 }
@@ -99,10 +157,11 @@ async function listaPromocao() {
             mid.imagem_cabecalho AS imagem
         FROM jogo_auxiliar a
         JOIN jogo_main m  ON m.id_jogo = a.id_jogo AND m.id_historico = a.id_historico
+        JOIN jogo_metricas mt ON mt.id_jogo = a.id_jogo AND mt.id_historico = a.id_historico
         JOIN jogo_detalhes d  ON d.id_historico = a.id_historico AND d.id_jogo = a.id_jogo
         LEFT JOIN jogo_midia mid ON a.id_jogo = mid.id_jogo AND a.id_historico = mid.id_historico
-        WHERE a.id_historico = ? AND a.desconto_pct > 0
-        ORDER BY a.desconto_pct DESC
+        WHERE a.id_historico = ? AND a.desconto_pct > 0 AND mt.peak_CCU >= 100
+        ORDER BY a.desconto_pct DESC, mt.peak_CCU DESC
         LIMIT 10;
     `;
     return database.executar(instrucaoSQL, [idHistoricoAtual]);
@@ -122,10 +181,13 @@ async function listaLancamentos() {
             m.data_lancamento    AS dataLancamento,
             mid.imagem_cabecalho AS imagem
         FROM jogo_main m
+        JOIN jogo_metricas mt ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
         JOIN jogo_detalhes d  ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
         LEFT JOIN jogo_midia mid ON m.id_jogo = mid.id_jogo AND m.id_historico = mid.id_historico
         WHERE m.id_historico = ?
-        ORDER BY m.data_lancamento DESC
+          AND m.data_lancamento <= CURDATE()
+          AND mt.peak_CCU >= 50
+        ORDER BY m.data_lancamento DESC, mt.peak_CCU DESC
         LIMIT 10;
     `;
     return database.executar(instrucaoSQL, [idHistoricoAtual]);
@@ -387,6 +449,308 @@ async function leadEspecifico({ genero, preco, margem }) {
     };
 }
 
+const RADAR_LABELS = [
+    "Afinidade de gênero",
+    "Caça-promoções",
+    "Foco indie",
+    "Variedade",
+    "Novidades",
+    "Dificuldade"
+];
+
+function extrairListaGeneros(texto) {
+    return String(texto || "")
+        .split(",")
+        .map((g) => g.trim())
+        .filter(Boolean);
+}
+
+function calcularMetricasPerfil(itens) {
+    if (!Array.isArray(itens) || itens.length === 0) {
+        return [0, 0, 0, 0, 0, 0];
+    }
+
+    const contagemGeneros = new Map();
+    const generosDistintos = new Set();
+    let totalComCatalogo = 0;
+    let totalEmPromocao = 0;
+    let totalFocoIndie = 0;
+    let totalNovidades = 0;
+    let totalDificuldade = 0;
+
+    const regexDificuldade = /(dif[ií]cil|difficult|hardcore|souls|roguelike|metroidvania|precision|precis[aã]o|permadeath|challenging)/i;
+
+    for (const item of itens) {
+        const generosItem = extrairListaGeneros(item.generos);
+        const generosEfetivos = generosItem.length > 0
+            ? generosItem
+            : (item.categoria ? [String(item.categoria).trim()] : []);
+
+        const generosUnicosItem = new Set(generosEfetivos.map((g) => g.toLowerCase()));
+        for (const gLower of generosUnicosItem) {
+            generosDistintos.add(gLower);
+            contagemGeneros.set(gLower, (contagemGeneros.get(gLower) || 0) + 1);
+        }
+
+        const textoCompleto = `${item.generos || ""},${item.tags || ""},${item.categoria || ""}`.toLowerCase();
+        if (textoCompleto.includes("indie")) {
+            totalFocoIndie += 1;
+        }
+        if (regexDificuldade.test(textoCompleto)) {
+            totalDificuldade += 1;
+        }
+
+        if (item.temCatalogo) {
+            totalComCatalogo += 1;
+            if (Number(item.descontoPct) > 0) {
+                totalEmPromocao += 1;
+            }
+            if (Number(item.isLancamento) === 1) {
+                totalNovidades += 1;
+            }
+        }
+    }
+
+    const maiorGenero = contagemGeneros.size > 0
+        ? Math.max(...contagemGeneros.values())
+        : 0;
+
+    const afinidadeGenero = Math.min(100, Math.round((maiorGenero / itens.length) * 100));
+    const cacaPromocoes = totalComCatalogo > 0
+        ? Math.round((totalEmPromocao / totalComCatalogo) * 100)
+        : 0;
+    const focoIndie = Math.round((totalFocoIndie / itens.length) * 100);
+    const variedade = Math.min(100, Math.round((generosDistintos.size / 6) * 100));
+    const novidades = totalComCatalogo > 0
+        ? Math.round((totalNovidades / totalComCatalogo) * 100)
+        : 0;
+    const dificuldade = Math.round((totalDificuldade / itens.length) * 100);
+
+    return [
+        afinidadeGenero,
+        cacaPromocoes,
+        focoIndie,
+        variedade,
+        novidades,
+        dificuldade
+    ];
+}
+
+async function resolverIdStreamer(idStreamer, idUsuario) {
+    const idStreamerNum = Number(idStreamer);
+    if (Number.isInteger(idStreamerNum) && idStreamerNum > 0) {
+        return idStreamerNum;
+    }
+
+    const idUsuarioNum = Number(idUsuario);
+    if (Number.isInteger(idUsuarioNum) && idUsuarioNum > 0) {
+        const rows = await database.executar(
+            "SELECT id_streamer AS idStreamer FROM streamer WHERE id_usuario = ? LIMIT 1;",
+            [idUsuarioNum]
+        );
+        if (rows && rows[0] && rows[0].idStreamer) {
+            return Number(rows[0].idStreamer);
+        }
+    }
+
+    return null;
+}
+
+async function graficoPerfil(idStreamer, idUsuario) {
+    const idHistoricoAtual = await obterIdHistoricoAtual();
+    const idStreamerResolvido = await resolverIdStreamer(idStreamer, idUsuario);
+
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return {
+            labels: RADAR_LABELS,
+            voce: [0, 0, 0, 0, 0, 0],
+            mediaStreamers: [0, 0, 0, 0, 0, 0],
+            totalInteracoes: 0
+        };
+    }
+
+    const sqlAvaliacoes = `
+        SELECT
+            av.id_streamer AS idStreamer,
+            av.id_jogo AS idJogo,
+            LOWER(TRIM(m.nome)) AS chaveNome,
+            d.generos AS generos,
+            d.tags AS tags,
+            COALESCE(a.desconto_pct, 0) AS descontoPct,
+            CASE
+                WHEN m.data_lancamento >= (CURDATE() - INTERVAL 18 MONTH) THEN 1
+                ELSE 0
+            END AS isLancamento
+        FROM avaliacao_jogo av
+        JOIN jogo_main m
+            ON m.id_jogo = av.id_jogo AND m.id_historico = ?
+        LEFT JOIN jogo_detalhes d
+            ON d.id_jogo = av.id_jogo AND d.id_historico = ?
+        LEFT JOIN jogo_auxiliar a
+            ON a.id_jogo = av.id_jogo AND a.id_historico = ?
+        WHERE av.curtido = 1
+           OR av.lista_desejos = 1
+           OR av.ja_transmitido = 1;
+    `;
+
+    const sqlLives = `
+        SELECT
+            id_streamer AS idStreamer,
+            nome_jogo AS nomeJogo,
+            categoria AS categoria
+        FROM live;
+    `;
+
+    const [avaliacoesRows, livesRows] = await Promise.all([
+        database.executar(sqlAvaliacoes, [idHistoricoAtual, idHistoricoAtual, idHistoricoAtual]),
+        database.executar(sqlLives)
+    ]);
+
+    const nomesLives = Array.from(new Set(
+        (livesRows || [])
+            .map((l) => String(l.nomeJogo || "").trim().toLowerCase())
+            .filter(Boolean)
+    ));
+
+    const mapaJogosPorNome = new Map();
+    if (nomesLives.length > 0) {
+        const placeholders = nomesLives.map(() => "?").join(", ");
+        const jogosCatalogo = await database.executar(
+            `SELECT
+                m.id_jogo AS idJogo,
+                LOWER(TRIM(m.nome)) AS chaveNome,
+                d.generos AS generos,
+                d.tags AS tags,
+                COALESCE(a.desconto_pct, 0) AS descontoPct,
+                CASE
+                    WHEN m.data_lancamento >= (CURDATE() - INTERVAL 18 MONTH) THEN 1
+                    ELSE 0
+                END AS isLancamento
+             FROM jogo_main m
+             LEFT JOIN jogo_detalhes d
+                ON d.id_jogo = m.id_jogo AND d.id_historico = m.id_historico
+             LEFT JOIN jogo_auxiliar a
+                ON a.id_jogo = m.id_jogo AND a.id_historico = m.id_historico
+             WHERE m.id_historico = ?
+               AND LOWER(TRIM(m.nome)) IN (${placeholders});`,
+            [idHistoricoAtual, ...nomesLives]
+        );
+
+        for (const jogo of jogosCatalogo || []) {
+            if (jogo.chaveNome && !mapaJogosPorNome.has(jogo.chaveNome)) {
+                mapaJogosPorNome.set(jogo.chaveNome, jogo);
+            }
+        }
+    }
+
+    const itensPorStreamer = new Map();
+    const chavesVistasPorStreamer = new Map();
+
+    function adicionarItemStreamer(idStr, chaveUnica, item) {
+        const idNum = Number(idStr);
+        if (!Number.isInteger(idNum) || idNum <= 0) return;
+
+        if (!itensPorStreamer.has(idNum)) {
+            itensPorStreamer.set(idNum, []);
+            chavesVistasPorStreamer.set(idNum, new Set());
+        }
+
+        const vistas = chavesVistasPorStreamer.get(idNum);
+        if (chaveUnica && vistas.has(chaveUnica)) return;
+        if (chaveUnica) vistas.add(chaveUnica);
+
+        itensPorStreamer.get(idNum).push(item);
+    }
+
+    for (const av of avaliacoesRows || []) {
+        const chave = av.chaveNome ? `nome:${av.chaveNome}` : `id:${av.idJogo}`;
+        adicionarItemStreamer(av.idStreamer, chave, {
+            generos: av.generos,
+            tags: av.tags,
+            categoria: null,
+            descontoPct: av.descontoPct,
+            isLancamento: av.isLancamento,
+            temCatalogo: true
+        });
+    }
+
+    for (const live of livesRows || []) {
+        const chaveNome = String(live.nomeJogo || "").trim().toLowerCase();
+        const cat = String(live.categoria || "").trim();
+        if (!chaveNome && !cat) continue;
+
+        const catalogo = chaveNome ? mapaJogosPorNome.get(chaveNome) : null;
+        const chave = chaveNome ? `nome:${chaveNome}` : `cat:${cat.toLowerCase()}`;
+
+        adicionarItemStreamer(live.idStreamer, chave, {
+            generos: catalogo ? catalogo.generos : null,
+            tags: catalogo ? catalogo.tags : null,
+            categoria: cat || null,
+            descontoPct: catalogo ? catalogo.descontoPct : 0,
+            isLancamento: catalogo ? catalogo.isLancamento : 0,
+            temCatalogo: Boolean(catalogo)
+        });
+    }
+
+    const itensStreamer = idStreamerResolvido
+        ? (itensPorStreamer.get(idStreamerResolvido) || [])
+        : [];
+    const voce = calcularMetricasPerfil(itensStreamer);
+
+    let mediaStreamers = [0, 0, 0, 0, 0, 0];
+    const perfisStreamers = Array.from(itensPorStreamer.values())
+        .filter((lista) => lista.length > 0)
+        .map((lista) => calcularMetricasPerfil(lista));
+
+    if (perfisStreamers.length > 0) {
+        mediaStreamers = RADAR_LABELS.map((_, idx) => {
+            const soma = perfisStreamers.reduce((acc, p) => acc + p[idx], 0);
+            return Math.round(soma / perfisStreamers.length);
+        });
+    } else {
+        // Fallback real baseado no catálogo atual quando ainda não existem avaliações/lives cadastradas
+        const amostraCatalogo = await database.executar(
+            `SELECT
+                d.generos AS generos,
+                d.tags AS tags,
+                COALESCE(a.desconto_pct, 0) AS descontoPct,
+                CASE
+                    WHEN m.data_lancamento >= (CURDATE() - INTERVAL 18 MONTH) THEN 1
+                    ELSE 0
+                END AS isLancamento
+             FROM jogo_metricas mt
+             JOIN jogo_main m
+                ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
+             LEFT JOIN jogo_detalhes d
+                ON d.id_jogo = m.id_jogo AND d.id_historico = m.id_historico
+             LEFT JOIN jogo_auxiliar a
+                ON a.id_jogo = m.id_jogo AND a.id_historico = m.id_historico
+             WHERE mt.id_historico = ?
+             ORDER BY mt.peak_CCU DESC
+             LIMIT 200;`,
+            [idHistoricoAtual]
+        );
+
+        mediaStreamers = calcularMetricasPerfil(
+            (amostraCatalogo || []).map((j) => ({
+                generos: j.generos,
+                tags: j.tags,
+                categoria: null,
+                descontoPct: j.descontoPct,
+                isLancamento: j.isLancamento,
+                temCatalogo: true
+            }))
+        );
+    }
+
+    return {
+        labels: RADAR_LABELS,
+        voce,
+        mediaStreamers,
+        totalInteracoes: itensStreamer.length
+    };
+}
+
 module.exports = {
     jogoDestaque,
     indicadores,
@@ -396,6 +760,7 @@ module.exports = {
     graficoCcu,
     graficoTags,
     graficoEngajamento,
+    graficoPerfil,
     leadGeral,
     leadEspecifico
 };

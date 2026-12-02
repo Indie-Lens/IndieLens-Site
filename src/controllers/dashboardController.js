@@ -12,7 +12,10 @@ function responder(promessa, res) {
 }
 
 function destaque(req, res) {
-    dashboardModel.jogoDestaque()
+    dashboardModel.jogoDestaque({
+        indice: req.query.indice,
+        excluirId: req.query.excluirId
+    })
         .then(function (resultado) {
             res.json(resultado && resultado.length > 0 ? resultado[0] : {});
         })
@@ -60,6 +63,12 @@ function graficoEngajamento(req, res) {
     responder(dashboardModel.graficoEngajamento(), res);
 }
 
+function graficoPerfil(req, res) {
+    var idStreamer = req.query.idStreamer;
+    var idUsuario = req.query.idUsuario;
+    responder(dashboardModel.graficoPerfil(idStreamer, idUsuario), res);
+}
+
 function leadGeral(req, res) {
     var genero = typeof req.query.genero === "string" ? req.query.genero : "Todos";
     responder(dashboardModel.leadGeral(genero), res);
@@ -90,6 +99,7 @@ module.exports = {
     graficoCcu,
     graficoTags,
     graficoEngajamento,
+    graficoPerfil,
     leadGeral,
     leadEspecifico
 };
