@@ -361,7 +361,7 @@
 
     <script>
         const metaLista = {
-            alta:        { titulo: 'Jogos em alta',  subtitulo: 'Os que estão bombando esta semana' },
+            alta:        { titulo: 'Jogos em alta',  subtitulo: 'Aumento na média de horas (últimas 2 semanas)' },
             promocao:    { titulo: 'Em promoção',    subtitulo: 'Aproveite antes que acabe a oferta' },
             lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Os jogos que acabaram de chegar' }
         };
@@ -386,6 +386,10 @@
 
         function infoPorTipo(tipo, j) {
             if (tipo === 'alta') {
+                if (j.aumentoHoras !== undefined && j.aumentoHoras !== null) {
+                    const atual = Number(j.horasDuasSemanasAtual || 0);
+                    return `+${Number(j.aumentoHoras)}h (${atual}h méd.)`;
+                }
                 return `${(j.peakCcu / 1000).toFixed(0)} mil jogando`;
             }
             if (tipo === 'promocao') {

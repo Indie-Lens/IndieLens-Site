@@ -11,6 +11,21 @@ async function obterIdHistoricoAtual() {
     return linhas && linhas[0] ? linhas[0].idHistoricoAtual : null;
 }
 
+async function obterHistoricosReferencia() {
+    const idHistoricoAtual = await obterIdHistoricoAtual();
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return { idHistoricoAtual: null, idHistoricoAnterior: null };
+    }
+
+    const linhasAnt = await database.executar(
+        "SELECT MAX(id_historico) AS idHistoricoAnterior FROM historico_base WHERE id_historico < ?;",
+        [idHistoricoAtual]
+    );
+    const idHistoricoAnterior = linhasAnt && linhasAnt[0] ? linhasAnt[0].idHistoricoAnterior : null;
+
+    return { idHistoricoAtual, idHistoricoAnterior };
+}
+
 const REGEX_CONTEUDO_ADULTO = /(sexual content|nudity|hentai|nsfw|adult only|erotic|porn|sex scenes|sexual act|ecchi)/i;
 
 function ehJogoSeguroParaLive(jogo) {
@@ -87,17 +102,30 @@ async function jogoDestaque({ indice = 0, excluirId = null } = {}) {
 }
 
 async function indicadores() {
-    const idHistoricoAtual = await obterIdHistoricoAtual();
+    const { idHistoricoAtual, idHistoricoAnterior } = await obterHistoricosReferencia();
     if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         return [{ jogosEmAlta: 0, emPromocao: 0, lancamentos: 0 }];
     }
 
+    const temAnterior = idHistoricoAnterior !== null && idHistoricoAnterior !== undefined;
+    const sqlEmAlta = temAnterior
+        ? `(SELECT COUNT(*)
+            FROM jogo_playtime ptAtual
+            JOIN jogo_playtime ptAnt
+              ON ptAnt.id_jogo = ptAtual.id_jogo AND ptAnt.id_historico = ?
+            WHERE ptAtual.id_historico = ?
+              AND ptAtual.media_horas_duas_semanas IS NOT NULL
+              AND ptAnt.media_horas_duas_semanas IS NOT NULL
+              AND ptAtual.media_horas_duas_semanas > ptAnt.media_horas_duas_semanas)`
+        : "0";
+
+    const params = temAnterior
+        ? [idHistoricoAnterior, idHistoricoAtual, idHistoricoAtual, idHistoricoAtual]
+        : [idHistoricoAtual, idHistoricoAtual];
+
     const instrucaoSQL = `
         SELECT
-            (SELECT COUNT(*)
-             FROM jogo_metricas
-             WHERE id_historico = ?
-               AND peak_CCU >= 1000) AS jogosEmAlta,
+            ${sqlEmAlta} AS jogosEmAlta,
             (SELECT COUNT(*)
              FROM jogo_auxiliar a
              JOIN jogo_metricas mt
@@ -114,31 +142,52 @@ async function indicadores() {
                AND m.data_lancamento >= (CURDATE() - INTERVAL 12 MONTH)
                AND mt.peak_CCU >= 50) AS lancamentos;
     `;
-    return database.executar(instrucaoSQL, [idHistoricoAtual, idHistoricoAtual, idHistoricoAtual]);
+    return database.executar(instrucaoSQL, params);
 }
 
 async function listaEmAlta() {
-    const idHistoricoAtual = await obterIdHistoricoAtual();
-    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+    const { idHistoricoAtual, idHistoricoAnterior } = await obterHistoricosReferencia();
+    if (
+        idHistoricoAtual === null || idHistoricoAtual === undefined ||
+        idHistoricoAnterior === null || idHistoricoAnterior === undefined
+    ) {
         return [];
     }
 
     const instrucaoSQL = `
         SELECT
-            m.id_jogo            AS idJogo,
-            m.nome               AS nome,
-            d.generos            AS generos,
-            mt.peak_CCU          AS peakCcu,
-            mid.imagem_cabecalho AS imagem
-        FROM jogo_metricas mt
-        JOIN jogo_main m ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
-        JOIN jogo_detalhes d  ON d.id_historico = mt.id_historico AND d.id_jogo = mt.id_jogo
-        LEFT JOIN jogo_midia mid ON mt.id_jogo = mid.id_jogo AND mt.id_historico = mid.id_historico
-        WHERE mt.id_historico = ?
-        ORDER BY mt.peak_CCU DESC
+            m.id_jogo                          AS idJogo,
+            m.nome                             AS nome,
+            d.generos                          AS generos,
+            COALESCE(mt.peak_CCU, 0)           AS peakCcu,
+            ptAtual.media_horas_duas_semanas   AS horasDuasSemanasAtual,
+            ptAnt.media_horas_duas_semanas     AS horasDuasSemanasAnterior,
+            (ptAtual.media_horas_duas_semanas - ptAnt.media_horas_duas_semanas) AS aumentoHoras,
+            mid.imagem_cabecalho               AS imagem
+        FROM jogo_playtime ptAtual
+        JOIN jogo_playtime ptAnt
+          ON ptAnt.id_jogo = ptAtual.id_jogo
+         AND ptAnt.id_historico = ?
+        JOIN jogo_main m
+          ON m.id_jogo = ptAtual.id_jogo
+         AND m.id_historico = ptAtual.id_historico
+        LEFT JOIN jogo_metricas mt
+          ON mt.id_jogo = ptAtual.id_jogo
+         AND mt.id_historico = ptAtual.id_historico
+        LEFT JOIN jogo_detalhes d
+          ON d.id_historico = ptAtual.id_historico
+         AND d.id_jogo = ptAtual.id_jogo
+        LEFT JOIN jogo_midia mid
+          ON mid.id_jogo = ptAtual.id_jogo
+         AND mid.id_historico = ptAtual.id_historico
+        WHERE ptAtual.id_historico = ?
+          AND ptAtual.media_horas_duas_semanas IS NOT NULL
+          AND ptAnt.media_horas_duas_semanas IS NOT NULL
+          AND ptAtual.media_horas_duas_semanas > ptAnt.media_horas_duas_semanas
+        ORDER BY aumentoHoras DESC, COALESCE(mt.peak_CCU, 0) DESC, m.id_jogo ASC
         LIMIT 10;
     `;
-    return database.executar(instrucaoSQL, [idHistoricoAtual]);
+    return database.executar(instrucaoSQL, [idHistoricoAnterior, idHistoricoAtual]);
 }
 
 async function listaPromocao() {
