@@ -1,21 +1,11 @@
 var database = require("../database/config");
+var { construirCondicaoGenero } = require("../utils/generosHelper");
 
 const MAPA_ORDEM = {
     viewers: "mt.peak_CCU DESC, m.id_jogo ASC",
     avaliacao: "avaliacaoPct DESC, mt.peak_CCU DESC, m.id_jogo ASC",
     recentes: "m.data_lancamento DESC, m.id_jogo ASC",
     horas: "pt.mediana_horas_total DESC, mt.peak_CCU DESC, m.id_jogo ASC"
-};
-
-const SINONIMOS_GENERO = {
-    "ação": ["Ação", "Action"],
-    "acao": ["Ação", "Action"],
-    "aventura": ["Aventura", "Adventure"],
-    "simulação": ["Simulação", "Simulation"],
-    "simulacao": ["Simulação", "Simulation"],
-    "plataforma": ["Plataforma", "Platformer"],
-    "rpg": ["RPG"],
-    "roguelike": ["Roguelike"]
 };
 
 const MAPA_PLATAFORMA = {
@@ -36,12 +26,10 @@ function construirFiltros({ idHistoricoAtual, busca, genero, plataforma }) {
         params.push(termo, termo, termo);
     }
 
-    if (genero && genero.trim() !== "" && genero.trim().toLowerCase() !== "todos") {
-        const chave = genero.trim().toLowerCase();
-        const termosGenero = SINONIMOS_GENERO[chave] || [genero.trim()];
-        const condicoesGenero = termosGenero.map(() => "LOWER(COALESCE(d.generos, '')) LIKE LOWER(?)");
-        clausulas.push(`(${condicoesGenero.join(" OR ")})`);
-        termosGenero.forEach((g) => params.push(`%${g}%`));
+    const filtroGenero = construirCondicaoGenero(genero, "d.generos");
+    if (filtroGenero.sql) {
+        clausulas.push(filtroGenero.sql);
+        params.push(...filtroGenero.params);
     }
 
     if (plataforma && MAPA_PLATAFORMA[plataforma.trim().toLowerCase()]) {

@@ -27,4 +27,12 @@ router.get("/grafico/engajamento", function (req, res) {
     dashboardController.graficoEngajamento(req, res);
 });
 
+router.get("/lead-geral", function (req, res) {
+    dashboardController.leadGeral(req, res);
+});
+
+router.get("/lead-especifico", function (req, res) {
+    dashboardController.leadEspecifico(req, res);
+});
+
 module.exports = router;

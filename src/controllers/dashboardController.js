@@ -60,11 +60,36 @@ function graficoEngajamento(req, res) {
     responder(dashboardModel.graficoEngajamento(), res);
 }
 
+function leadGeral(req, res) {
+    var genero = typeof req.query.genero === "string" ? req.query.genero : "Todos";
+    responder(dashboardModel.leadGeral(genero), res);
+}
+
+function leadEspecifico(req, res) {
+    var genero = typeof req.query.genero === "string" ? req.query.genero.trim() : "";
+    var preco = Number(req.query.preco);
+    var margem = req.query.margem !== undefined ? Number(req.query.margem) : 30;
+
+    if (!genero) {
+        return res.status(400).json({ erro: "Gênero é obrigatório." });
+    }
+    if (!Number.isFinite(preco) || preco <= 0) {
+        return res.status(400).json({ erro: "Preço válido maior que zero é obrigatório." });
+    }
+    if (!Number.isFinite(margem) || margem < 0 || margem > 100) {
+        return res.status(400).json({ erro: "Margem deve estar entre 0 e 100." });
+    }
+
+    responder(dashboardModel.leadEspecifico({ genero, preco, margem }), res);
+}
+
 module.exports = {
     destaque,
     indicadores,
     lista,
     graficoCcu,
     graficoTags,
-    graficoEngajamento
+    graficoEngajamento,
+    leadGeral,
+    leadEspecifico
 };

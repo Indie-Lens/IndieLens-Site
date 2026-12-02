@@ -49,7 +49,7 @@
                     <div class="metrica-topo">
                         <span>Gênero mais frequente</span>
                     </div>
-                    <strong id="generoFrequente">Ação</strong>
+                    <strong id="generoFrequente">—</strong>
                     <small>Na seleção atual</small>
                 </div>
 
@@ -57,7 +57,7 @@
                     <div class="metrica-topo">
                         <span>Preço médio</span>
                     </div>
-                    <strong id="precoMedio">US$ 12,50</strong>
+                    <strong id="precoMedio">—</strong>
                     <small>Considerando jogos pagos e gratuitos</small>
                 </div>
 
@@ -65,7 +65,7 @@
                     <div class="metrica-topo">
                         <span>Avaliações positivas médias</span>
                     </div>
-                    <strong id="avaliacoesMedias">78%</strong>
+                    <strong id="avaliacoesMedias">—</strong>
                     <small>Percentual de avaliações positivas</small>
                 </div>
 
@@ -84,7 +84,7 @@
 
                 <div class="painel">
                     <h2 class="painel-titulo">Distribuição de preços</h2>
-                    <p class="subtitulo">Quantidade de jogos em cada faixa de preço (US$).</p>
+                    <p class="subtitulo">Quantidade de jogos em cada faixa de preço (R$).</p>
                     <div class="grafico-chart">
                         <canvas id="graficoPrecos"></canvas>
                     </div>
@@ -126,74 +126,8 @@
     </div>
 
     <script>
-        /*
-         * DADOS DE EXEMPLO
-         * Estes valores servem apenas para visualizar os gráficos.
-         * Depois, substitua os arrays pelos dados retornados pela API/consultas SQL.
-         *
-         * A estrutura foi separada para facilitar a integração dinâmica.
-         */
-        const dadosDashboard = {
-            Todos: {
-                generoFrequente: "Ação",
-                precoMedio: "US$ 12,50",
-                avaliacoesMedias: "78%",
-                idiomaComum: "Inglês",
-                generos: [3200, 2500, 1800, 1400, 900, 800],
-                precos: [35, 30, 25, 10]
-            },
-            "Ação": {
-                generoFrequente: "Ação",
-                precoMedio: "US$ 10,90",
-                avaliacoesMedias: "76%",
-                idiomaComum: "Inglês",
-                generos: [3200, 2500, 1800, 1400, 900, 800],
-                precos: [40, 32, 20, 8]
-            },
-            "Aventura": {
-                generoFrequente: "Aventura",
-                precoMedio: "US$ 13,20",
-                avaliacoesMedias: "80%",
-                idiomaComum: "Inglês",
-                generos: [2100, 2500, 1200, 900, 700, 600],
-                precos: [30, 34, 24, 12]
-            },
-            "RPG": {
-                generoFrequente: "RPG",
-                precoMedio: "US$ 18,70",
-                avaliacoesMedias: "82%",
-                idiomaComum: "Inglês",
-                generos: [1100, 1500, 2800, 900, 700, 500],
-                precos: [20, 25, 35, 20]
-            },
-            "Simulação": {
-                generoFrequente: "Simulação",
-                precoMedio: "US$ 14,20",
-                avaliacoesMedias: "85%",
-                idiomaComum: "Inglês",
-                generos: [900, 1200, 1000, 2600, 800, 700],
-                precos: [25, 30, 30, 15]
-            },
-            "Estratégia": {
-                generoFrequente: "Estratégia",
-                precoMedio: "US$ 11,80",
-                avaliacoesMedias: "79%",
-                idiomaComum: "Inglês",
-                generos: [800, 900, 1100, 700, 2400, 600],
-                precos: [38, 27, 23, 12]
-            },
-            "Indie": {
-                generoFrequente: "Indie",
-                precoMedio: "US$ 9,90",
-                avaliacoesMedias: "81%",
-                idiomaComum: "Inglês",
-                generos: [1800, 1600, 1300, 1100, 900, 3200],
-                precos: [45, 28, 18, 9]
-            }
-        };
-
-        const rotulosGeneros = ["Ação", "Aventura", "RPG", "Simulação", "Estratégia", "Indie"];
-        const rotulosPrecos = ["Gratuitos", "Até US$ 10", "US$ 10–30", "Acima de US$ 30"];
+        const rotulosPrecos = ["Gratuitos", "Até R$ 10", "R$ 10–30", "Acima de R$ 30"];
+        let requisicaoLeadGeralId = 0;
 
         const opcoesComuns = {
             responsive: true,
@@ -214,10 +148,10 @@
         const graficoGeneros = new Chart(contextoGeneros, {
             type: "bar",
             data: {
-                labels: rotulosGeneros,
+                labels: [],
                 datasets: [{
                     label: "Quantidade de jogos",
-                    data: dadosDashboard.Todos.generos,
+                    data: [],
                     backgroundColor: [
                         "#9749e0", "#9cff00", "#8C8D9E",
                         "#36374A", "#3b1e5a", "#2E4316"
@@ -227,7 +161,7 @@
                 }]
             },
             options: {
-                opcoesComuns,
+                ...opcoesComuns,
                 indexAxis: "y",
                 scales: {
                     x: {
@@ -253,7 +187,7 @@
             data: {
                 labels: rotulosPrecos,
                 datasets: [{
-                    data: dadosDashboard.Todos.precos,
+                    data: [0, 0, 0, 0],
                     backgroundColor: ["#36374A", "#9749e0", "#bdff45", "#8C8D9E"],
                     borderColor: "#0d121a",
                     borderWidth: 3,
@@ -278,24 +212,53 @@
             }
         });
 
-        function alterarGenero() {
-            const genero = document.getElementById("generoSelecionado").value;
-            const dados = dadosDashboard[genero];
-
-            document.getElementById("generoFrequente").textContent = dados.generoFrequente;
-            document.getElementById("precoMedio").textContent = dados.precoMedio;
-            document.getElementById("avaliacoesMedias").textContent = dados.avaliacoesMedias;
-            const idiomaComumEl = document.getElementById("idiomaComum");
-            if (idiomaComumEl) {
-                idiomaComumEl.textContent = dados.idiomaComum;
-            }
-
-            graficoGeneros.data.datasets[0].data = dados.generos;
-            graficoGeneros.update();
-
-            graficoPrecos.data.datasets[0].data = dados.precos;
-            graficoPrecos.update();
+        function formatarPrecoMedio(valor) {
+            const numero = Number(valor);
+            if (!Number.isFinite(numero)) return "—";
+            return numero.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
         }
+
+        function formatarPercentualMedio(valor) {
+            const numero = Number(valor);
+            if (!Number.isFinite(numero)) return "—";
+            return `${Math.round(numero)}%`;
+        }
+
+        async function alterarGenero() {
+            const genero = document.getElementById("generoSelecionado").value || "Todos";
+            const idAtual = ++requisicaoLeadGeralId;
+
+            try {
+                const resposta = await fetch(`/dashboard/lead-geral?genero=${encodeURIComponent(genero)}`);
+                if (!resposta.ok) throw new Error("Erro ao carregar painel geral");
+                const dados = await resposta.json();
+
+                if (idAtual !== requisicaoLeadGeralId) return;
+
+                document.getElementById("generoFrequente").textContent = dados.generoFrequente || "—";
+                document.getElementById("precoMedio").textContent = dados.totalJogos > 0 ? formatarPrecoMedio(dados.precoMedio) : "—";
+                document.getElementById("avaliacoesMedias").textContent = dados.totalJogos > 0 ? formatarPercentualMedio(dados.avaliacoesMedias) : "—";
+
+                const generosLista = Array.isArray(dados.generos) ? dados.generos : [];
+                graficoGeneros.data.labels = generosLista.map((g) => g.nome);
+                graficoGeneros.data.datasets[0].data = generosLista.map((g) => Number(g.total) || 0);
+                graficoGeneros.update();
+
+                const faixas = Array.isArray(dados.faixasPreco) && dados.faixasPreco.length === 4
+                    ? dados.faixasPreco
+                    : [0, 0, 0, 0];
+                graficoPrecos.data.datasets[0].data = faixas.map((v) => Number(v) || 0);
+                graficoPrecos.update();
+            } catch (erro) {
+                if (idAtual !== requisicaoLeadGeralId) return;
+                console.error("Erro ao carregar dados do painel geral:", erro);
+                document.getElementById("generoFrequente").textContent = "Indisponível";
+                document.getElementById("precoMedio").textContent = "—";
+                document.getElementById("avaliacoesMedias").textContent = "—";
+            }
+        }
+
+        alterarGenero();
 
         function formatarPrecoSimulacao(valor) {
             if (valor === "" || valor === null || valor === undefined || Number.isNaN(Number(valor))) {
