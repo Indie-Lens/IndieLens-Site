@@ -22,7 +22,58 @@ const camposSelect = `
     data_registro AS dataRegistro
 `;
 
-function listarPorStreamer(idStreamer) {
+async function anexarImagensJogos(lives) {
+    if (!Array.isArray(lives) || lives.length === 0) {
+        return lives || [];
+    }
+
+    const nomes = Array.from(new Set(
+        lives
+            .map((l) => String(l.nomeJogo || "").trim().toLowerCase())
+            .filter(Boolean)
+    ));
+
+    if (nomes.length === 0) {
+        return lives;
+    }
+
+    try {
+        const histRows = await database.executar("SELECT MAX(id_historico) AS idHistoricoAtual FROM historico_base;");
+        const idHistoricoAtual = histRows && histRows[0] ? histRows[0].idHistoricoAtual : null;
+        if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+            return lives;
+        }
+
+        const placeholders = nomes.map(() => "?").join(", ");
+        const midias = await database.executar(
+            `SELECT LOWER(TRIM(m.nome)) AS chaveNome, mid.imagem_cabecalho AS imagem
+             FROM jogo_main m
+             JOIN jogo_midia mid
+               ON mid.id_jogo = m.id_jogo AND mid.id_historico = m.id_historico
+             WHERE m.id_historico = ?
+               AND LOWER(TRIM(m.nome)) IN (${placeholders})
+               AND mid.imagem_cabecalho IS NOT NULL;`,
+            [idHistoricoAtual, ...nomes]
+        );
+
+        const mapa = {};
+        for (const item of midias || []) {
+            if (item.chaveNome && item.imagem && !mapa[item.chaveNome]) {
+                mapa[item.chaveNome] = item.imagem;
+            }
+        }
+
+        return lives.map((l) => ({
+            ...l,
+            imagemJogo: mapa[String(l.nomeJogo || "").trim().toLowerCase()] || null
+        }));
+    } catch (erro) {
+        console.error("Aviso ao buscar imagens das lives:", erro.message || erro);
+        return lives;
+    }
+}
+
+async function listarPorStreamer(idStreamer) {
     const instrucaoSQL = `
         SELECT ${camposSelect}
         FROM live
@@ -30,10 +81,11 @@ function listarPorStreamer(idStreamer) {
         ORDER BY data_live DESC, hora_inicio DESC, id_live DESC;
     `;
 
-    return database.executar(instrucaoSQL, [idStreamer]);
+    const lives = await database.executar(instrucaoSQL, [idStreamer]);
+    return anexarImagensJogos(lives);
 }
 
-function buscarPorId(idLive, idStreamer) {
+async function buscarPorId(idLive, idStreamer) {
     const instrucaoSQL = `
         SELECT ${camposSelect}
         FROM live
@@ -41,7 +93,8 @@ function buscarPorId(idLive, idStreamer) {
         LIMIT 1;
     `;
 
-    return database.executar(instrucaoSQL, [idLive, idStreamer]);
+    const lives = await database.executar(instrucaoSQL, [idLive, idStreamer]);
+    return anexarImagensJogos(lives);
 }
 
 function cadastrar(dados) {

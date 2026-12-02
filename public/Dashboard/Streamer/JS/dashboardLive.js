@@ -36,7 +36,8 @@
         const horario = `${LivesFmt.hora(live.horaInicio)} – ${LivesFmt.hora(live.horaTermino)}`;
         const duracao = LivesFmt.duracao(live.duracao);
 
-        el("capaJogo").src = LivesFmt.imagemJogo(live.nomeJogo);
+        el("capaJogo").src = live.imagemJogo || LivesFmt.imagemJogo(live.nomeJogo);
+        el("capaJogo").onerror = function () { this.onerror = null; this.src = "../../assets/imgs/Logo.jpeg"; };
         el("capaJogo").alt = live.nomeJogo;
         el("badgeCategoria").textContent = live.categoria;
         el("badgeNota").textContent = `★ ${live.notaAvaliacao} / 5`;

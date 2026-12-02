@@ -48,17 +48,14 @@
                             <div class="campo">
                                 <label for="jogo">Jogo *</label>
                                 <select id="jogo" name="jogo" required>
-                                    <option value="">Selecione um jogo</option>
-                                    <option>Hades</option>
-                                    <option>Stardew Valley</option>
-                                    <option>Hollow Knight</option>
-                                    <option>Cuphead</option>
-                                    <option>Dave the Diver</option>
-                                    <option>Celeste</option>
-                                    <option>Undertale</option>
-                                    <option>Dead Cells</option>
-                                    <option>Outro</option>
+                                    <option value="">Carregando jogos do catálogo...</option>
                                 </select>
+                                <input
+                                    type="text" id="jogoOutro" name="jogoOutro"
+                                    placeholder="Digite o nome do jogo"
+                                    maxlength="100"
+                                    style="display:none;margin-top:8px;"
+                                />
                             </div>
                             <div class="campo">
                                 <label for="categoria">Categoria *</label>
@@ -253,10 +250,69 @@
                 if (de > 1) mostrarEtapa(de - 1);
             }
 
+            function obterNomeJogoSelecionado() {
+                const selectVal = document.getElementById('jogo').value.trim();
+                if (selectVal === '__OUTRO__') {
+                    return document.getElementById('jogoOutro').value.trim();
+                }
+                return selectVal;
+            }
+
+            async function carregarJogosCatalogo() {
+                const select = document.getElementById('jogo');
+                const inputOutro = document.getElementById('jogoOutro');
+
+                select.addEventListener('change', () => {
+                    const ehOutro = select.value === '__OUTRO__';
+                    inputOutro.style.display = ehOutro ? 'block' : 'none';
+                    inputOutro.required = ehOutro;
+                    if (!ehOutro) inputOutro.value = '';
+                });
+
+                try {
+                    const res = await fetch('/jogos?limit=60&ordem=viewers');
+                    if (!res.ok) throw new Error('Falha ao buscar catálogo');
+                    const json = await res.json();
+                    const jogos = Array.isArray(json.jogos) ? json.jogos : [];
+
+                    select.replaceChildren();
+                    const optPadrao = document.createElement('option');
+                    optPadrao.value = '';
+                    optPadrao.textContent = 'Selecione um jogo';
+                    select.appendChild(optPadrao);
+
+                    const vistos = new Set();
+                    jogos.forEach(j => {
+                        const nome = String(j.nome || '').trim();
+                        if (!nome || vistos.has(nome.toLowerCase())) return;
+                        vistos.add(nome.toLowerCase());
+                        const opt = document.createElement('option');
+                        opt.value = nome;
+                        opt.textContent = nome;
+                        select.appendChild(opt);
+                    });
+
+                    const optOutro = document.createElement('option');
+                    optOutro.value = '__OUTRO__';
+                    optOutro.textContent = 'Outro (digitar nome)';
+                    select.appendChild(optOutro);
+                } catch (erro) {
+                    console.error('Erro ao carregar catálogo para live:', erro);
+                    select.replaceChildren();
+                    const optPadrao = document.createElement('option');
+                    optPadrao.value = '';
+                    optPadrao.textContent = 'Selecione um jogo';
+                    const optOutro = document.createElement('option');
+                    optOutro.value = '__OUTRO__';
+                    optOutro.textContent = 'Outro (digitar nome)';
+                    select.append(optPadrao, optOutro);
+                }
+            }
+
             function validarEtapa(n) {
                 if (n === 1) {
-                    if (!document.getElementById('jogo').value)
-                        return alert('Selecione o jogo.'), false;
+                    if (!obterNomeJogoSelecionado())
+                        return alert('Selecione ou informe o jogo.'), false;
                     if (!document.getElementById('categoria').value)
                         return alert('Selecione a categoria.'), false;
                     if (!document.getElementById('tituloLive').value.trim())
@@ -323,7 +379,7 @@
                 const inteiro = id => valor(id) === '' ? 0 : Number(valor(id));
 
                 const dados = {
-                    nomeJogo: valor('jogo'),
+                    nomeJogo: obterNomeJogoSelecionado(),
                     categoria: valor('categoria'),
                     tituloLive: valor('tituloLive'),
                     descricao: valor('descricao'),
@@ -361,6 +417,7 @@
             });
 
             atualizarStepper();
+            carregarJogosCatalogo();
         </script>
 
         <script src="./JS/lives.js"></script>

@@ -387,7 +387,7 @@
                         return;
                     }
                     document.getElementById('modalLista').innerHTML = jogos.map(j => `
-                        <a class="item-jogo" href="pagJogo.html?jogo=${slugJogo(j.nome)}">
+                        <a class="item-jogo" href="pagJogo.html?id=${encodeURIComponent(j.idJogo)}&jogo=${slugJogo(j.nome)}">
                             <img src="${j.imagem || IMG_PADRAO}" alt="${j.nome}">
                             <div class="item-info">
                                 <span class="item-nome">${j.nome}</span>
@@ -429,6 +429,33 @@
                     const tagsEl = banner.querySelector('.jogo-tags');
                     const generos = (j.generos || '').split(',').map(g => g.trim()).filter(Boolean).slice(0, 3);
                     tagsEl.innerHTML = generos.map(g => `<span>${g}</span>`).join('');
+
+                    const botoes = banner.querySelectorAll('.jogo-acoes .btn-jogo');
+                    if (botoes[0] && j.idJogo) {
+                        botoes[0].onclick = () => {
+                            window.location.href = `pagJogo.html?id=${encodeURIComponent(j.idJogo)}&jogo=${slugJogo(j.nome)}`;
+                        };
+                    }
+                    if (botoes[1] && j.idJogo) {
+                        const idStreamer = sessionStorage.getItem('ID_STREAMER') || 1;
+                        botoes[1].onclick = async () => {
+                            try {
+                                const res = await fetch('/avaliacoes/toggle', {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ idStreamer, idJogo: j.idJogo, tipo: 'desejos' })
+                                });
+                                if (!res.ok) throw new Error('Falha ao salvar');
+                                const estado = await res.json();
+                                const naLista = Number(estado.lista_desejos) === 1;
+                                botoes[1].innerHTML = naLista
+                                    ? '<i class="fa-solid fa-bookmark"></i> Na lista de desejos'
+                                    : '<i class="fa-regular fa-bookmark"></i> Quero jogar';
+                            } catch (erro) {
+                                console.log('Erro ao marcar Quero jogar:', erro);
+                            }
+                        };
+                    }
                 })
                 .catch(e => console.log('Erro ao carregar destaque:', e));
         }

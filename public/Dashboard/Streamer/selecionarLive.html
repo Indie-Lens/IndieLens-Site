@@ -110,7 +110,7 @@
             <article class="card-live">
                 <div class="card-header">
                     <div class="thumb-container">
-                        <img src="${LivesFmt.imagemJogo(l.nomeJogo)}" alt="${esc(l.nomeJogo)}" />
+                        <img src="${esc(l.imagemJogo || LivesFmt.imagemJogo(l.nomeJogo))}" alt="${esc(l.nomeJogo)}" onerror="this.onerror=null;this.src='../../assets/imgs/Logo.jpeg';" />
                     </div>
                     <div class="info-principal">
                         <div class="topo-info">

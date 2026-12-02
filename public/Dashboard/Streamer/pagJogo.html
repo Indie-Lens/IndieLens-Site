@@ -326,8 +326,17 @@
                 (j.avaliacoesNegativas === null || j.avaliacoesNegativas === undefined) ? "—" : formatarMilhar(j.avaliacoesNegativas);
             document.getElementById('rev-rank').textContent = j.rank ? ("#" + j.rank) : "—";
 
-            document.getElementById('reviews-lista').innerHTML = "";
-            document.getElementById('reviews-titulo').style.display = "none";
+            const totalReviews = (Number(j.avaliacoesPositivas) || 0) + (Number(j.avaliacoesNegativas) || 0);
+            const reviewsLista = document.getElementById('reviews-lista');
+            const reviewsTitulo = document.getElementById('reviews-titulo');
+            if (totalReviews > 0) {
+                reviewsTitulo.style.display = "block";
+                reviewsTitulo.textContent = "Resumo das avaliações:";
+                reviewsLista.innerHTML = `<p style="color:#8c8d9e;font-size:0.9rem;">Este jogo possui ${formatarMilhar(totalReviews)} avaliações registradas na Steam (${j.avaliacaoTexto || "sem classificação"}).</p>`;
+            } else {
+                reviewsLista.innerHTML = `<p style="color:#8c8d9e;font-size:0.9rem;">Nenhuma avaliação registrada na base para este jogo.</p>`;
+                reviewsTitulo.style.display = "none";
+            }
         }
 
         function carregarJogo(id) {
