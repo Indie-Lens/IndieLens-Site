@@ -26,7 +26,10 @@ function destaque(req, res) {
 }
 
 function indicadores(req, res) {
-    dashboardModel.indicadores()
+    dashboardModel.indicadores({
+        idStreamer: req.query.idStreamer,
+        idUsuario: req.query.idUsuario
+    })
         .then(function (resultado) {
             res.json(resultado && resultado[0] ? resultado[0] : { jogosEmAlta: 0, emPromocao: 0, lancamentos: 0 });
         })
@@ -43,7 +46,10 @@ function lista(req, res) {
         return responder(dashboardModel.listaEmAlta(), res);
     }
     if (tipo === "promocao") {
-        return responder(dashboardModel.listaPromocao(), res);
+        return responder(dashboardModel.listaPromocao({
+            idStreamer: req.query.idStreamer,
+            idUsuario: req.query.idUsuario
+        }), res);
     }
     if (tipo === "lancamentos") {
         return responder(dashboardModel.listaLancamentos(), res);

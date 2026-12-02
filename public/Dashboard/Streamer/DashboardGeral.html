@@ -362,7 +362,7 @@
     <script>
         const metaLista = {
             alta:        { titulo: 'Jogos em alta',  subtitulo: 'Aumento na média de horas (últimas 2 semanas)' },
-            promocao:    { titulo: 'Em promoção',    subtitulo: 'Aproveite antes que acabe a oferta' },
+            promocao:    { titulo: 'Em promoção',    subtitulo: 'Promoções nos gêneros que você curte' },
             lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Os jogos que acabaram de chegar' }
         };
 
@@ -432,11 +432,14 @@
             document.getElementById('modalLista').innerHTML = '<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">Carregando...</p>';
             document.getElementById('modalJogos').classList.add('ativo');
 
-            fetch(`/dashboard/lista/${tipo}`)
+            fetch(`/dashboard/lista/${tipo}${tipo === 'promocao' ? `?${obterParamsStreamer().toString()}` : ''}`)
                 .then(res => res.json())
                 .then(jogos => {
                     if (!jogos.length) {
-                        document.getElementById('modalLista').innerHTML = '<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">Nenhum jogo encontrado.</p>';
+                        const msgVazio = tipo === 'promocao'
+                            ? 'Nenhuma promoção encontrada nos gêneros que você curte. Curta jogos para personalizar esta lista.'
+                            : 'Nenhum jogo encontrado.';
+                        document.getElementById('modalLista').innerHTML = `<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">${msgVazio}</p>`;
                         return;
                     }
                     document.getElementById('modalLista').innerHTML = jogos.map(j => `
@@ -567,13 +570,22 @@
             carregarDestaque(true);
         }
 
+        function obterParamsStreamer() {
+            const params = new URLSearchParams();
+            const idStreamer = sessionStorage.getItem('ID_STREAMER');
+            const idUsuario = sessionStorage.getItem('ID_USUARIO');
+            if (idStreamer) params.set('idStreamer', idStreamer);
+            if (idUsuario) params.set('idUsuario', idUsuario);
+            return params;
+        }
+
         function formatarKpi(valor) {
             const num = Number(valor);
             return Number.isFinite(num) ? num.toLocaleString('pt-BR') : valor;
         }
 
         function carregarIndicadores() {
-            fetch(`/dashboard/indicadores`)
+            fetch(`/dashboard/indicadores?${obterParamsStreamer().toString()}`)
                 .then(res => res.json())
                 .then(d => {
                     const kpis = document.querySelectorAll('.linha-kpis .kpi-valor');

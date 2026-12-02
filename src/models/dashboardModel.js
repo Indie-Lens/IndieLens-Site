@@ -101,11 +101,49 @@ async function jogoDestaque({ indice = 0, excluirId = null } = {}) {
     return escolhido ? [escolhido] : [];
 }
 
-async function indicadores() {
+async function obterCondicaoGenerosStreamer(idHistoricoAtual, idStreamer, idUsuario) {
+    const idStreamerResolvido = await resolverIdStreamer(idStreamer, idUsuario);
+    if (!idStreamerResolvido) {
+        return null;
+    }
+
+    const linhasGeneros = await database.executar(
+        `SELECT d.generos AS generos
+         FROM avaliacao_jogo av
+         JOIN jogo_detalhes d
+           ON d.id_jogo = av.id_jogo AND d.id_historico = ?
+         WHERE av.id_streamer = ?
+           AND (av.curtido = 1 OR av.lista_desejos = 1)
+           AND d.generos IS NOT NULL
+           AND TRIM(d.generos) <> '';`,
+        [idHistoricoAtual, idStreamerResolvido]
+    );
+
+    const generosUnicos = new Map();
+    for (const row of linhasGeneros || []) {
+        for (const g of extrairListaGeneros(row.generos)) {
+            const chave = g.toLowerCase();
+            if (!generosUnicos.has(chave)) {
+                generosUnicos.set(chave, g);
+            }
+        }
+    }
+
+    if (generosUnicos.size === 0) {
+        return null;
+    }
+
+    const filtro = construirCondicaoGenero(Array.from(generosUnicos.values()).join(", "), "d.generos");
+    return filtro.sql ? filtro : null;
+}
+
+async function indicadores({ idStreamer, idUsuario } = {}) {
     const { idHistoricoAtual, idHistoricoAnterior } = await obterHistoricosReferencia();
     if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         return [{ jogosEmAlta: 0, emPromocao: 0, lancamentos: 0 }];
     }
+
+    const condicaoGenero = await obterCondicaoGenerosStreamer(idHistoricoAtual, idStreamer, idUsuario);
 
     const temAnterior = idHistoricoAnterior !== null && idHistoricoAnterior !== undefined;
     const sqlEmAlta = temAnterior
@@ -119,20 +157,29 @@ async function indicadores() {
               AND ptAtual.media_horas_duas_semanas > ptAnt.media_horas_duas_semanas)`
         : "0";
 
-    const params = temAnterior
-        ? [idHistoricoAnterior, idHistoricoAtual, idHistoricoAtual, idHistoricoAtual]
-        : [idHistoricoAtual, idHistoricoAtual];
+    const sqlEmPromocao = condicaoGenero
+        ? `(SELECT COUNT(*)
+            FROM jogo_auxiliar a
+            JOIN jogo_detalhes d
+              ON d.id_jogo = a.id_jogo AND d.id_historico = a.id_historico
+            WHERE a.id_historico = ?
+              AND a.desconto_pct > 0
+              AND ${condicaoGenero.sql})`
+        : "0";
+
+    const params = [];
+    if (temAnterior) {
+        params.push(idHistoricoAnterior, idHistoricoAtual);
+    }
+    if (condicaoGenero) {
+        params.push(idHistoricoAtual, ...condicaoGenero.params);
+    }
+    params.push(idHistoricoAtual);
 
     const instrucaoSQL = `
         SELECT
             ${sqlEmAlta} AS jogosEmAlta,
-            (SELECT COUNT(*)
-             FROM jogo_auxiliar a
-             JOIN jogo_metricas mt
-               ON mt.id_jogo = a.id_jogo AND mt.id_historico = a.id_historico
-             WHERE a.id_historico = ?
-               AND a.desconto_pct > 0
-               AND mt.peak_CCU >= 100) AS emPromocao,
+            ${sqlEmPromocao} AS emPromocao,
             (SELECT COUNT(*)
              FROM jogo_main m
              JOIN jogo_metricas mt
@@ -190,9 +237,14 @@ async function listaEmAlta() {
     return database.executar(instrucaoSQL, [idHistoricoAnterior, idHistoricoAtual]);
 }
 
-async function listaPromocao() {
+async function listaPromocao({ idStreamer, idUsuario } = {}) {
     const idHistoricoAtual = await obterIdHistoricoAtual();
     if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return [];
+    }
+
+    const condicaoGenero = await obterCondicaoGenerosStreamer(idHistoricoAtual, idStreamer, idUsuario);
+    if (!condicaoGenero) {
         return [];
     }
 
@@ -206,14 +258,16 @@ async function listaPromocao() {
             mid.imagem_cabecalho AS imagem
         FROM jogo_auxiliar a
         JOIN jogo_main m  ON m.id_jogo = a.id_jogo AND m.id_historico = a.id_historico
-        JOIN jogo_metricas mt ON mt.id_jogo = a.id_jogo AND mt.id_historico = a.id_historico
         JOIN jogo_detalhes d  ON d.id_historico = a.id_historico AND d.id_jogo = a.id_jogo
+        LEFT JOIN jogo_metricas mt ON mt.id_jogo = a.id_jogo AND mt.id_historico = a.id_historico
         LEFT JOIN jogo_midia mid ON a.id_jogo = mid.id_jogo AND a.id_historico = mid.id_historico
-        WHERE a.id_historico = ? AND a.desconto_pct > 0 AND mt.peak_CCU >= 100
-        ORDER BY a.desconto_pct DESC, mt.peak_CCU DESC
+        WHERE a.id_historico = ?
+          AND a.desconto_pct > 0
+          AND ${condicaoGenero.sql}
+        ORDER BY a.desconto_pct DESC, COALESCE(mt.peak_CCU, 0) DESC, m.id_jogo ASC
         LIMIT 10;
     `;
-    return database.executar(instrucaoSQL, [idHistoricoAtual]);
+    return database.executar(instrucaoSQL, [idHistoricoAtual, ...condicaoGenero.params]);
 }
 
 async function listaLancamentos() {
