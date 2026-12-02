@@ -182,12 +182,9 @@ async function indicadores({ idStreamer, idUsuario } = {}) {
             ${sqlEmPromocao} AS emPromocao,
             (SELECT COUNT(*)
              FROM jogo_main m
-             JOIN jogo_metricas mt
-               ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
              WHERE m.id_historico = ?
-               AND m.data_lancamento <= CURDATE()
-               AND m.data_lancamento >= (CURDATE() - INTERVAL 12 MONTH)
-               AND mt.peak_CCU >= 50) AS lancamentos;
+               AND m.data_lancamento BETWEEN DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
+                                         AND DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 13 DAY)) AS lancamentos;
     `;
     return database.executar(instrucaoSQL, params);
 }
@@ -281,16 +278,16 @@ async function listaLancamentos() {
             m.id_jogo            AS idJogo,
             m.nome               AS nome,
             d.generos            AS generos,
-            m.data_lancamento    AS dataLancamento,
+            DATE_FORMAT(m.data_lancamento, '%Y-%m-%d') AS dataLancamento,
             mid.imagem_cabecalho AS imagem
         FROM jogo_main m
-        JOIN jogo_metricas mt ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
         JOIN jogo_detalhes d  ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
+        LEFT JOIN jogo_metricas mt ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
         LEFT JOIN jogo_midia mid ON m.id_jogo = mid.id_jogo AND m.id_historico = mid.id_historico
         WHERE m.id_historico = ?
-          AND m.data_lancamento <= CURDATE()
-          AND mt.peak_CCU >= 50
-        ORDER BY m.data_lancamento DESC, mt.peak_CCU DESC
+          AND m.data_lancamento BETWEEN DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
+                                    AND DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 13 DAY)
+        ORDER BY m.data_lancamento ASC, COALESCE(mt.peak_CCU, 0) DESC, m.id_jogo ASC
         LIMIT 10;
     `;
     return database.executar(instrucaoSQL, [idHistoricoAtual]);

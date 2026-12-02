@@ -363,7 +363,7 @@
         const metaLista = {
             alta:        { titulo: 'Jogos em alta',  subtitulo: 'Aumento na média de horas (últimas 2 semanas)' },
             promocao:    { titulo: 'Em promoção',    subtitulo: 'Promoções nos gêneros que você curte' },
-            lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Os jogos que acabaram de chegar' }
+            lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Lançamentos desta semana e da próxima' }
         };
 
         // "A sua cara" depende do perfil do streamer — ainda mocado (backend futuro)
@@ -398,6 +398,11 @@
                 return `R$ ${de.toFixed(2).replace('.', ',')} → R$ ${por.toFixed(2).replace('.', ',')}`;
             }
             if (tipo === 'lancamentos') {
+                const iso = String(j.dataLancamento || '').slice(0, 10);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+                    const [ano, mes, dia] = iso.split('-');
+                    return `${dia}/${mes}/${ano}`;
+                }
                 return new Date(j.dataLancamento).toLocaleDateString('pt-BR');
             }
             return '';
