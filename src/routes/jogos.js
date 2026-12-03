@@ -104,6 +104,32 @@ router.get("/lancamentos", function (req, res) {
 
 /**
  * @swagger
+ * /jogos/buscar-nome:
+ *   get:
+ *     summary: Busca jogos com nome parecido ordenado por proximidade
+ *     tags: [Jogos]
+ *     parameters:
+ *       - in: query
+ *         name: termo
+ *         schema:
+ *           type: string
+ *         description: Trecho do nome do jogo
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Quantidade máxima de resultados (1 a 30)
+ *     responses:
+ *       200:
+ *         description: Lista de jogos ordenados por proximidade
+ */
+router.get("/buscar-nome", function (req, res) {
+    jogoController.buscarPorNome(req, res);
+});
+
+/**
+ * @swagger
  * /jogos/{id}:
  *   get:
  *     summary: Busca os detalhes de um jogo pelo id no registro mais recente

@@ -71,9 +71,25 @@ function lancamentos(req, res) {
         });
 }
 
+function buscarPorNome(req, res) {
+    var termo = typeof req.query.termo === "string"
+        ? req.query.termo
+        : (typeof req.query.busca === "string" ? req.query.busca : "");
+    var limit = parseInteiroPositivo(req.query.limit, 10, 1, 30);
+
+    jogoModel.buscarPorNomeSimilar(termo, limit)
+        .then(function (jogos) {
+            res.json({ jogos: jogos || [] });
+        })
+        .catch(function (erro) {
+            console.error("Erro ao buscar jogos por nome:", erro);
+            res.status(500).json({ erro: erro.sqlMessage || erro.message || "Erro ao buscar jogos por nome" });
+        });
+}
+
 function buscarPorId(req, res) {
-    var idJogo = parseInteiroPositivo(req.params.id, 0, 1);
-    if (!idJogo) {
+    var idJogo = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(idJogo) || idJogo <= 0) {
         return res.status(400).json({ erro: "id do jogo inválido" });
     }
 
@@ -94,5 +110,6 @@ module.exports = {
     listar,
     populares,
     lancamentos,
+    buscarPorNome,
     buscarPorId
 };

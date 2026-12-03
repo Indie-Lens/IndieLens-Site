@@ -199,7 +199,54 @@ function excluir(idLive, idStreamer) {
     return database.executar(instrucaoSQL, [idLive, idStreamer]);
 }
 
+async function resolverIdStreamer(idStreamer, idUsuario) {
+    const idStr = Number(idStreamer);
+    if (Number.isInteger(idStr) && idStr > 0) {
+        const rows = await database.executar(
+            "SELECT id_streamer AS idStreamer FROM streamer WHERE id_streamer = ? LIMIT 1;",
+            [idStr]
+        );
+        if (rows && rows[0] && rows[0].idStreamer) {
+            return Number(rows[0].idStreamer);
+        }
+    }
+
+    const idUsr = Number(idUsuario);
+    const idUsuarioBusca = Number.isInteger(idUsr) && idUsr > 0
+        ? idUsr
+        : (Number.isInteger(idStr) && idStr > 0 ? idStr : null);
+
+    if (!idUsuarioBusca) {
+        return null;
+    }
+
+    const rowsUsuario = await database.executar(
+        "SELECT id_streamer AS idStreamer FROM streamer WHERE id_usuario = ? LIMIT 1;",
+        [idUsuarioBusca]
+    );
+    if (rowsUsuario && rowsUsuario[0] && rowsUsuario[0].idStreamer) {
+        return Number(rowsUsuario[0].idStreamer);
+    }
+
+    const usuarios = await database.executar(
+        "SELECT id_usuario AS idUsuario, tipo_usuario AS tipoUsuario, nome FROM usuario WHERE id_usuario = ? LIMIT 1;",
+        [idUsuarioBusca]
+    );
+    if (usuarios && usuarios[0] && String(usuarios[0].tipoUsuario || "").toUpperCase() === "STREAMER") {
+        const resInsercao = await database.executar(
+            "INSERT INTO streamer (id_usuario, nickname) VALUES (?, ?);",
+            [idUsuarioBusca, usuarios[0].nome || null]
+        );
+        if (resInsercao && resInsercao.insertId) {
+            return Number(resInsercao.insertId);
+        }
+    }
+
+    return null;
+}
+
 module.exports = {
+    resolverIdStreamer,
     listarPorStreamer,
     buscarPorId,
     cadastrar,

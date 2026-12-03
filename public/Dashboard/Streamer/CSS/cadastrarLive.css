@@ -289,3 +289,71 @@ body.pagina-cadastro {
 }
 
 .btn-salvar-final:hover { background-color: var(--verde-terciario); }
+
+.autocomplete-jogo {
+    position: relative;
+}
+
+.autocomplete-lista {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    list-style: none;
+    background-color: var(--fundo-conteudo);
+    border: 1px solid var(--borda-suave);
+    border-radius: 7px;
+    max-height: 220px;
+    overflow-y: auto;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+.autocomplete-lista.aberta {
+    display: block;
+}
+
+.autocomplete-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    border-bottom: 1px solid var(--borda-suave);
+    transition: background-color 0.15s;
+}
+
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.ativo {
+    background-color: rgba(151, 73, 224, 0.22);
+}
+
+.autocomplete-nome {
+    color: var(--texto-branco);
+    font-weight: 500;
+}
+
+.autocomplete-meta {
+    color: var(--texto-cinza);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.autocomplete-vazio {
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--texto-cinza);
+}
+
+.autocomplete-status {
+    font-size: 11px;
+    color: var(--texto-cinza);
+    min-height: 15px;
+}

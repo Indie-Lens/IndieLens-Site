@@ -37,27 +37,23 @@
 
     <div class="banner-jogo">
         <div class="header">
-            <img src="./assets/imgs/yakuza.png" class="conteudo-imagem" id="img-jogo" alt="">
+            <img src="./assets/imgs/Logo.jpeg" class="conteudo-imagem" id="img-jogo" alt="">
             <div class="header-jogo">
                 <div class="header-titulo">
-                    <p>YAKUZA KIWAMI II</p>
+                    <p id="banner-titulo">Carregando...</p>
                 </div>
                 <div class="header-descricao">
-                    <p>Kazuma Kiryu assumiu a culpa por um assassinato e cumpriu 10 anos na prisão, encontrando agora
-                        os clãs yakuza à beira de uma guerra, o que lança você numa jornada de amor, humanidade e traição.
-                        Com punhos de ferro e uma determinação inabalável, enfrente o movimentado Distrito da Luz Vermelha
-                        no Japão moderno.
-                    </p>
+                    <p id="banner-desc"></p>
                 </div>
                 <div class="streamers-que-recomendam">
-                    <p>40% DOS STREAMERS RECOMENDAM ESSE JOGO</p>
+                    <p id="banner-aprovacao"></p>
                 </div>
                 <div class="header-preco">
-                    <p class="preco-valor">R$ 92,43</p>
-                    <p class="preco-loja">Disponível para comprar em: Steam</p>
+                    <p class="preco-valor" id="banner-preco">—</p>
+                    <p class="preco-loja" id="banner-loja">Disponível para comprar em: Steam</p>
                 </div>
                 <div class="lista-interesse">
-                     <button class="card-Btn-lista">
+                     <button class="card-Btn-lista" id="btn-lista-interesse" type="button">
                                 <span>LISTA DE INTERESSE</span>
                      </button>
                 </div>
@@ -79,22 +75,22 @@
                     <div class="cards">
                         <div class="card01">
                             <div class="div-infos">
-                                <span class="label">Título:</span><p>Yakuza Kiwami</p>
+                                <span class="label">Título:</span><p id="info-titulo">—</p>
                             </div>
                             <div class="div-infos">
-                                <span class="label">Gênero:</span><p>Ação, Aventura, RPG</p>
+                                <span class="label">Gênero:</span><p id="info-genero">—</p>
                             </div>
                             <div class="div-infos">
-                                <span class="label">Desenvolvedor:</span><p>RGG Studio</p>
+                                <span class="label">Desenvolvedor:</span><p id="info-dev">—</p>
                             </div>
                             <div class="div-infos">
-                                <span class="label">Data de Lançamento:</span><p>11/12/2025</p>
+                                <span class="label">Data de Lançamento:</span><p id="info-lancamento">—</p>
                             </div>
                             <div class="div-infos">
-                                <span class="label">Site Oficial:</span><a href="https://ryu-ga-gotoku.com/asia_en/">https://ryu-ga-gotoku.com/asia_en/</a>
+                                <span class="label">Site Oficial:</span><a href="#" id="info-site">—</a>
                             </div>
                             <div class="div-infos">
-                                <span class="label">Total de Conquistas:</span><p>69</p>
+                                <span class="label">Total de Conquistas:</span><p id="info-conquistas">—</p>
                             </div>
                         </div>
 
@@ -102,11 +98,8 @@
                             <div class="titulo-div">
                                 <span class="label">Disponível em:</span>
                             </div>
-                            <div class="div-infos">
-                                <p>Inglês</p>
-                                <p>Japonês</p>
-                                <p>Francês</p>
-                                <p>Português</p>
+                            <div class="div-infos" id="info-idiomas-lista">
+                                <p>—</p>
                             </div>
                         </div>
 
@@ -115,13 +108,13 @@
                                 <p>Gênero</p>
                             </div>
                             <div class="div-infos">
-                                <p>Ação, Aventura, RPG</p>
+                                <p id="info-genero-card">—</p>
                             </div>
                             <div class="titulo-div">
                                 <p>Tags</p>
                             </div>
                             <div class="div-infos">
-                                <p>Action, Early Access</p>
+                                <p id="info-tags">—</p>
                             </div>
                         </div>
                     </div>
@@ -132,7 +125,7 @@
                                 <p>Classificação Indicativa:</p>
                             </div>
                             <div class="div-infos">
-                                <p>18 anos</p>
+                                <p id="info-classif">—</p>
                             </div>
                         </div>
                     </div>
@@ -148,7 +141,7 @@
                                     <svg viewBox="0 0 24 24" fill="#fff"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
                                 </div>
                                 <span class="stat-label">Total<br>Positivos</span>
-                                <span class="stat-numero">234</span>
+                                <span class="stat-numero" id="rev-pos">—</span>
                             </div>
 
                             <div class="stat">
@@ -156,7 +149,7 @@
                                     <svg viewBox="0 0 24 24" fill="#fff"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
                                 </div>
                                 <span class="stat-label">Total<br>Negativas</span>
-                                <span class="stat-numero">54</span>
+                                <span class="stat-numero" id="rev-neg">—</span>
                             </div>
                         </div>
 
@@ -164,24 +157,14 @@
                             <img src="./assets/imgs/rank.png" alt="Rank" class="rank-icone">
                             <div class="rank-texto">
                                 <span class="rank-label">Rank do jogo</span>
-                                <span class="rank-numero">#1</span>
+                                <span class="rank-numero" id="rev-rank">—</span>
                             </div>
                         </div>
                     </div>
 
-                    <p class="reviews-titulo">Veja o que estão falando:</p>
+                    <p class="reviews-titulo" id="reviews-titulo">Resumo das avaliações:</p>
 
-                    <div class="reviews-lista">
-                        <div class="review-card">
-                            <p>"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec at fringilla turpis. Pellentesque et lacus quis ligula sollicitudin egestas hendrerit sit amet massa."</p>
-                        </div>
-                        <div class="review-card">
-                            <p>"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec at fringilla turpis. Pellentesque et lacus quis ligula sollicitudin egestas hendrerit sit amet massa."</p>
-                        </div>
-                        <div class="review-card">
-                            <p>"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec at fringilla turpis. Pellentesque et lacus quis ligula sollicitudin egestas hendrerit sit amet massa."</p>
-                        </div>
-                    </div>
+                    <div class="reviews-lista" id="reviews-lista"></div>
 
                 </div>
             </div>

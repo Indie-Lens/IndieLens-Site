@@ -479,14 +479,37 @@
             if (e.key === 'Escape') fecharModalNota();
         });
 
-        (function iniciar() {
+        (async function iniciar() {
             const params = new URLSearchParams(window.location.search);
-            const id = params.get('id');
-            if (!id) {
+            const id = params.get('id') || params.get('idJogo') || params.get('id_jogo');
+            if (id) {
+                carregarJogo(id);
+                return;
+            }
+
+            const nomeJogo = params.get('jogo');
+            if (!nomeJogo) {
                 document.getElementById('titulo-pagina').textContent = "Jogo não informado";
                 return;
             }
-            carregarJogo(id);
+
+            try {
+                const res = await fetch(`${API_BASE}/jogos/buscar-nome?termo=${encodeURIComponent(nomeJogo)}&limit=1`);
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const dados = await res.json();
+                const primeiro = Array.isArray(dados?.jogos) ? dados.jogos[0] : null;
+                if (!primeiro || !primeiro.idJogo) {
+                    document.getElementById('titulo-pagina').textContent = "Jogo não encontrado";
+                    return;
+                }
+                const novaUrl = new URL(window.location.href);
+                novaUrl.searchParams.set('id', String(primeiro.idJogo));
+                window.history.replaceState(null, '', novaUrl.toString());
+                carregarJogo(primeiro.idJogo);
+            } catch (erro) {
+                console.error("Erro ao resolver jogo por nome:", erro);
+                document.getElementById('titulo-pagina').textContent = "Jogo não encontrado";
+            }
         })();
     </script>
 
