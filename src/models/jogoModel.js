@@ -338,6 +338,139 @@ async function listarLancamentosPorMes({ mes, ano } = {}) {
     };
 }
 
+function calcularDistanciaLevenshtein(a, b) {
+    const strA = String(a || "");
+    const strB = String(b || "");
+    const lenA = strA.length;
+    const lenB = strB.length;
+    if (lenA === 0) return lenB;
+    if (lenB === 0) return lenA;
+
+    let anterior = Array.from({ length: lenB + 1 }, (_, i) => i);
+    for (let i = 1; i <= lenA; i++) {
+        const atual = [i];
+        for (let j = 1; j <= lenB; j++) {
+            const custo = strA[i - 1] === strB[j - 1] ? 0 : 1;
+            atual[j] = Math.min(
+                anterior[j] + 1,
+                atual[j - 1] + 1,
+                anterior[j - 1] + custo
+            );
+        }
+        anterior = atual;
+    }
+    return anterior[lenB];
+}
+
+function pontuarProximidadeNome(nomeJogo, termoBusca) {
+    const nome = String(nomeJogo || "").trim().toLowerCase();
+    const termo = String(termoBusca || "").trim().toLowerCase();
+    if (!nome || !termo) return Number.MAX_SAFE_INTEGER;
+
+    let prioridade = 4;
+    if (nome === termo) prioridade = 0;
+    else if (nome.startsWith(termo)) prioridade = 1;
+    else if (nome.includes(` ${termo}`)) prioridade = 2;
+    else if (nome.includes(termo)) prioridade = 3;
+
+    const pos = nome.indexOf(termo);
+    const posicaoScore = pos >= 0 ? pos : 999;
+    const dist = calcularDistanciaLevenshtein(nome, termo);
+    return prioridade * 10000 + posicaoScore * 100 + dist;
+}
+
+async function buscarPorNomeSimilar(termo, limit = 10) {
+    const termoLimpo = String(termo || "").trim();
+    if (termoLimpo.length < 2) {
+        return [];
+    }
+
+    const { idHistoricoAtual } = await obterHistoricosReferencia();
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return [];
+    }
+
+    const parsedLimit = Number.parseInt(limit, 10);
+    const limiteFinal = Number.isInteger(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 30) : 10;
+
+    const tokens = termoLimpo
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 4);
+
+    if (tokens.length === 0) {
+        return [];
+    }
+
+    const condicoesTokens = tokens.map(() => "LOWER(COALESCE(m.nome, '')) LIKE LOWER(?)").join(" AND ");
+    const paramsTokens = tokens.map((t) => `%${t}%`);
+
+    const sql = `
+        SELECT
+            m.id_jogo AS idJogo,
+            m.nome AS nome,
+            d.generos AS generos,
+            d.tags AS tags,
+            COALESCE(mt.peak_CCU, 0) AS peakCcu
+        FROM jogo_main m
+        LEFT JOIN jogo_detalhes d
+            ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo
+        LEFT JOIN jogo_metricas mt
+            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
+        WHERE m.id_historico = ?
+          AND ${condicoesTokens}
+        ORDER BY
+            CASE
+                WHEN LOWER(TRIM(m.nome)) = LOWER(?) THEN 0
+                WHEN LOWER(TRIM(m.nome)) LIKE LOWER(?) THEN 1
+                WHEN LOWER(TRIM(m.nome)) LIKE LOWER(?) THEN 2
+                WHEN LOWER(TRIM(m.nome)) LIKE LOWER(?) THEN 3
+                ELSE 4
+            END ASC,
+            LOCATE(LOWER(?), LOWER(m.nome)) ASC,
+            ABS(CHAR_LENGTH(m.nome) - CHAR_LENGTH(?)) ASC,
+            COALESCE(mt.peak_CCU, 0) DESC,
+            m.nome ASC
+        LIMIT 60;
+    `;
+
+    const params = [
+        idHistoricoAtual,
+        ...paramsTokens,
+        termoLimpo,
+        `${termoLimpo}%`,
+        `% ${termoLimpo}%`,
+        `%${termoLimpo}%`,
+        termoLimpo,
+        termoLimpo
+    ];
+
+    const linhas = await database.executar(sql, params);
+    const ordenados = (linhas || []).slice().sort((a, b) => {
+        const diffScore = pontuarProximidadeNome(a.nome, termoLimpo) - pontuarProximidadeNome(b.nome, termoLimpo);
+        if (diffScore !== 0) return diffScore;
+        return Number(b.peakCcu || 0) - Number(a.peakCcu || 0);
+    });
+
+    const vistos = new Set();
+    const resultado = [];
+    for (const item of ordenados) {
+        const chave = String(item.nome || "").trim().toLowerCase();
+        if (!chave || vistos.has(chave)) continue;
+        vistos.add(chave);
+        resultado.push({
+            idJogo: item.idJogo,
+            nome: item.nome,
+            generos: item.generos || null,
+            tags: item.tags || null
+        });
+        if (resultado.length >= limiteFinal) break;
+    }
+
+    return resultado;
+}
+
 async function buscarPorId(idJogo) {
     const idParsed = Number.parseInt(idJogo, 10);
     if (!Number.isInteger(idParsed) || idParsed <= 0) {
@@ -345,13 +478,11 @@ async function buscarPorId(idJogo) {
     }
 
     const { idHistoricoAtual } = await obterHistoricosReferencia();
-    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
-        return null;
-    }
 
-    const sql = `
+    const camposSelect = `
         SELECT
             m.id_jogo AS idJogo,
+            m.id_historico AS idHistorico,
             m.nome AS nome,
             m.desenvolvedor AS desenvolvedor,
             m.idade_minima AS idadeMinima,
@@ -396,24 +527,35 @@ async function buscarPorId(idJogo) {
             ON pt.id_jogo = m.id_jogo AND pt.id_historico = m.id_historico
         LEFT JOIN jogo_suporte s
             ON s.id_jogo = m.id_jogo AND s.id_historico = m.id_historico
-        WHERE m.id_historico = ? AND m.id_jogo = ?
-        LIMIT 1;
     `;
 
-    const linhas = await database.executar(sql, [idHistoricoAtual, idParsed]);
+    let linhas = null;
+    if (idHistoricoAtual !== null && idHistoricoAtual !== undefined) {
+        linhas = await database.executar(
+            `${camposSelect} WHERE m.id_historico = ? AND m.id_jogo = ? LIMIT 1;`,
+            [idHistoricoAtual, idParsed]
+        );
+    }
+
+    if (!linhas || linhas.length === 0) {
+        linhas = await database.executar(
+            `${camposSelect} WHERE m.id_jogo = ? ORDER BY m.id_historico DESC LIMIT 1;`,
+            [idParsed]
+        );
+    }
+
     if (!linhas || linhas.length === 0) {
         return null;
     }
 
+    const idHistoricoUsado = linhas[0].idHistorico;
+    const peakCcuRef = Number(linhas[0].peakCcu || 0);
     const rankRows = await database.executar(
         `SELECT COUNT(*) + 1 AS posicao
          FROM jogo_metricas
          WHERE id_historico = ?
-           AND peak_CCU > (
-               SELECT COALESCE(peak_CCU, 0) FROM jogo_metricas
-               WHERE id_historico = ? AND id_jogo = ?
-           );`,
-        [idHistoricoAtual, idHistoricoAtual, idParsed]
+           AND peak_CCU > ?;`,
+        [idHistoricoUsado, peakCcuRef]
     );
     const rank = rankRows && rankRows[0] ? rankRows[0].posicao : null;
 
@@ -514,5 +656,6 @@ module.exports = {
     listarJogos,
     listarPopulares,
     listarLancamentosPorMes,
+    buscarPorNomeSimilar,
     buscarPorId
 };

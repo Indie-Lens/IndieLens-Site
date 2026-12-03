@@ -10,6 +10,12 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
+    const saudacaoEl = document.getElementById("saudacao-streamer");
+    const nomeStreamer = String(cadastroSalvo.nome || "").trim();
+    if (saudacaoEl) {
+        saudacaoEl.textContent = nomeStreamer ? `Olá, ${nomeStreamer}` : "Olá, Streamer";
+    }
+
     const form = document.getElementById("form-streamer");
     if (!form) return;
 

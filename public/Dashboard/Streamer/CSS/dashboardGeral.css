@@ -33,10 +33,10 @@ body {
 /* ===== CABEÇALHO ===== */
 .cabecalho-pagina {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--borda-suave);
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
 .cabecalho-pagina h1 {

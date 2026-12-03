@@ -124,7 +124,6 @@ function renderizarPerfil() {
     <div class="profile-shell ${page} leadgame-shell">
         <div id="profile-sidebar" class="dashboard-sidebar-host"></div>
         <main class="profile-main">
-            <header class="profile-header"><h1>Configurações</h1></header>
             <p class="notice">Gerencie suas informações e preferências de notificação da conta.</p>
 
             <section class="profile-section ${page}">

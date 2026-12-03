@@ -3,10 +3,12 @@
 
 const LivesAPI = (function () {
 
-    // O backend filtra tudo por streamer. O login só guarda ID_USUARIO,
-    // então usamos ID_STREAMER se existir e, senão, o ID do usuário.
     function idStreamer() {
         return sessionStorage.ID_STREAMER || sessionStorage.ID_USUARIO;
+    }
+
+    function idUsuario() {
+        return sessionStorage.ID_USUARIO || null;
     }
 
     async function requisitar(url, opcoes) {
@@ -15,38 +17,57 @@ const LivesAPI = (function () {
         try { corpo = await resposta.json(); } catch (e) { /* resposta sem JSON */ }
 
         if (!resposta.ok) {
-            const mensagem = (corpo && corpo.mensagem) || "Erro ao comunicar com o servidor.";
+            const mensagem = (corpo && (corpo.mensagem || corpo.erro)) || "Erro ao comunicar com o servidor.";
             throw new Error(mensagem);
         }
         return corpo;
     }
 
-    function exigirStreamer() {
-        const id = idStreamer();
-        if (!id) throw new Error("Sessão expirada. Faça login novamente.");
-        return id;
+    function exigirIdentificacao() {
+        const idStr = sessionStorage.ID_STREAMER;
+        const idUsr = idUsuario();
+        if (!idStr && !idUsr) throw new Error("Sessão expirada. Faça login novamente.");
+        return {
+            idStreamer: idStr ? Number(idStr) : null,
+            idUsuario: idUsr ? Number(idUsr) : null
+        };
     }
 
-    // GET /lives?streamerId=
+    function montarQueryIdentificacao() {
+        const { idStreamer: idStr, idUsuario: idUsr } = exigirIdentificacao();
+        const params = new URLSearchParams();
+        if (idStr) params.set("streamerId", String(idStr));
+        if (idUsr) params.set("idUsuario", String(idUsr));
+        return params.toString();
+    }
+
+    // GET /lives?streamerId=&idUsuario=
     function listar() {
-        const id = exigirStreamer();
-        return requisitar(`/lives?streamerId=${encodeURIComponent(id)}`);
+        return requisitar(`/lives?${montarQueryIdentificacao()}`);
     }
 
-    // GET /lives/:id?streamerId=
+    // GET /lives/:id?streamerId=&idUsuario=
     function buscarPorId(idLive) {
-        const id = exigirStreamer();
-        return requisitar(`/lives/${encodeURIComponent(idLive)}?streamerId=${encodeURIComponent(id)}`);
+        return requisitar(`/lives/${encodeURIComponent(idLive)}?${montarQueryIdentificacao()}`);
     }
 
     // POST /lives
-    function cadastrar(dados) {
-        const id = exigirStreamer();
-        return requisitar("/lives", {
+    async function cadastrar(dados) {
+        const { idStreamer: idStr, idUsuario: idUsr } = exigirIdentificacao();
+        const payload = Object.assign({}, dados);
+        if (idStr) payload.idStreamer = idStr;
+        if (idUsr) payload.idUsuario = idUsr;
+
+        const resposta = await requisitar("/lives", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(Object.assign({ idStreamer: Number(id) }, dados))
+            body: JSON.stringify(payload)
         });
+
+        if (resposta && resposta.idStreamer) {
+            sessionStorage.ID_STREAMER = String(resposta.idStreamer);
+        }
+        return resposta;
     }
 
     return { idStreamer, listar, buscarPorId, cadastrar };
