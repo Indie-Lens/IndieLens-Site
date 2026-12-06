@@ -117,12 +117,17 @@ select {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 7px;
-    
+    gap: 8px;
     min-width: 0;
 }
 
+.metrica.verde {
+    border-top: 2px solid rgba(156, 255, 0, 0.55);
+}
 
+.metrica.roxa {
+    border-top: 2px solid rgba(151, 73, 224, 0.7);
+}
 
 .metrica-topo {
     display: flex;
@@ -134,11 +139,35 @@ select {
     font-weight: 600;
 }
 
+.metrica-badge {
+    font-size: .68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(170, 181, 199, 0.12);
+    color: var(--texto-secundario);
+    white-space: nowrap;
+}
+
+.metrica-badge.positivo {
+    background: rgba(156, 255, 0, 0.14);
+    color: var(--verde-primario);
+}
+
+.metrica-badge.alerta {
+    background: rgba(255, 180, 67, 0.16);
+    color: #ffc86b;
+}
+
+.metrica-badge.destaque {
+    background: rgba(151, 73, 224, 0.22);
+    color: #d3a6ff;
+}
+
 .metrica-icone {
     font-size: 1.35rem;
     color: var(--verde-primario);
 }
-
 
 .metrica strong {
     display: block;
@@ -146,9 +175,43 @@ select {
     overflow-wrap: anywhere;
 }
 
+.metrica-comparativos {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
 .metrica small {
     color: var(--texto-cinza);
-    font-size: .68rem;
+    font-size: .72rem;
+    line-height: 1.35;
+}
+
+.metrica-estudio {
+    color: var(--texto-secundario);
+    font-size: .72rem;
+    line-height: 1.35;
+    padding-top: 6px;
+    border-top: 1px solid var(--borda-suave);
+}
+
+.painel-cabecalho-grafico {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.painel-tag-info {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--verde-primario);
+    background: rgba(156, 255, 0, 0.1);
+    border: 1px solid rgba(156, 255, 0, 0.25);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
 }
 
 /* Organização dos painéis */
