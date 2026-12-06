@@ -1,5 +1,9 @@
 const database = require("../database/config");
-const { construirCondicaoGenero } = require("../utils/generosHelper");
+const {
+    construirCondicaoGenero,
+    obterSinonimosGenero,
+    generoCorresponde
+} = require("../utils/generosHelper");
 
 /*
  * Todas as consultas usam o histórico mais recente (idHistoricoAtual escalar),
@@ -368,85 +372,323 @@ const EXPRESSAO_APROVACAO = `
     )
 `;
 
-async function leadGeral(genero = "Todos") {
-    const idHistoricoAtual = await obterIdHistoricoAtual();
+const FAIXAS_PRECO_ROTULOS = [
+    "Gratuitos",
+    "Até R$ 15",
+    "R$ 15–30",
+    "R$ 30–60",
+    "Acima de R$ 60"
+];
+
+function obterIndiceFaixaPreco(preco) {
+    const valor = Number(preco) || 0;
+    if (valor <= 0) return 0;
+    if (valor <= 15) return 1;
+    if (valor <= 30) return 2;
+    if (valor <= 60) return 3;
+    return 4;
+}
+
+async function consultarResumoLead(idHistorico, filtroGenero) {
+    const temFiltro = Boolean(filtroGenero && filtroGenero.sql);
+    const sql = `
+        SELECT
+            COUNT(*) AS totalJogos,
+            SUM(CASE WHEN COALESCE(m.preco, 0) <= 0 THEN 1 ELSE 0 END) AS totalGratuitos,
+            SUM(CASE WHEN m.preco > 0 THEN 1 ELSE 0 END) AS totalPagos,
+            COALESCE(AVG(CASE WHEN m.preco > 0 THEN m.preco END), 0) AS precoMedioPago,
+            COALESCE(AVG(${EXPRESSAO_APROVACAO}), 0) AS avaliacoesMedias,
+            SUM(CASE WHEN ${EXPRESSAO_APROVACAO} >= 80 THEN 1 ELSE 0 END) AS totalBemAvaliados,
+            SUM(CASE WHEN ${EXPRESSAO_APROVACAO} IS NOT NULL THEN 1 ELSE 0 END) AS totalComAvaliacao,
+            COALESCE(AVG(COALESCE(mt.peak_CCU, 0)), 0) AS peakCcuMedio
+        FROM jogo_main m
+        LEFT JOIN jogo_metricas mt
+            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
+        ${temFiltro ? "JOIN jogo_detalhes d ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo" : ""}
+        WHERE m.id_historico = ?
+        ${temFiltro ? `AND ${filtroGenero.sql}` : ""};
+    `;
+    const params = temFiltro ? [idHistorico, ...filtroGenero.params] : [idHistorico];
+    const rows = await database.executar(sql, params);
+    const row = (rows && rows[0]) || {};
+
+    const totalJogos = Number(row.totalJogos) || 0;
+    const totalGratuitos = Number(row.totalGratuitos) || 0;
+    const totalComAvaliacao = Number(row.totalComAvaliacao) || 0;
+    const totalBemAvaliados = Number(row.totalBemAvaliados) || 0;
+
+    return {
+        totalJogos,
+        totalGratuitos,
+        totalPagos: Number(row.totalPagos) || 0,
+        percentualGratuitos: totalJogos > 0 ? Number(((totalGratuitos / totalJogos) * 100).toFixed(1)) : 0,
+        precoMedioPago: Number(row.precoMedioPago) || 0,
+        avaliacoesMedias: Number(row.avaliacoesMedias) || 0,
+        percentualBemAvaliados: totalComAvaliacao > 0 ? Number(((totalBemAvaliados / totalComAvaliacao) * 100).toFixed(1)) : 0,
+        peakCcuMedio: Number(row.peakCcuMedio) || 0
+    };
+}
+
+async function consultarFaixasPrecoLead(idHistorico, filtroGenero) {
+    const temFiltro = Boolean(filtroGenero && filtroGenero.sql);
+    const sql = `
+        SELECT
+            CASE
+                WHEN COALESCE(m.preco, 0) <= 0 THEN 0
+                WHEN m.preco <= 15 THEN 1
+                WHEN m.preco <= 30 THEN 2
+                WHEN m.preco <= 60 THEN 3
+                ELSE 4
+            END AS faixaIdx,
+            COUNT(*) AS total,
+            COALESCE(AVG(${EXPRESSAO_APROVACAO}), 0) AS aprovacaoMedia,
+            COALESCE(AVG(COALESCE(mt.peak_CCU, 0)), 0) AS peakCcuMedio
+        FROM jogo_main m
+        LEFT JOIN jogo_metricas mt
+            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
+        ${temFiltro ? "JOIN jogo_detalhes d ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo" : ""}
+        WHERE m.id_historico = ?
+        ${temFiltro ? `AND ${filtroGenero.sql}` : ""}
+        GROUP BY faixaIdx;
+    `;
+    const params = temFiltro ? [idHistorico, ...filtroGenero.params] : [idHistorico];
+    const rows = await database.executar(sql, params);
+
+    const faixas = FAIXAS_PRECO_ROTULOS.map((rotulo) => ({
+        faixa: rotulo,
+        total: 0,
+        aprovacaoMedia: 0,
+        peakCcuMedio: 0,
+        qtdSimulacoes: 0
+    }));
+
+    for (const row of rows || []) {
+        const idx = Number(row.faixaIdx);
+        if (idx >= 0 && idx < faixas.length) {
+            faixas[idx].total = Number(row.total) || 0;
+            faixas[idx].aprovacaoMedia = Number(Number(row.aprovacaoMedia || 0).toFixed(1));
+            faixas[idx].peakCcuMedio = Math.round(Number(row.peakCcuMedio) || 0);
+        }
+    }
+
+    return faixas;
+}
+
+async function consultarBolhasMatriz(idHistorico, colunaTexto, filtroGenero, termosExcluidos) {
+    const temFiltro = Boolean(filtroGenero && filtroGenero.sql);
+    const excluidos = Array.from(new Set(["indie", ...termosExcluidos.map((t) => t.toLowerCase())]));
+    const placeholdersExcluidos = excluidos.map(() => "?").join(", ");
+
+    const sql = `
+        SELECT
+            TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(${colunaTexto}, ',', n.n), ',', -1)) AS nome,
+            COUNT(*) AS total,
+            COALESCE(AVG(${EXPRESSAO_APROVACAO}), 0) AS aprovacaoMedia,
+            COALESCE(AVG(COALESCE(mt.peak_CCU, 0)), 0) AS peakCcuMedio,
+            COALESCE(AVG(CASE WHEN m.preco > 0 THEN m.preco END), 0) AS precoMedioPago
+        FROM jogo_detalhes d
+        JOIN jogo_main m
+            ON m.id_jogo = d.id_jogo AND m.id_historico = d.id_historico
+        LEFT JOIN jogo_metricas mt
+            ON mt.id_jogo = d.id_jogo AND mt.id_historico = d.id_historico
+        JOIN (
+            SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3
+            UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
+        ) n
+            ON CHAR_LENGTH(${colunaTexto}) - CHAR_LENGTH(REPLACE(${colunaTexto}, ',', '')) >= n.n - 1
+        WHERE d.id_historico = ?
+          AND ${colunaTexto} IS NOT NULL
+          AND TRIM(${colunaTexto}) <> ''
+          ${temFiltro ? `AND ${filtroGenero.sql}` : ""}
+        GROUP BY nome
+        HAVING nome <> ''
+           AND LOWER(nome) NOT IN (${placeholdersExcluidos})
+        ORDER BY total DESC
+        LIMIT 8;
+    `;
+
+    const params = temFiltro
+        ? [idHistorico, ...filtroGenero.params, ...excluidos]
+        : [idHistorico, ...excluidos];
+
+    const rows = await database.executar(sql, params);
+    return (rows || []).map((r) => ({
+        nome: r.nome,
+        total: Number(r.total) || 0,
+        aprovacaoMedia: Number(Number(r.aprovacaoMedia || 0).toFixed(1)),
+        peakCcuMedio: Math.round(Number(r.peakCcuMedio) || 0),
+        precoMedioPago: Number(Number(r.precoMedioPago || 0).toFixed(2))
+    }));
+}
+
+async function consultarContextoEstudio(idUsuario, generoFiltro, temFiltroGenero) {
+    const idUsuarioNum = Number(idUsuario);
+    if (!Number.isInteger(idUsuarioNum) || idUsuarioNum <= 0) {
+        return {
+            nomeStudio: null,
+            tipoJogo: null,
+            totalSimulacoes: 0,
+            simulacoesNoRecorte: 0,
+            precoMedioSimulacoes: null,
+            simulacoesPorFaixa: [0, 0, 0, 0, 0]
+        };
+    }
+
+    const [corpRows, simRows] = await Promise.all([
+        database.executar(
+            "SELECT nome_studio AS nomeStudio, tipo_jogo AS tipoJogo FROM corporacao WHERE id_usuario = ? LIMIT 1;",
+            [idUsuarioNum]
+        ),
+        database.executar(
+            "SELECT nome_projeto AS nome, generos, preco_estimado AS preco FROM projeto_simulacao WHERE id_usuario = ?;",
+            [idUsuarioNum]
+        )
+    ]);
+
+    const corp = (corpRows && corpRows[0]) || {};
+    const todasSimulacoes = simRows || [];
+    const simulacoesAlvo = temFiltroGenero
+        ? todasSimulacoes.filter((s) => generoCorresponde(s.generos, generoFiltro))
+        : todasSimulacoes;
+
+    const simulacoesPorFaixa = [0, 0, 0, 0, 0];
+    let somaPrecos = 0;
+    let qtdComPreco = 0;
+
+    for (const sim of simulacoesAlvo) {
+        const preco = Number(sim.preco);
+        if (Number.isFinite(preco) && preco >= 0) {
+            simulacoesPorFaixa[obterIndiceFaixaPreco(preco)] += 1;
+            if (preco > 0) {
+                somaPrecos += preco;
+                qtdComPreco += 1;
+            }
+        }
+    }
+
+    return {
+        nomeStudio: corp.nomeStudio || null,
+        tipoJogo: corp.tipoJogo || null,
+        totalSimulacoes: todasSimulacoes.length,
+        simulacoesNoRecorte: simulacoesAlvo.length,
+        precoMedioSimulacoes: qtdComPreco > 0 ? Number((somaPrecos / qtdComPreco).toFixed(2)) : null,
+        simulacoesPorFaixa
+    };
+}
+
+async function leadGeral(genero = "Todos", idUsuario = null) {
+    const { idHistoricoAtual, idHistoricoAnterior } = await obterHistoricosReferencia();
     if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
         return {
+            generoFiltro: genero || "Todos",
             totalJogos: 0,
+            totalMercadoGeral: 0,
+            participacaoMercadoPct: 0,
             generoFrequente: "—",
             precoMedio: 0,
+            precoMedioGeral: 0,
+            percentualGratuitos: 0,
             avaliacoesMedias: 0,
+            avaliacoesMediasGeral: 0,
+            percentualBemAvaliados: 0,
+            peakCcuMedio: 0,
+            temHistoricoAnterior: false,
+            comparativoAnterior: null,
+            estudio: await consultarContextoEstudio(idUsuario, genero, false),
+            matrizOportunidade: { tipo: "generos", mediaConcorrencia: 0, mediaAprovacao: 0, itens: [] },
             generos: [],
-            faixasPreco: [0, 0, 0, 0]
+            faixasPrecoDetalhadas: FAIXAS_PRECO_ROTULOS.map((f) => ({
+                faixa: f, total: 0, aprovacaoMedia: 0, peakCcuMedio: 0, qtdSimulacoes: 0
+            })),
+            faixasPreco: [0, 0, 0, 0, 0]
         };
     }
 
     const filtroGenero = construirCondicaoGenero(genero, "d.generos");
     const temFiltroGenero = Boolean(filtroGenero.sql);
+    const sinonimosExcluidos = temFiltroGenero ? obterSinonimosGenero(genero) : [];
 
-    const sqlResumo = `
-        SELECT
-            COUNT(*) AS totalJogos,
-            COALESCE(AVG(COALESCE(m.preco, 0)), 0) AS precoMedio,
-            COALESCE(AVG(${EXPRESSAO_APROVACAO}), 0) AS avaliacoesMedias,
-            SUM(CASE WHEN COALESCE(m.preco, 0) <= 0 THEN 1 ELSE 0 END) AS faixaGratuitos,
-            SUM(CASE WHEN m.preco > 0 AND m.preco <= 10 THEN 1 ELSE 0 END) AS faixaAte10,
-            SUM(CASE WHEN m.preco > 10 AND m.preco <= 30 THEN 1 ELSE 0 END) AS faixa10a30,
-            SUM(CASE WHEN m.preco > 30 THEN 1 ELSE 0 END) AS faixaAcima30
-        FROM jogo_main m
-        LEFT JOIN jogo_metricas mt
-            ON mt.id_jogo = m.id_jogo AND mt.id_historico = m.id_historico
-        ${temFiltroGenero ? "JOIN jogo_detalhes d ON d.id_historico = m.id_historico AND d.id_jogo = m.id_jogo" : ""}
-        WHERE m.id_historico = ?
-        ${temFiltroGenero ? `AND ${filtroGenero.sql}` : ""};
-    `;
+    const temAnterior = idHistoricoAnterior !== null && idHistoricoAnterior !== undefined;
 
-    const sqlGeneros = `
-        SELECT
-            TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(d.generos, ',', n.n), ',', -1)) AS nome,
-            COUNT(*) AS total
-        FROM jogo_detalhes d
-        JOIN (
-            SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3
-            UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
-        ) n
-            ON CHAR_LENGTH(d.generos) - CHAR_LENGTH(REPLACE(d.generos, ',', '')) >= n.n - 1
-        WHERE d.id_historico = ?
-          AND d.generos IS NOT NULL
-          AND TRIM(d.generos) <> ''
-          ${temFiltroGenero ? `AND ${filtroGenero.sql}` : ""}
-        GROUP BY nome
-        HAVING nome <> ''
-        ORDER BY total DESC
-        LIMIT 6;
-    `;
-
-    const paramsResumo = temFiltroGenero ? [idHistoricoAtual, ...filtroGenero.params] : [idHistoricoAtual];
-    const paramsGeneros = temFiltroGenero ? [idHistoricoAtual, ...filtroGenero.params] : [idHistoricoAtual];
-
-    const [resumoRows, generosRows] = await Promise.all([
-        database.executar(sqlResumo, paramsResumo),
-        database.executar(sqlGeneros, paramsGeneros)
+    const [
+        resumoAtual,
+        resumoGlobal,
+        resumoAnterior,
+        faixasPrecoDetalhadas,
+        bolhasGenero,
+        estudio
+    ] = await Promise.all([
+        consultarResumoLead(idHistoricoAtual, filtroGenero),
+        temFiltroGenero ? consultarResumoLead(idHistoricoAtual, null) : Promise.resolve(null),
+        temAnterior ? consultarResumoLead(idHistoricoAnterior, filtroGenero) : Promise.resolve(null),
+        consultarFaixasPrecoLead(idHistoricoAtual, filtroGenero),
+        consultarBolhasMatriz(idHistoricoAtual, "d.generos", filtroGenero, sinonimosExcluidos),
+        consultarContextoEstudio(idUsuario, genero, temFiltroGenero)
     ]);
 
-    const resumo = (resumoRows && resumoRows[0]) || {};
-    const generos = (generosRows || []).map((g) => ({
-        nome: g.nome,
-        total: Number(g.total) || 0
-    }));
+    let tipoMatriz = temFiltroGenero ? "subgeneros" : "generos";
+    let matrizItens = bolhasGenero;
+
+    if (temFiltroGenero && matrizItens.length < 2) {
+        const bolhasTags = await consultarBolhasMatriz(idHistoricoAtual, "d.tags", filtroGenero, sinonimosExcluidos);
+        if (bolhasTags.length >= matrizItens.length) {
+            matrizItens = bolhasTags;
+            tipoMatriz = "tags";
+        }
+    }
+
+    faixasPrecoDetalhadas.forEach((item, idx) => {
+        item.qtdSimulacoes = estudio.simulacoesPorFaixa[idx] || 0;
+    });
+
+    const baseGlobal = resumoGlobal || resumoAtual;
+    const participacaoMercadoPct = baseGlobal.totalJogos > 0
+        ? Number(((resumoAtual.totalJogos / baseGlobal.totalJogos) * 100).toFixed(1))
+        : 0;
+
+    const comparativoAnterior = resumoAnterior
+        ? {
+            totalJogos: resumoAnterior.totalJogos,
+            precoMedio: resumoAnterior.precoMedioPago,
+            avaliacoesMedias: resumoAnterior.avaliacoesMedias,
+            deltaJogos: resumoAtual.totalJogos - resumoAnterior.totalJogos,
+            deltaPreco: Number((resumoAtual.precoMedioPago - resumoAnterior.precoMedioPago).toFixed(2)),
+            deltaAprovacao: Number((resumoAtual.avaliacoesMedias - resumoAnterior.avaliacoesMedias).toFixed(1))
+        }
+        : null;
+
+    const mediaConcorrencia = matrizItens.length > 0
+        ? Number((matrizItens.reduce((acc, i) => acc + i.total, 0) / matrizItens.length).toFixed(1))
+        : 0;
+    const mediaAprovacaoMatriz = matrizItens.length > 0
+        ? Number((matrizItens.reduce((acc, i) => acc + i.aprovacaoMedia, 0) / matrizItens.length).toFixed(1))
+        : 0;
 
     return {
-        totalJogos: Number(resumo.totalJogos) || 0,
-        generoFrequente: generos.length > 0 ? generos[0].nome : "—",
-        precoMedio: Number(resumo.precoMedio) || 0,
-        avaliacoesMedias: Number(resumo.avaliacoesMedias) || 0,
-        generos,
-        faixasPreco: [
-            Number(resumo.faixaGratuitos) || 0,
-            Number(resumo.faixaAte10) || 0,
-            Number(resumo.faixa10a30) || 0,
-            Number(resumo.faixaAcima30) || 0
-        ]
+        generoFiltro: temFiltroGenero ? genero : "Todos",
+        totalJogos: resumoAtual.totalJogos,
+        totalMercadoGeral: baseGlobal.totalJogos,
+        participacaoMercadoPct,
+        generoFrequente: matrizItens.length > 0 ? matrizItens[0].nome : (temFiltroGenero ? genero : "—"),
+        precoMedio: resumoAtual.precoMedioPago,
+        precoMedioGeral: baseGlobal.precoMedioPago,
+        percentualGratuitos: resumoAtual.percentualGratuitos,
+        avaliacoesMedias: resumoAtual.avaliacoesMedias,
+        avaliacoesMediasGeral: baseGlobal.avaliacoesMedias,
+        percentualBemAvaliados: resumoAtual.percentualBemAvaliados,
+        peakCcuMedio: Math.round(resumoAtual.peakCcuMedio),
+        temHistoricoAnterior: Boolean(comparativoAnterior),
+        comparativoAnterior,
+        estudio,
+        matrizOportunidade: {
+            tipo: tipoMatriz,
+            mediaConcorrencia,
+            mediaAprovacao: mediaAprovacaoMatriz,
+            itens: matrizItens
+        },
+        generos: matrizItens.map((i) => ({ nome: i.nome, total: i.total })),
+        faixasPrecoDetalhadas,
+        faixasPreco: faixasPrecoDetalhadas.map((f) => f.total)
     };
 }
 

@@ -77,7 +77,8 @@ function graficoPerfil(req, res) {
 
 function leadGeral(req, res) {
     var genero = typeof req.query.genero === "string" ? req.query.genero : "Todos";
-    responder(dashboardModel.leadGeral(genero), res);
+    var idUsuario = req.query.idUsuario;
+    responder(dashboardModel.leadGeral(genero, idUsuario), res);
 }
 
 function leadEspecifico(req, res) {
