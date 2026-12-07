@@ -55,6 +55,13 @@ const opcoes = {
                         nicknameServer: { type: "string", example: "AnaPlays" },
                         nomeTwitchServer: { type: "string", example: "anaplays" },
                         urlCanalServer: { type: "string", example: "twitch.tv/anaplays" },
+                        jogosFavoritosServer: {
+                            type: "array",
+                            maxItems: 5,
+                            items: { type: "integer" },
+                            example: [10, 25, 42],
+                            description: "IDs de até 5 jogos favoritos selecionados no cadastro de Streamer"
+                        },
                         nomeEstudioServer: { type: "string", example: "Studio Indie" },
                         urlEstudioServer: { type: "string", example: "studioindie.com" },
                         tipoJogoServer: { type: "string", example: "RPG" }

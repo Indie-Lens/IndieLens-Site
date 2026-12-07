@@ -5,7 +5,7 @@ const MAPA_ORDEM = {
     viewers: "mt.peak_CCU DESC, m.id_jogo ASC",
     avaliacao: "avaliacaoPct DESC, mt.peak_CCU DESC, m.id_jogo ASC",
     recentes: "m.data_lancamento DESC, m.id_jogo ASC",
-    horas: "pt.mediana_horas_total DESC, mt.peak_CCU DESC, m.id_jogo ASC"
+    horas: "pt.media_horas_total DESC, mt.peak_CCU DESC, m.id_jogo ASC"
 };
 
 const MAPA_PLATAFORMA = {
@@ -91,9 +91,10 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
             COALESCE(s.suporte_MAC, 0) AS suporteMac,
             COALESCE(s.suporte_linux, 0) AS suporteLinux,
             mt.peak_CCU AS peakCcuAtual,
-            ROUND(COALESCE(mt.peak_CCU, 0) / 10, 1) AS avgViewers,
+            ROUND((COALESCE(mt.peak_CCU, 0) / 100.0) / PI(), 1) AS avgViewers,
+            COALESCE(pt.media_horas_total, 0) AS horasMedias,
+            pt.media_horas_total AS mediaHorasAtual,
             COALESCE(pt.mediana_horas_total, 0) AS horasMedianas,
-            pt.mediana_horas_total AS medianaHorasAtual,
             ROUND(
                 COALESCE(
                     mt.taxa_aprovacao,
@@ -134,7 +135,7 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
 
     const promessaPlaytimeAnterior = (idHistoricoAnterior !== null && idHistoricoAnterior !== undefined)
         ? database.executar(
-            `SELECT id_jogo AS idJogo, mediana_horas_total AS medianaHorasAnterior
+            `SELECT id_jogo AS idJogo, media_horas_total AS mediaHorasAnterior
              FROM jogo_playtime
              WHERE id_historico = ? AND id_jogo IN (${placeholders});`,
             [idHistoricoAnterior, ...idsJogos]
@@ -160,9 +161,9 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
         mapaImagem[item.idJogo] = item.imagem;
     }
 
-    const mapaMedianaAnterior = {};
+    const mapaMediaAnterior = {};
     for (const item of playtimeAntRows || []) {
-        mapaMedianaAnterior[item.idJogo] = item.medianaHorasAnterior;
+        mapaMediaAnterior[item.idJogo] = item.mediaHorasAnterior;
     }
 
     const ccuPorJogo = {};
@@ -179,16 +180,17 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
 
     return jogosPagina.map((jogo) => {
         const valoresCcu = (ccuPorJogo[jogo.idJogo] || []).filter((v) => v !== null && v !== undefined);
-        const ccuMedio = valoresCcu.length > 0
-            ? Math.round(valoresCcu.reduce((acc, v) => acc + Number(v), 0) / valoresCcu.length)
-            : Math.round(Number(jogo.peakCcuAtual || 0));
+        const ccuBruto = valoresCcu.length > 0
+            ? valoresCcu.reduce((acc, v) => acc + Number(v), 0) / valoresCcu.length
+            : Number(jogo.peakCcuAtual || 0);
+        const ccuMedio = Math.round(ccuBruto / Math.PI);
 
-        const medianaAtual = jogo.medianaHorasAtual;
-        const medianaAnterior = mapaMedianaAnterior[jogo.idJogo];
+        const mediaAtual = jogo.mediaHorasAtual;
+        const mediaAnterior = mapaMediaAnterior[jogo.idJogo];
         const emAlta = (
-            medianaAtual !== null && medianaAtual !== undefined &&
-            medianaAnterior !== null && medianaAnterior !== undefined &&
-            Number(medianaAtual) > Number(medianaAnterior)
+            mediaAtual !== null && mediaAtual !== undefined &&
+            mediaAnterior !== null && mediaAnterior !== undefined &&
+            Number(mediaAtual) > Number(mediaAnterior)
         ) ? 1 : 0;
 
         return {
@@ -205,6 +207,7 @@ async function listarJogos({ busca, genero, plataforma, ordem, limit, offset }) 
             suporteMac: jogo.suporteMac,
             suporteLinux: jogo.suporteLinux,
             avgViewers: jogo.avgViewers,
+            horasMedias: jogo.horasMedias,
             horasMedianas: jogo.horasMedianas,
             ccuMedio: ccuMedio,
             avaliacaoPct: jogo.avaliacaoPct,
@@ -497,7 +500,7 @@ async function buscarPorId(idJogo) {
             aux.desconto_pct AS descontoPct,
             mid.imagem_cabecalho AS imagem,
             COALESCE(mt.peak_CCU, 0) AS peakCcu,
-            ROUND(COALESCE(mt.peak_CCU, 0) / 10, 0) AS avgViewers,
+            ROUND((COALESCE(mt.peak_CCU, 0) / 100.0) / PI(), 0) AS avgViewers,
             mt.avaliacoes_positivas AS avaliacoesPositivas,
             mt.avaliacoes_negativas AS avaliacoesNegativas,
             ROUND(
@@ -602,13 +605,26 @@ function montarListaPlataformas(suporteWindows, suporteMac, suporteLinux) {
     return lista;
 }
 
+function formatarListaTexto(valor) {
+    if (!valor || String(valor).trim() === "") {
+        return null;
+    }
+    return String(valor)
+        .replace(/^[\s\[\]]+|[\s\[\]]+$/g, "")
+        .split(",")
+        .map((item) => item.replace(/[\[\]'"]/g, "").trim())
+        .filter((item) => item !== "")
+        .join(", ");
+}
+
 function montarListaIdiomas(idiomasSuportados) {
     if (!idiomasSuportados || String(idiomasSuportados).trim() === "") {
         return [];
     }
     return String(idiomasSuportados)
+        .replace(/^[\s\[\]]+|[\s\[\]]+$/g, "")
         .split(",")
-        .map((i) => i.trim())
+        .map((i) => i.replace(/[\[\]'"]/g, "").trim())
         .filter((i) => i !== "");
 }
 
@@ -629,8 +645,8 @@ function montarDetalheJogo(linha, rank) {
         desenvolvedor: linha.desenvolvedor,
         descricao: linha.descricao,
         imagem: linha.imagem,
-        genero: linha.generos,
-        tags: linha.tags,
+        genero: formatarListaTexto(linha.generos),
+        tags: formatarListaTexto(linha.tags),
         dataLancamento: linha.dataLancamento,
         siteOficial: linha.siteOficial,
         qtdConquistas: linha.qtdConquistas,

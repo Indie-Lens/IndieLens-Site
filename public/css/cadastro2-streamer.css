@@ -19,7 +19,7 @@ body {
     display: flex;
     min-height: 100vh;
     width: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
     background: #101010;
 }
 
@@ -32,13 +32,16 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 25px 20px 40px;
+    justify-content: center;
+    gap: 24px;
+    padding: 32px 24px;
 }
 
 .cabecalho {
     width: 100%;
+    max-width: 460px;
     text-align: center;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
 }
 
 .cabecalho h1 {
@@ -75,7 +78,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 30px;
+    gap: 18px;
 }
 
 .campo {
@@ -115,6 +118,219 @@ body {
     font-size: 25px;
     color: var(--roxo-primario);
     pointer-events: none;
+}
+
+.jogos-favoritos-bloco {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn-abrir-jogos {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    background: #1c1c24;
+    color: #fff;
+    border: 2px dashed var(--roxo-primario);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.btn-abrir-jogos:hover,
+.btn-abrir-jogos[aria-expanded="true"] {
+    border-style: solid;
+    border-color: var(--verde-primario);
+    background: #23232e;
+}
+
+.btn-abrir-jogos > i {
+    color: var(--verde-primario);
+    font-size: 18px;
+}
+
+.btn-abrir-jogos > #texto-btn-jogos {
+    flex: 1;
+    text-align: left;
+}
+
+.contador-jogos {
+    background: rgba(156, 255, 0, 0.14);
+    color: var(--verde-primario);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.painel-busca-jogos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.painel-busca-jogos[hidden],
+.jogos-selecionados[hidden],
+.generos-favoritos-preview[hidden] {
+    display: none;
+}
+
+.campo-busca-jogo {
+    position: relative;
+    height: 48px;
+}
+
+.campo-busca-jogo > i {
+    font-size: 18px;
+}
+
+.lista-sugestoes-jogos {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #1a1a22;
+    border: 1px solid var(--roxo-primario);
+    list-style: none;
+    display: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.lista-sugestoes-jogos.aberta {
+    display: block;
+}
+
+.sugestao-jogo-item {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: background-color 0.15s;
+}
+
+.sugestao-jogo-item:last-child {
+    border-bottom: none;
+}
+
+.sugestao-jogo-item:hover,
+.sugestao-jogo-item.ativo {
+    background: rgba(151, 73, 224, 0.22);
+}
+
+.sugestao-jogo-item.selecionado {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.sugestao-jogo-nome {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.sugestao-jogo-meta {
+    font-size: 12px;
+    color: #a7a7bc;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.sugestao-jogo-vazio {
+    padding: 12px;
+    font-size: 13px;
+    color: #a7a7bc;
+    text-align: center;
+}
+
+.status-busca-jogos {
+    font-size: 12px;
+    color: #b5b5c8;
+    min-height: 16px;
+}
+
+.jogos-selecionados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.jogo-chip {
+    background: rgba(151, 73, 224, 0.18);
+    border: 1px solid var(--roxo-primario);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.jogo-chip-remover {
+    background: none;
+    border: none;
+    color: var(--verde-primario);
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+}
+
+.jogo-chip-remover:hover {
+    color: #ff6b6b;
+}
+
+.generos-favoritos-preview {
+    background: #181820;
+    border: 1px solid #2b2b38;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.generos-preview-titulo {
+    font-size: 12px;
+    color: #c7c7d8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.generos-preview-titulo i {
+    color: var(--roxo-primario);
+}
+
+.generos-preview-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.genero-preview-chip {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(156, 255, 0, 0.12);
+    border: 1px solid rgba(156, 255, 0, 0.4);
+    color: var(--verde-primario);
+    font-weight: 700;
 }
 
 
@@ -201,7 +417,8 @@ body {
 
     .lado-formulario {
         width: 100%;
-        padding: 35px 22px;
+        justify-content: center;
+        padding: 32px 22px;
     }
 
     .lado-imagem {
@@ -223,6 +440,6 @@ body {
     }
 
     #form-streamer {
-        gap: 24px;
+        gap: 16px;
     }
 }

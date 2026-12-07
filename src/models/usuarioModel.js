@@ -29,6 +29,24 @@ function cadastrar(dados) {
                 [idUsuario, dados.nickname, dados.nomeTwitch, dados.urlCanal]
             );
             idStreamer = resStreamer.insertId;
+
+            if (Array.isArray(dados.jogosFavoritos) && dados.jogosFavoritos.length > 0) {
+                const placeholders = dados.jogosFavoritos.map(() => "?").join(", ");
+                const jogosExistentes = await executarNaConexao(
+                    `SELECT DISTINCT id_jogo FROM jogo_main WHERE id_jogo IN (${placeholders});`,
+                    dados.jogosFavoritos
+                );
+                const idsValidos = new Set((jogosExistentes || []).map((row) => Number(row.id_jogo)));
+                for (const idJogo of dados.jogosFavoritos) {
+                    if (!idsValidos.has(idJogo)) continue;
+                    await executarNaConexao(
+                        `INSERT INTO avaliacao_jogo (id_streamer, id_jogo, curtido)
+                         VALUES (?, ?, 1)
+                         ON DUPLICATE KEY UPDATE curtido = 1;`,
+                        [idStreamer, idJogo]
+                    );
+                }
+            }
         } else if (dados.tipoUsuario === "LEAD") {
             const resCorp = await executarNaConexao(
                 `INSERT INTO corporacao (id_usuario, nome_studio, url_studio, tipo_jogo) VALUES (?, ?, ?, ?);`,

@@ -129,7 +129,7 @@
                                     <div class="titulo-div">AVG. VIEWERS / LIVE</div>
                                     <div class="metrica-destaque" id="info-avg">—</div>
                                     <div class="metrica-sublabel">viewers médios por transmissão</div>
-                                    <div class="titulo-div" style="margin-top: 16px;">CCU MÉDIO NA TWITCH</div>
+                                    <div class="titulo-div" style="margin-top: 16px;">MÁXIMO DE JOGADORES SIMULTÂNEOS</div>
                                     <div class="metrica-destaque" id="info-ccu">—</div>
                                     <div class="metrica-sublabel">espectadores simultâneos</div>
                                     <div class="titulo-div" style="margin-top: 16px;">HORAS MEDIANAS</div>
@@ -256,6 +256,20 @@
             return "R$ " + n.toFixed(2).replace(".", ",");
         }
 
+        function limparItemTexto(texto) {
+            return String(texto == null ? "" : texto).replace(/[\[\]'"]/g, "").trim();
+        }
+
+        function formatarListaVirgula(texto) {
+            if (!texto) return "";
+            return String(texto)
+                .replace(/^[\s\[\]]+|[\s\[\]]+$/g, "")
+                .split(",")
+                .map(limparItemTexto)
+                .filter(Boolean)
+                .join(", ");
+        }
+
         function resolverImagem(url) {
             if (typeof url !== "string" || url.trim() === "") return IMAGEM_FALLBACK;
             const limpa = url.trim();
@@ -283,7 +297,7 @@
             document.getElementById('banner-loja').textContent = "Disponível para comprar em: Steam";
 
             document.getElementById('info-titulo').textContent = j.nome || "—";
-            document.getElementById('info-genero').textContent = j.genero || "—";
+            document.getElementById('info-genero').textContent = formatarListaVirgula(j.genero) || "—";
             document.getElementById('info-dev').textContent = j.desenvolvedor || "—";
             document.getElementById('info-lancamento').textContent = j.dataLancamento || "—";
 
@@ -302,15 +316,29 @@
             document.getElementById('info-classif').textContent = j.classificacaoIndicativa || "—";
             document.getElementById('info-avaliacoes').textContent = j.avaliacaoTexto || "—";
             document.getElementById('info-jogadores').textContent = j.jogadoresEstimados || "—";
-            document.getElementById('info-tags').textContent = j.tags || "—";
+            document.getElementById('info-tags').textContent = formatarListaVirgula(j.tags) || "—";
 
             document.getElementById('info-avg').textContent = formatarCompacto(j.avgViewers);
             document.getElementById('info-ccu').textContent = formatarCompacto(j.ccuMedio);
             document.getElementById('info-horas').textContent = (Number(j.horasMedianas) || 0) + "h";
 
-            const idiomas = Array.isArray(j.idiomas) ? j.idiomas : [];
-            document.getElementById('info-idiomas-lista').innerHTML =
-                idiomas.length ? idiomas.map(i => `<p>${i}</p>`).join("") : "<p>—</p>";
+            const idiomasRaw = Array.isArray(j.idiomas)
+                ? j.idiomas
+                : String(j.idiomas || "").split(",");
+            const idiomas = idiomasRaw.map(limparItemTexto).filter(Boolean);
+            const idiomasListaEl = document.getElementById('info-idiomas-lista');
+            idiomasListaEl.replaceChildren();
+            if (idiomas.length > 0) {
+                idiomas.forEach(function (idioma) {
+                    const p = document.createElement('p');
+                    p.textContent = idioma;
+                    idiomasListaEl.appendChild(p);
+                });
+            } else {
+                const p = document.createElement('p');
+                p.textContent = "—";
+                idiomasListaEl.appendChild(p);
+            }
 
             const plataformas = Array.isArray(j.plataformas) ? j.plataformas : [];
             document.getElementById('info-plataformas-lista').innerHTML =

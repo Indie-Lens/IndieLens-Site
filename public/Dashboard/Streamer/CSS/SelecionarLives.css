@@ -157,21 +157,28 @@ body {
 }
 
 .barra-filtros {
+    background-color: var(--fundo-elementos);
+    border: 1px solid var(--borda-suave);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.barra-busca {
     display: flex;
-    justify-content: space-between;
+    gap: 12px;
     align-items: center;
-    gap: 15px;
 }
 
 .input-grupo,
 .select-grupo {
-    background-color: var(--fundo-elementos);
+    background-color: var(--fundo-conteudo);
     border: 1px solid var(--borda-suave);
     border-radius: 8px;
     display: flex;
     align-items: center;
-    padding: 0 15px;
-    height: 40px;
+    padding: 0 14px;
+    height: 38px;
     color: var(--texto-cinza);
     transition: 0.2s;
 }
@@ -182,8 +189,13 @@ body {
 }
 
 .input-grupo {
-    flex-grow: 1;
-    max-width: 400px;
+    flex: 1 1 260px;
+    gap: 10px;
+}
+
+.input-grupo i {
+    font-size: 12px;
+    flex-shrink: 0;
 }
 
 .input-grupo input,
@@ -192,28 +204,68 @@ body {
     border: none;
     color: var(--texto-branco);
     outline: none;
-    padding-left: 10px;
     width: 100%;
-    font-size: 13px;
+    font-size: 0.85rem;
+}
+
+.input-grupo input::placeholder {
+    color: var(--texto-cinza);
 }
 
 .select-grupo select {
     cursor: pointer;
     appearance: none;
+    color-scheme: dark;
+    padding-right: 22px;
+}
+
+.select-grupo select option,
+.select-grupo select optgroup {
+    background-color: var(--fundo-elementos);
+    color: var(--texto-branco);
 }
 
 .select-grupo select::-ms-expand {
     display: none;
 }
 
-.filtros-selecao {
-    display: flex;
-    gap: 10px;
-    flex-grow: 1;
+.select-grupo {
+    min-width: 165px;
+    position: relative;
 }
 
-.select-grupo {
-    min-width: 180px;
+@media (max-width: 1024px) {
+    .barra-busca {
+        flex-wrap: wrap;
+    }
+
+    .input-grupo {
+        flex: 1 1 100%;
+    }
+
+    .select-grupo {
+        flex: 1 1 calc(33.333% - 8px);
+        min-width: 140px;
+    }
+}
+
+@media (max-width: 600px) {
+    .select-grupo {
+        flex: 1 1 100%;
+    }
+}
+
+.select-grupo::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1.8px solid var(--texto-cinza);
+    border-bottom: 1.8px solid var(--texto-cinza);
+    transform: translateY(-65%) rotate(45deg);
+    pointer-events: none;
 }
 
 .visualizacao-botoes {

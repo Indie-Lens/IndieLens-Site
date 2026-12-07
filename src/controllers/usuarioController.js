@@ -54,12 +54,13 @@ function validarDadosCadastro(body) {
     const dados = { nome, email, tipoUsuario, senha };
 
     if (tipoUsuario === "STREAMER") {
-        const nickname = textoLimpo(body.nicknameServer ?? body.nickname);
         const nomeTwitch = textoLimpo(body.nomeTwitchServer ?? body.nomeTwitch);
         const urlCanal = textoLimpo(body.urlCanalServer ?? body.urlCanal);
+        const nickname = textoLimpo(body.nicknameServer ?? body.nickname) || nomeTwitch;
+        const jogosFavoritosRaw = body.jogosFavoritosServer ?? body.jogosFavoritos;
 
-        if (!nickname || !nomeTwitch || !urlCanal) {
-            return { erro: "Nickname, nome da Twitch e URL do canal são obrigatórios para Streamer." };
+        if (!nomeTwitch || !urlCanal) {
+            return { erro: "Nome da Twitch e URL do canal são obrigatórios para Streamer." };
         }
         if (nickname.length > 50 || nomeTwitch.length > 50) {
             return { erro: "Nickname e nome da Twitch devem ter no máximo 50 caracteres." };
@@ -68,9 +69,29 @@ function validarDadosCadastro(body) {
             return { erro: "Informe uma URL do canal válida (máx. 255 caracteres)." };
         }
 
+        let jogosFavoritos = [];
+        if (jogosFavoritosRaw !== undefined && jogosFavoritosRaw !== null) {
+            if (!Array.isArray(jogosFavoritosRaw)) {
+                return { erro: "Lista de jogos favoritos inválida." };
+            }
+            const vistos = new Set();
+            for (const item of jogosFavoritosRaw) {
+                const rawId = item && typeof item === "object" ? item.idJogo : item;
+                const idParsed = Number.parseInt(rawId, 10);
+                if (Number.isInteger(idParsed) && idParsed > 0 && !vistos.has(idParsed)) {
+                    vistos.add(idParsed);
+                    jogosFavoritos.push(idParsed);
+                }
+            }
+            if (jogosFavoritos.length > 5) {
+                return { erro: "Selecione no máximo 5 jogos favoritos." };
+            }
+        }
+
         dados.nickname = nickname;
         dados.nomeTwitch = nomeTwitch;
         dados.urlCanal = urlCanal;
+        dados.jogosFavoritos = jogosFavoritos;
     } else {
         const nomeEstudio = textoLimpo(body.nomeEstudioServer ?? body.nomeEstudio);
         const urlEstudio = textoLimpo(body.urlEstudioServer ?? body.urlEstudio);

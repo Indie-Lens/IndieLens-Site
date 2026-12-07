@@ -41,6 +41,20 @@ function formatarPrecoPagJogo(preco, descontoPct) {
     return `R$ ${n.toFixed(2).replace(".", ",")}`;
 }
 
+function limparItemTextoPagJogo(texto) {
+    return String(texto == null ? "" : texto).replace(/[\[\]'"]/g, "").trim();
+}
+
+function formatarListaVirgulaPagJogo(texto) {
+    if (!texto) return "";
+    return String(texto)
+        .replace(/^[\s\[\]]+|[\s\[\]]+$/g, "")
+        .split(",")
+        .map(limparItemTextoPagJogo)
+        .filter(Boolean)
+        .join(", ");
+}
+
 function resolverImagemPagJogo(url) {
     if (typeof url !== "string" || url.trim() === "") return IMAGEM_FALLBACK_PAG_JOGO;
     const limpa = url.trim();
@@ -79,12 +93,12 @@ function preencherPaginaJogo(j) {
     setText("banner-loja", "Disponível para comprar em: Steam");
 
     setText("info-titulo", j.nome || "—");
-    setText("info-genero", j.genero || "—");
-    setText("info-genero-card", j.genero || "—");
+    setText("info-genero", formatarListaVirgulaPagJogo(j.genero) || "—");
+    setText("info-genero-card", formatarListaVirgulaPagJogo(j.genero) || "—");
     setText("info-dev", j.desenvolvedor || "—");
     setText("info-lancamento", j.dataLancamento || "—");
     setText("info-conquistas", (j.qtdConquistas === null || j.qtdConquistas === undefined) ? "—" : String(j.qtdConquistas));
-    setText("info-tags", j.tags || "—");
+    setText("info-tags", formatarListaVirgulaPagJogo(j.tags) || "—");
     setText("info-classif", j.classificacaoIndicativa || "—");
 
     const site = document.getElementById("info-site");
@@ -102,7 +116,10 @@ function preencherPaginaJogo(j) {
     const idiomasLista = document.getElementById("info-idiomas-lista");
     if (idiomasLista) {
         idiomasLista.replaceChildren();
-        const idiomas = Array.isArray(j.idiomas) ? j.idiomas : [];
+        const idiomasRaw = Array.isArray(j.idiomas)
+            ? j.idiomas
+            : String(j.idiomas || "").split(",");
+        const idiomas = idiomasRaw.map(limparItemTextoPagJogo).filter(Boolean);
         if (idiomas.length === 0) {
             const p = document.createElement("p");
             p.textContent = "—";

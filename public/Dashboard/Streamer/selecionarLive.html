@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Histórico de Lives | INDIE LENS</title>
+        <title>Lives | INDIE LENS</title>
         <link rel="stylesheet" href="../../components/sidebar.css" />
         <link rel="stylesheet" href="./CSS/SelecionarLives.css" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -21,20 +21,15 @@
                         <p>Acompanhe todas as suas transmissões e veja o desempenho de cada uma.</p>
                     </div>
                 </div>
-
-                <div class="acoes-usuario">
-                    <button class="btn-notificacao" type="button" aria-label="Notificações" onclick="abrirNotificacoes()">
-                        <i class="fa-regular fa-bell"></i>
-                    </button>
-                </div>
             </header>
 
             <section class="barra-filtros">
-                <div class="input-grupo">
-                    <input type="text" id="busca" placeholder="Buscar por jogo, categoria ou título da live..." />
-                </div>
+                <div class="barra-busca">
+                    <div class="input-grupo">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="text" id="busca" placeholder="Buscar por jogo, categoria ou título da live..." />
+                    </div>
 
-                <div class="filtros-selecao">
                     <div class="select-grupo">
                         <select id="filtroJogo">
                             <option value="">Todos os jogos</option>
@@ -110,7 +105,7 @@
                             <h3>${esc(l.nomeJogo)}</h3>
                             <button class="btn-opcoes"></button>
                         </div>
-                        <span class="categoria">${esc(l.categoria)}</span>
+                        ${l.categoria ? `<span class="categoria">${esc(l.categoria)}</span>` : ""}
                         <p class="descricao-live">${esc(l.tituloLive)}</p>
                     </div>
                 </div>
@@ -132,9 +127,7 @@
                         <span class="valor">${LivesFmt.numero(l.visualizacoesTotais)}</span>
                     </div>
                 </div>
-                <div class="card-tags">
-                    <span class="tag">${esc(l.categoria)}</span>
-                </div>
+                ${l.categoria ? `<div class="card-tags"><span class="tag">${esc(l.categoria)}</span></div>` : ""}
             </article>
         </a>`;
     }
@@ -142,7 +135,7 @@
     function preencherFiltros() {
         const jogoAtual = document.getElementById("filtroJogo").value;
         const catAtual = document.getElementById("filtroCategoria").value;
-        const unicos = campo => [...new Set(todasAsLives.map(l => l[campo]))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+        const unicos = campo => [...new Set(todasAsLives.map(l => l[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
         document.getElementById("filtroJogo").innerHTML =
             '<option value="">Todos os jogos</option>' +
