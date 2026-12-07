@@ -161,7 +161,7 @@ function entrar() {
 
                 salvarSessaoUsuario(json, tipoUsuario);
 
-                exibirFeedbackLogin("Login realizado com sucesso! Redirecionando...", "sucesso");
+                exibirFeedbackLogin("Login realizado com sucesso.", "sucesso");
                 setTimeout(function () {
                     window.location = destino;
                 }, 600);
@@ -173,9 +173,8 @@ function entrar() {
             try {
                 const json = JSON.parse(texto);
                 mensagem = json.mensagem || json.erro || mensagem;
-            } catch (e) {
-                // resposta em texto puro
-            }
+            } catch (e) {}
+            
             console.error(mensagem);
             exibirFeedbackLogin(mensagem, "erro");
             if (botao) {

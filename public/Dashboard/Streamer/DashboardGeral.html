@@ -394,7 +394,7 @@
             if (tipo === 'promocao') {
                 const de = Number(j.preco);
                 const por = de * (1 - j.descontoPct / 100);
-                return `R$ ${de.toFixed(2).replace('.', ',')} → R$ ${por.toFixed(2).replace('.', ',')}`;
+                return `$ ${de.toFixed(2).replace('.', ',')} → $ ${por.toFixed(2).replace('.', ',')}`;
             }
             if (tipo === 'lancamentos') {
                 const iso = String(j.dataLancamento || '').slice(0, 10);
@@ -523,7 +523,7 @@
                 banner.querySelector('h2').textContent = j.nome;
                 banner.querySelector('.jogo-descricao').textContent = truncarTexto(j.descricao, 180);
                 const preco = Number(j.preco);
-                banner.querySelector('.jogo-preco').textContent = preco > 0 ? `R$ ${preco.toFixed(2).replace('.', ',')}` : 'Grátis';
+                banner.querySelector('.jogo-preco').textContent = preco > 0 ? `$ ${preco.toFixed(2).replace('.', ',')}` : 'Grátis';
                 const tagsEl = banner.querySelector('.jogo-tags');
                 const generos = (j.generos || '').split(',').map(g => g.trim()).filter(Boolean).slice(0, 3);
                 tagsEl.innerHTML = generos.map(g => `<span>${g}</span>`).join('');
