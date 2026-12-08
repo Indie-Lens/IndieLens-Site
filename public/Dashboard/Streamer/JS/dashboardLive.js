@@ -39,7 +39,9 @@
         el("capaJogo").src = live.imagemJogo || LivesFmt.imagemJogo(live.nomeJogo);
         el("capaJogo").onerror = function () { this.onerror = null; this.src = "../../assets/imgs/Logo.jpeg"; };
         el("capaJogo").alt = live.nomeJogo;
-        el("badgeCategoria").textContent = live.categoria;
+        const badgeCategoria = el("badgeCategoria");
+        badgeCategoria.textContent = live.categoria || "";
+        badgeCategoria.style.display = live.categoria ? "" : "none";
         el("badgeNota").textContent = `★ ${live.notaAvaliacao} / 5`;
         el("tituloLive").textContent = `${live.nomeJogo} — ${live.tituloLive}`;
         document.title = `${live.tituloLive} | INDIE LENS`;

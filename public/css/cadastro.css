@@ -320,8 +320,34 @@ body {
     display: block;
 }
 
-.erro:hover .mensagem-erro {
-    display: block;
+.card-requisitos-senha {
+    display: none;
+    width: 100%;
+    margin-top: -6px;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    background-color: var(--fundo-campo);
+    border: 1px solid var(--tooltip-erro);
+    border-radius: 10px;
+    color: var(--texto-branco);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.card-requisitos-titulo {
+    font-weight: bold;
+    color: var(--tooltip-erro);
+    margin-bottom: 6px;
+}
+
+.card-requisitos-lista {
+    list-style: disc;
+    padding-left: 18px;
+    margin: 0;
+}
+
+.card-requisitos-lista li + li {
+    margin-top: 3px;
 }
 
 

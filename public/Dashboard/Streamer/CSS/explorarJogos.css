@@ -307,7 +307,7 @@ body {
 
 .card-metricas {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-around;
     padding: 10px 14px;
     border-top: 1px solid var(--borda-suave);
 }
