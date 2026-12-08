@@ -66,6 +66,10 @@ router.get("/listar/:idUsuario", function (req, res) {
  *       '500':
  *         description: Erro ao buscar jogos semelhantes.
  */
+router.get("/opcoes", function (req, res) {
+    simularJogoController.opcoes(req, res);
+});
+
 router.get("/semelhantes", function (req, res) {
     simularJogoController.jogos_semelhantes(req, res);
 });

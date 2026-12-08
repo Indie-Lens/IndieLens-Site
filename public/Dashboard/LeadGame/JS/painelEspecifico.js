@@ -13,6 +13,9 @@ fetch("./sidebarLeadGame.html")
                 link.classList.add("active");
             }
         });
+        if (typeof window.atualizarUsuarioSidebar === "function") {
+            window.atualizarUsuarioSidebar(sidebarHost);
+        }
     })
     .catch((error) => console.error(error));
 
@@ -115,14 +118,21 @@ function detectarGenero(genero) {
 
 let listaPrototipos = [];
 const prototipoSelect = document.getElementById("prototipoSelecionado");
+const editPrecoInput = document.getElementById("editPreco");
+const editDataInput = document.getElementById("editData");
+const editTagInput = document.getElementById("editTag");
+const editGeneroInput = document.getElementById("editGenero");
+const botaoSalvar = document.getElementById("salvarSimulacao");
+const statusSalvar = document.getElementById("statusSalvar");
 const margemPrecoInput = document.getElementById("margemPreco");
 const botaoBuscar = document.getElementById("buscarJogos");
 const resultados = document.getElementById("resultadosComparacao");
 const mensagemPainel = document.getElementById("mensagemPainel");
-const generoPrototipoEl = document.getElementById("generoPrototipo");
+const comparacaoPrecoPrototipoEl = document.getElementById("comparacaoPrecoPrototipo");
+const qtdJogosEl = document.getElementById("qtdJogos");
+const mediaAprovacaoEl = document.getElementById("mediaAprovacao");
 const parametros = new URLSearchParams(window.location.search);
 let indicePrototipo = 0;
-let generoAtivo = null;
 let requisicaoComparacaoId = 0;
 
 function definirEstadoSelect(texto) {
@@ -142,6 +152,25 @@ function preencherPrototipos() {
     }), indicePrototipo);
 }
 
+function formatarDataInput(valor) {
+    const texto = String(valor || "").trim();
+    const match = texto.match(/^(\d{4}-\d{2}-\d{2})/);
+    return match ? match[1] : "";
+}
+
+function definirStatusSalvar(texto, tipo = "") {
+    statusSalvar.textContent = texto;
+    statusSalvar.className = tipo ? `status-salvar ${tipo}` : "status-salvar";
+}
+
+function definirCamposEdicaoDesabilitados(desabilitado) {
+    editPrecoInput.disabled = desabilitado;
+    editDataInput.disabled = desabilitado;
+    editTagInput.disabled = desabilitado;
+    editGeneroInput.disabled = desabilitado;
+    botaoSalvar.disabled = desabilitado;
+}
+
 function criarCelula(tag, classe, texto) {
     const elemento = document.createElement(tag);
     if (classe) elemento.className = classe;
@@ -149,37 +178,161 @@ function criarCelula(tag, classe, texto) {
     return elemento;
 }
 
-function renderizarTabela(melhores = [], piores = []) {
-    const tabela = document.getElementById("tabelaJogos");
-    tabela.replaceChildren();
-    const linhas = [
-        ...melhores.map((jogo) => ({ jogo, grupo: "Maior aprovação" })),
-        ...piores.map((jogo) => ({ jogo, grupo: "Menor aprovação" }))
-    ];
+function criarCelulaPreco(precoJogo, precoPrototipo) {
+    const celula = document.createElement("td");
+    celula.className = "col-num";
 
-    if (!linhas.length) {
+    const conteudo = document.createElement("div");
+    conteudo.className = "celula-preco-comparacao";
+
+    const valorSpan = document.createElement("span");
+    valorSpan.textContent = formatarMoeda(precoJogo);
+    conteudo.append(valorSpan);
+
+    const diff = Number(precoJogo) - Number(precoPrototipo);
+    const seta = document.createElement("span");
+    if (diff > 0.01) {
+        seta.className = "preco-seta acima";
+        seta.textContent = "▲";
+        seta.title = "Acima do preço do seu protótipo";
+    } else if (diff < -0.01) {
+        seta.className = "preco-seta abaixo";
+        seta.textContent = "▼";
+        seta.title = "Abaixo do preço do seu protótipo";
+    } else {
+        seta.className = "preco-seta neutro";
+        seta.textContent = "•";
+        seta.title = "Mesmo preço do seu protótipo";
+    }
+    conteudo.append(seta);
+    celula.append(conteudo);
+    return celula;
+}
+
+function criarCelulaQtdAvaliacoes(qtdAvaliacoes) {
+    const celula = document.createElement("td");
+    celula.className = "col-num";
+    const total = Number(qtdAvaliacoes) || 0;
+    celula.textContent = total.toLocaleString("pt-BR");
+    return celula;
+}
+
+function criarCelulaAprovacao(aprovacao) {
+    const valor = Number(aprovacao) || 0;
+    const celula = document.createElement("td");
+    if (valor >= 70) {
+        celula.className = "col-num taxa-avaliacao alta";
+        celula.textContent = `▲ ${formatarNumero(valor)}%`;
+    } else if (valor >= 50) {
+        celula.className = "col-num taxa-avaliacao media";
+        celula.textContent = `${formatarNumero(valor)}%`;
+    } else {
+        celula.className = "col-num taxa-avaliacao baixa";
+        celula.textContent = `▼ ${formatarNumero(valor)}%`;
+    }
+    return celula;
+}
+
+function montarUrlPaginaJogo(jogo) {
+    const params = new URLSearchParams();
+    if (jogo && jogo.idJogo) {
+        params.set("id", String(jogo.idJogo));
+    }
+    if (jogo && jogo.nome) {
+        params.set("jogo", String(jogo.nome));
+    }
+    return `/pagJogo.html?${params.toString()}`;
+}
+
+function renderizarListaJogos(tabela, lista = [], precoPrototipo = 0, mensagemVazia = "Nenhum jogo encontrado neste recorte.") {
+    tabela.replaceChildren();
+
+    if (!Array.isArray(lista) || !lista.length) {
         const linha = document.createElement("tr");
-        const celula = criarCelula("td", "", "Nenhum jogo encontrado com esse gênero e preço.");
+        const celula = criarCelula("td", "celula-vazia-tabela", mensagemVazia);
         celula.colSpan = 4;
         linha.append(celula);
         tabela.append(linha);
+        return;
     }
 
-    linhas.forEach(({ jogo, grupo }) => {
+    lista.forEach((jogo) => {
         const linha = document.createElement("tr");
+        const urlJogo = montarUrlPaginaJogo(jogo);
+        linha.className = "linha-jogo-clicavel";
+        linha.addEventListener("click", (evento) => {
+            if (evento.target.closest("a")) return;
+            window.location.href = urlJogo;
+        });
+
         const celulaJogo = document.createElement("td");
-        celulaJogo.textContent = jogo.nome;
+        const linkJogo = document.createElement("a");
+        linkJogo.className = "link-jogo-comparacao";
+        linkJogo.href = urlJogo;
+        linkJogo.textContent = jogo.nome || "Jogo sem nome";
+        linkJogo.title = `Abrir página de ${jogo.nome || "jogo"}`;
+        celulaJogo.append(linkJogo);
+
         linha.append(
             celulaJogo,
-            criarCelula("td", "", formatarMoeda(jogo.preco)),
-            criarCelula("td", "taxa-avaliacao", `${formatarNumero(jogo.aprovacao)}%`)
+            criarCelulaPreco(jogo.preco, precoPrototipo),
+            criarCelulaQtdAvaliacoes(jogo.qtdAvaliacoes),
+            criarCelulaAprovacao(jogo.aprovacao)
         );
-        const grupoCelula = document.createElement("td");
-        grupoCelula.textContent = grupo;
-        linha.append(grupoCelula);
         tabela.append(linha);
     });
-    document.querySelector(".contador-referencias").textContent = `${linhas.length} jogos`;
+}
+
+function renderizarTabela(melhores = [], piores = [], precoPrototipo = 0) {
+    renderizarListaJogos(
+        document.getElementById("tabelaMelhores"),
+        melhores,
+        precoPrototipo,
+        "Nenhum jogo encontrado com maior aprovação neste recorte."
+    );
+    renderizarListaJogos(
+        document.getElementById("tabelaPiores"),
+        piores,
+        precoPrototipo,
+        "Nenhum jogo encontrado com menor aprovação neste recorte."
+    );
+}
+
+function obterValoresFormulario() {
+    const precoTexto = editPrecoInput.value.trim();
+    const preco = precoTexto === "" ? NaN : Number(precoTexto);
+    return {
+        preco,
+        data: editDataInput.value.trim(),
+        tag: editTagInput.value.trim(),
+        genero: detectarGenero(editGeneroInput.value)
+    };
+}
+
+function atualizarEstadoBusca(ocultarResultados = false) {
+    const selecionado = listaPrototipos[indicePrototipo];
+    if (!selecionado) {
+        botaoBuscar.disabled = true;
+        return;
+    }
+
+    const { preco, genero } = obterValoresFormulario();
+    const precoValido = Number.isFinite(preco) && preco > 0;
+    botaoBuscar.disabled = !precoValido || !genero;
+
+    if (ocultarResultados) {
+        resultados.hidden = true;
+        if (!genero) {
+            mensagemPainel.hidden = false;
+            mensagemPainel.textContent = "Informe o gênero do protótipo para buscar jogos semelhantes.";
+        } else if (!precoValido) {
+            mensagemPainel.hidden = false;
+            mensagemPainel.textContent = "Informe um preço maior que zero para liberar a busca.";
+        } else {
+            mensagemPainel.hidden = true;
+            mensagemPainel.textContent = "";
+        }
+    }
 }
 
 function atualizarControlesPrototipo() {
@@ -187,25 +340,116 @@ function atualizarControlesPrototipo() {
     if (!selecionado) return;
 
     const dados = dadosDoPrototipo(selecionado);
-    generoAtivo = detectarGenero(dados.genero);
-    generoPrototipoEl.textContent = generoAtivo || "Gênero não identificado";
+    editPrecoInput.value = dados.preco !== null ? String(dados.preco) : "";
+    editDataInput.value = formatarDataInput(dados.data);
+    editTagInput.value = dados.tag;
+    editGeneroInput.value = dados.genero;
+    definirCamposEdicaoDesabilitados(false);
+    definirStatusSalvar("", "");
+    atualizarEstadoBusca(true);
+}
 
-    const precoValido = dados.preco !== null && dados.preco > 0;
-    botaoBuscar.disabled = !precoValido || !generoAtivo;
-    mensagemPainel.hidden = false;
-    resultados.hidden = true;
-    mensagemPainel.textContent = !generoAtivo
-        ? "Não foi possível identificar o gênero do protótipo para buscar jogos iguais."
-        : !precoValido
-            ? "Informe o preço do protótipo para liberar a busca."
-            : "Escolha a diferença de preço e clique em “Buscar jogos”.";
+async function salvarSimulacao() {
+    const selecionado = listaPrototipos[indicePrototipo];
+    if (!selecionado) return;
+
+    const { preco, data, tag, genero } = obterValoresFormulario();
+    const nome = dadosDoPrototipo(selecionado).nome;
+
+    if (!Number.isFinite(preco) || preco < 0 || preco > 999999.99) {
+        definirStatusSalvar("Informe um preço válido entre R$ 0,00 e R$ 999.999,99.", "erro");
+        return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+        definirStatusSalvar("Informe uma data de lançamento válida.", "erro");
+        return;
+    }
+    if (!genero || genero.length > 100) {
+        definirStatusSalvar("Informe um gênero válido (até 100 caracteres).", "erro");
+        return;
+    }
+    if (tag.length > 100) {
+        definirStatusSalvar("A tag deve ter no máximo 100 caracteres.", "erro");
+        return;
+    }
+
+    botaoSalvar.disabled = true;
+    definirStatusSalvar("Salvando alterações...", "");
+
+    try {
+        const resposta = await fetch(`/simularJogo/atualizar/${encodeURIComponent(selecionado.id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome, preco: Number(preco.toFixed(2)), data, tag, genero })
+        });
+        const corpo = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) {
+            throw new Error(corpo.erro || "Não foi possível salvar a simulação.");
+        }
+
+        listaPrototipos[indicePrototipo] = {
+            ...selecionado,
+            preco: Number(preco.toFixed(2)),
+            data,
+            tag,
+            genero
+        };
+        atualizarEstadoBusca(false);
+        definirStatusSalvar("Simulação salva com sucesso.", "sucesso");
+    } catch (erro) {
+        definirStatusSalvar(erro.message || "Erro ao salvar alterações.", "erro");
+    } finally {
+        botaoSalvar.disabled = !listaPrototipos.length;
+    }
+}
+
+function atualizarIndicadoresVisuais(preco, precoMedio, totalJogos, aprovacaoMedia) {
+    if (totalJogos > 0 && precoMedio > 0) {
+        const diffPct = ((preco - precoMedio) / precoMedio) * 100;
+        comparacaoPrecoPrototipoEl.hidden = false;
+
+        if (diffPct > 1) {
+            comparacaoPrecoPrototipoEl.className = "indicador-diferenca-preco acima";
+            comparacaoPrecoPrototipoEl.textContent = `▲ +${formatarNumero(diffPct)}% acima da média`;
+        } else if (diffPct < -1) {
+            comparacaoPrecoPrototipoEl.className = "indicador-diferenca-preco abaixo";
+            comparacaoPrecoPrototipoEl.textContent = `▼ ${formatarNumero(diffPct)}% abaixo da média`;
+        } else {
+            comparacaoPrecoPrototipoEl.className = "indicador-diferenca-preco neutro";
+            comparacaoPrecoPrototipoEl.textContent = "• Na média dos concorrentes";
+        }
+    } else {
+        comparacaoPrecoPrototipoEl.hidden = true;
+    }
+
+    if (totalJogos > 0) {
+        if (aprovacaoMedia >= 75) {
+            mediaAprovacaoEl.className = "aprovacao-alta";
+            mediaAprovacaoEl.textContent = `${formatarNumero(aprovacaoMedia)}%`;
+        } else if (aprovacaoMedia >= 55) {
+            mediaAprovacaoEl.className = "aprovacao-media";
+            mediaAprovacaoEl.textContent = `${formatarNumero(aprovacaoMedia)}%`;
+        } else {
+            mediaAprovacaoEl.className = "aprovacao-baixa";
+            mediaAprovacaoEl.textContent = `${formatarNumero(aprovacaoMedia)}%`;
+        }
+    } else {
+        mediaAprovacaoEl.className = "";
+        mediaAprovacaoEl.textContent = "—";
+    }
 }
 
 async function renderizar() {
-    if (!listaPrototipos[indicePrototipo] || !generoAtivo) return;
+    const selecionado = listaPrototipos[indicePrototipo];
+    if (!selecionado) return;
 
-    const prototipo = dadosDoPrototipo(listaPrototipos[indicePrototipo]);
-    const preco = prototipo.preco;
+    const { preco, tag, genero } = obterValoresFormulario();
+    if (!genero || !Number.isFinite(preco) || preco <= 0) {
+        atualizarEstadoBusca(true);
+        return;
+    }
+
+    const prototipo = dadosDoPrototipo(selecionado);
     const margem = Math.min(100, Math.max(0, Number(margemPrecoInput.value) || 0));
     const idAtual = ++requisicaoComparacaoId;
 
@@ -216,7 +460,7 @@ async function renderizar() {
 
     try {
         const params = new URLSearchParams({
-            genero: generoAtivo,
+            genero,
             preco: String(preco),
             margem: String(margem)
         });
@@ -232,14 +476,14 @@ async function renderizar() {
         const aprovacaoMedia = Number(dados.mediaAprovacao) || 0;
 
         document.getElementById("nomePrototipo").textContent = prototipo.nome;
-        document.getElementById("detalhesPrototipo").textContent = [prototipo.genero, prototipo.tag].filter(Boolean).join(" · ") || "Protótipo simulado";
+        document.getElementById("detalhesPrototipo").textContent = [genero, tag].filter(Boolean).join(" · ") || "Protótipo simulado";
         document.getElementById("precoPrototipo").textContent = formatarMoeda(preco);
         document.getElementById("precoMedio").textContent = totalJogos > 0 ? formatarMoeda(precoMedio) : "—";
-        document.getElementById("tituloRecorte").textContent = `Jogos de ${generoAtivo}`;
+        document.getElementById("tituloRecorte").textContent = `Jogos de ${genero}`;
         document.getElementById("contextoRecorte").textContent = `Mesmo gênero · até ${formatarNumero(margem)}% de diferença no preço`;
-        document.getElementById("qtdJogos").textContent = formatarNumero(totalJogos);
-        document.getElementById("mediaAprovacao").textContent = totalJogos > 0 ? `${formatarNumero(aprovacaoMedia)}%` : "—";
-        renderizarTabela(dados.melhores, dados.piores);
+        qtdJogosEl.textContent = formatarNumero(totalJogos);
+        atualizarIndicadoresVisuais(preco, precoMedio, totalJogos, aprovacaoMedia);
+        renderizarTabela(dados.melhores, dados.piores, preco);
         resultados.hidden = false;
         mensagemPainel.hidden = true;
     } catch (erro) {
@@ -250,18 +494,18 @@ async function renderizar() {
         resultados.hidden = true;
     } finally {
         if (idAtual === requisicaoComparacaoId) {
-            botaoBuscar.disabled = false;
+            atualizarEstadoBusca(false);
         }
     }
 }
 
 async function inicializarPainelEspecifico() {
     prototipoSelect.disabled = true;
+    definirCamposEdicaoDesabilitados(true);
     margemPrecoInput.disabled = true;
     botaoBuscar.disabled = true;
     resultados.hidden = true;
     definirEstadoSelect("Carregando simulações...");
-    generoPrototipoEl.textContent = "Carregando...";
     mensagemPainel.hidden = false;
     mensagemPainel.textContent = "Carregando suas simulações...";
 
@@ -270,14 +514,12 @@ async function inicializarPainelEspecifico() {
 
     if (erro) {
         definirEstadoSelect(sessionStorage.ID_USUARIO ? "Erro ao carregar" : "Sessão não iniciada");
-        generoPrototipoEl.textContent = sessionStorage.ID_USUARIO ? "Indisponível" : "Sessão não encontrada";
         mensagemPainel.textContent = erro;
         return;
     }
 
     if (!listaPrototipos.length) {
         preencherPrototipos();
-        generoPrototipoEl.textContent = "Aguardando protótipo";
         mensagemPainel.textContent = "Cadastre e simule um protótipo para liberar a busca.";
         return;
     }
@@ -302,15 +544,21 @@ prototipoSelect.addEventListener("change", () => {
     atualizarControlesPrototipo();
 });
 
-margemPrecoInput.addEventListener("input", () => {
-    margemPrecoInput.value = Math.min(100, Math.max(0, Number(margemPrecoInput.value) || 0));
-    mensagemPainel.hidden = false;
-    resultados.hidden = true;
-    mensagemPainel.textContent = "Clique em “Buscar jogos” para ver os resultados.";
+[editPrecoInput, editDataInput, editTagInput, editGeneroInput].forEach((campo) => {
+    campo.addEventListener("input", () => {
+        definirStatusSalvar("", "");
+        atualizarEstadoBusca(campo === editPrecoInput || campo === editGeneroInput);
+    });
 });
 
+margemPrecoInput.addEventListener("input", () => {
+    margemPrecoInput.value = Math.min(100, Math.max(0, Number(margemPrecoInput.value) || 0));
+    mensagemPainel.hidden = true;
+    mensagemPainel.textContent = "";
+    resultados.hidden = true;
+});
+
+botaoSalvar.addEventListener("click", salvarSimulacao);
 botaoBuscar.addEventListener("click", renderizar);
 
 inicializarPainelEspecifico();
-
-if (window.lucide) lucide.createIcons();

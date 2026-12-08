@@ -36,9 +36,9 @@ function formatarPrecoPagJogo(preco, descontoPct) {
     if (!Number.isFinite(n) || n <= 0) return "Gratuito";
     if (Number(descontoPct) > 0) {
         const comDesconto = n * (1 - Number(descontoPct) / 100);
-        return `R$ ${comDesconto.toFixed(2).replace(".", ",")} (-${descontoPct}%)`;
+        return `U$ ${comDesconto.toFixed(2).replace(".", ",")} (-${descontoPct}%)`;
     }
-    return `R$ ${n.toFixed(2).replace(".", ",")}`;
+    return `U$ ${n.toFixed(2).replace(".", ",")}`;
 }
 
 function limparItemTextoPagJogo(texto) {

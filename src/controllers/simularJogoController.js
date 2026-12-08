@@ -169,10 +169,25 @@ function deletar(req, res) {
         });
 }
 
+function opcoes(req, res) {
+    var tipo = req.query.tipo === "generos" ? "generos" : "tags";
+    var busca = typeof req.query.q === "string" ? req.query.q : "";
+    var limite = req.query.limite !== undefined ? Number(req.query.limite) : 20;
+
+    simularJogoModel.obterOpcoesCatalogo(tipo, busca, limite)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            responderErro(res, erro, "Erro ao buscar opções de tags e gêneros.");
+        });
+}
+
 module.exports = {
     listar,
     cadastrar,
     atualizar,
     jogos_semelhantes,
-    deletar
+    deletar,
+    opcoes
 };

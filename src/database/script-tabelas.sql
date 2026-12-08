@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS jogo_main (
   PRIMARY KEY (id_jogo_rastreavel, id_jogo, id_historico),
   CONSTRAINT uq_jogo_main_jogo_historico
     UNIQUE (id_jogo, id_historico),
+  INDEX idx_jogo_main_hist_preco (id_historico, preco, id_jogo),
   CONSTRAINT fk_jogo_main_historico_base1
     FOREIGN KEY (id_historico)
     REFERENCES historico_base (id_historico)
@@ -141,6 +142,7 @@ CREATE TABLE IF NOT EXISTS jogo_metricas (
   qtd_conquistas INT NULL,
   nota_score INT NULL,
   PRIMARY KEY (id_jogo, id_historico),
+  INDEX idx_jogo_metricas_hist_jogo (id_historico, id_jogo),
   CONSTRAINT fk_jogo_metricas_jogo_main1
     FOREIGN KEY (id_jogo, id_historico)
     REFERENCES jogo_main (id_jogo, id_historico)

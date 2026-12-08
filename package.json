@@ -5,7 +5,10 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon --exec node app.js"
+    "dev": "nodemon --exec node app.js",
+    "cd:setup": "git config core.hooksPath .githooks",
+    "cd:docker": "docker build -t vixusdev/indielens-site:1.0 . && docker push vixusdev/indielens-site:1.0",
+    "cd:push": "powershell -ExecutionPolicy Bypass -File scripts/cd-push.ps1"
   },
   "author": "Feito pelos desenvolvedores @ São Paulo Tech School / Bandtec Digital School",
   "license": "MIT",

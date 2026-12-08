@@ -24,8 +24,8 @@ select {
 }
 
 .conteudo {
-    width: calc(100% - 245px);
-    margin-left: 245px;
+    width: calc(100% - 260px);
+    margin-left: 260px;
     padding: 28px;
     min-width: 0;
 }
@@ -33,7 +33,8 @@ select {
 .topo {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    padding-left: 0;
     margin-bottom: 22px;
     gap: 15px;
 }
@@ -57,20 +58,20 @@ select {
 .filtros {
     display: flex;
     align-items: end;
-    justify-content: end;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 20px;
-    padding: 15px 17px;
-    
-    
+    margin-bottom: 0;
+    padding: 15px 17px 15px 0;
     border-radius: 10px;
 }
 
 .filtro-info {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .filtro-info label {
@@ -119,14 +120,6 @@ select {
     justify-content: space-between;
     gap: 8px;
     min-width: 0;
-}
-
-.metrica.verde {
-    border-top: 2px solid rgba(156, 255, 0, 0.55);
-}
-
-.metrica.roxa {
-    border-top: 2px solid rgba(151, 73, 224, 0.7);
 }
 
 .metrica-topo {
@@ -249,6 +242,54 @@ select {
     position: relative;
     width: 100%;
     height: 270px;
+}
+
+.grafico-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--borda-suave);
+    font-size: .75rem;
+    color: var(--texto-secundario);
+}
+
+.legenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legenda-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.legenda-dot.oportunidade,
+.legenda-dot.simulacao {
+    background: rgba(156, 255, 0, 0.45);
+    border: 1.5px solid #9cff00;
+}
+
+.legenda-dot.alta-competicao {
+    background: rgba(151, 73, 224, 0.5);
+    border: 1.5px solid #9749e0;
+}
+
+.legenda-dot.demais {
+    background: rgba(140, 141, 158, 0.4);
+    border: 1.5px solid #8c8d9e;
+}
+
+.legenda-tag {
+    margin-left: auto;
+    color: var(--texto-cinza);
+    font-weight: 600;
 }
 
 .painel-completo {
@@ -393,8 +434,8 @@ tbody tr:last-child td {
 @media (max-width: 1100px) {
     .conteudo {
         margin-top: 30px;
-        width: calc(100% - 210px);
-        margin-left: 210px;
+        width: calc(100% - 260px);
+        margin-left: 260px;
         padding: 22px;
     }
 

@@ -161,7 +161,8 @@ body.pagina-cadastro {
     grid-column: 1 / -1;
 }
 
-.campo label {
+.campo label,
+.campo-label-estatico {
     font-size: 12px;
     font-weight: 600;
     color: var(--texto-branco);
@@ -192,7 +193,17 @@ body.pagina-cadastro {
 .campo select:focus,
 .campo textarea:focus { border-color: var(--roxo-primario); }
 
-.campo select    { cursor: pointer; }
+.campo select {
+    cursor: pointer;
+    color-scheme: dark;
+}
+
+.campo select option,
+.campo select optgroup {
+    background-color: var(--fundo-elementos);
+    color: var(--texto-branco);
+}
+
 .campo textarea  { resize: vertical; }
 
 .campo input[type="date"],
@@ -201,6 +212,16 @@ body.pagina-cadastro {
 .campo input[readonly] {
     color: var(--verde-primario);
     cursor: default;
+}
+
+.duracao-resultado {
+    pointer-events: none;
+    user-select: none;
+    cursor: default;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--verde-primario);
+    padding: 8px 0;
 }
 
 .estrelas-wrapper {

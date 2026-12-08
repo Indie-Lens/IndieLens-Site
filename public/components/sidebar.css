@@ -83,16 +83,17 @@ body {
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    justify-content: flex-start;
+    gap: 12px;
     color: #fff;
     border-bottom: 0.2px solid #504e4e;
-    width: 70%;
+    width: 80%;
     min-height: 50px;
     padding: 0 15px;
     text-decoration: none;
     font-family: "Inter", sans-serif;
     background-color: var(--borda-s);
+    box-sizing: border-box;
 }
 
 .opcao span {
@@ -101,6 +102,9 @@ body {
 
 .opcao img {
     width: 19px;
+    height: 19px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .bottom-content {
@@ -466,8 +470,9 @@ body {
     }
 
     .left-container.menu-aberto .opcao {
-        justify-content: space-between;
-        width: 70%;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 80%;
         padding: 0 15px;
         min-height: 50px;
     }
