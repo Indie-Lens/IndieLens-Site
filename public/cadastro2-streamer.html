@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cadastro Streamer</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cadastro2-streamer.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <section class="lado-formulario">
+
+            <header class="cabecalho">
+                <h1 id="saudacao-streamer">Olá, Streamer</h1>
+                <h2>precisamos de mais algumas informações sobre seu canal</h2>
+            </header>
+
+            <form id="form-streamer">
+
+                <div class="campo">
+                    <input
+                        type="text"
+                        id="nome_twitch"
+                        name="nome_twitch"
+                        placeholder="Nome da Twitch"
+                        required
+                    >
+
+                    <i class="fa-brands fa-twitch"></i>
+                </div>
+
+                <div class="campo">
+                    <input
+                        type="text"
+                        id="url_canal"
+                        name="url_canal"
+                        placeholder="URL do canal"
+                        required
+                    >
+
+                    <i class="fa-solid fa-link"></i>
+                </div>
+
+                <div class="jogos-favoritos-bloco" id="bloco-jogos-favoritos">
+                    <button type="button" class="btn-abrir-jogos" id="btn-abrir-jogos" aria-expanded="false" aria-controls="painel-busca-jogos">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span id="texto-btn-jogos">Adicionar jogos favoritos</span>
+                        <span class="contador-jogos" id="contador-jogos">0/5</span>
+                    </button>
+
+                    <div class="painel-busca-jogos" id="painel-busca-jogos" hidden>
+                        <div class="campo campo-busca-jogo" id="autocomplete-jogos">
+                            <input
+                                type="text"
+                                id="busca_jogos_favoritos"
+                                placeholder="Digite um jogo que você gosta..."
+                                autocomplete="off"
+                                aria-autocomplete="list"
+                                aria-controls="lista-sugestoes-jogos"
+                            >
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <ul class="lista-sugestoes-jogos" id="lista-sugestoes-jogos" role="listbox"></ul>
+                        </div>
+                        <p class="status-busca-jogos" id="status-busca-jogos" aria-live="polite"></p>
+                    </div>
+
+                    <div class="jogos-selecionados" id="jogos-selecionados" hidden></div>
+
+                    <div class="generos-favoritos-preview" id="generos-favoritos-preview" hidden>
+                        <span class="generos-preview-titulo">
+                            <i class="fa-solid fa-tags"></i> Gêneros favoritos:
+                        </span>
+                        <div class="generos-preview-chips" id="generos-preview-chips"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="botao">
+                    CADASTRAR
+                </button>
+
+            </form>
+
+        </section>
+
+        <div class="lado-imagem">
+            <div class="circulo-verde"></div>
+
+            <img
+                class="personagem"
+                src="assets/imgs/desenvolvedor.png"
+                alt="Personagem gamer"
+            >
+        </div>
+
+    </main>
+
+    <script src="js/cadastro2-streamer.js"></script>
+
+</body>
+</html>

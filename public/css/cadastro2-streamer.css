@@ -1,0 +1,445 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #101010;
+    color: #fff;
+    font-family: 'Roboto Condensed', Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+.container {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+    background: #101010;
+}
+
+
+.lado-formulario {
+    position: relative;
+    z-index: 2;
+    width: 48%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 32px 24px;
+}
+
+.cabecalho {
+    width: 100%;
+    max-width: 460px;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.cabecalho h1 {
+    font-size: clamp(25px, 3vw, 38px);
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.cabecalho h2 {
+    font-size: clamp(17px, 2vw, 25px);
+    font-weight: 800;
+}
+
+
+.avatar {
+    width: 144px;
+    height: 144px;
+    border: 4px solid var(--verde-primario);
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 40px;
+    flex-shrink: 0;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+#form-streamer {
+    width: min(100%, 390px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.campo {
+    position: relative;
+    width: 100%;
+    height: 54px;
+}
+
+.campo input {
+    width: 100%;
+    height: 100%;
+    padding: 0 48px 0 12px;
+    background: #252525;
+    color: #fff;
+    border: 2px solid var(--verde-primario);
+    border-radius: 0;
+    outline: none;
+    font-size: 16px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.campo input:focus {
+    border-color: var(--roxo-primario);
+}
+
+.campo input::placeholder {
+    color: #f0f0f0;
+    opacity: 1;
+}
+
+.campo > i {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    font-size: 25px;
+    color: var(--roxo-primario);
+    pointer-events: none;
+}
+
+.jogos-favoritos-bloco {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn-abrir-jogos {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    background: #1c1c24;
+    color: #fff;
+    border: 2px dashed var(--roxo-primario);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.btn-abrir-jogos:hover,
+.btn-abrir-jogos[aria-expanded="true"] {
+    border-style: solid;
+    border-color: var(--verde-primario);
+    background: #23232e;
+}
+
+.btn-abrir-jogos > i {
+    color: var(--verde-primario);
+    font-size: 18px;
+}
+
+.btn-abrir-jogos > #texto-btn-jogos {
+    flex: 1;
+    text-align: left;
+}
+
+.contador-jogos {
+    background: rgba(156, 255, 0, 0.14);
+    color: var(--verde-primario);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.painel-busca-jogos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.painel-busca-jogos[hidden],
+.jogos-selecionados[hidden],
+.generos-favoritos-preview[hidden] {
+    display: none;
+}
+
+.campo-busca-jogo {
+    position: relative;
+    height: 48px;
+}
+
+.campo-busca-jogo > i {
+    font-size: 18px;
+}
+
+.lista-sugestoes-jogos {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #1a1a22;
+    border: 1px solid var(--roxo-primario);
+    list-style: none;
+    display: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.lista-sugestoes-jogos.aberta {
+    display: block;
+}
+
+.sugestao-jogo-item {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: background-color 0.15s;
+}
+
+.sugestao-jogo-item:last-child {
+    border-bottom: none;
+}
+
+.sugestao-jogo-item:hover,
+.sugestao-jogo-item.ativo {
+    background: rgba(151, 73, 224, 0.22);
+}
+
+.sugestao-jogo-item.selecionado {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.sugestao-jogo-nome {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.sugestao-jogo-meta {
+    font-size: 12px;
+    color: #a7a7bc;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.sugestao-jogo-vazio {
+    padding: 12px;
+    font-size: 13px;
+    color: #a7a7bc;
+    text-align: center;
+}
+
+.status-busca-jogos {
+    font-size: 12px;
+    color: #b5b5c8;
+    min-height: 16px;
+}
+
+.jogos-selecionados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.jogo-chip {
+    background: rgba(151, 73, 224, 0.18);
+    border: 1px solid var(--roxo-primario);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.jogo-chip-remover {
+    background: none;
+    border: none;
+    color: var(--verde-primario);
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+}
+
+.jogo-chip-remover:hover {
+    color: #ff6b6b;
+}
+
+.generos-favoritos-preview {
+    background: #181820;
+    border: 1px solid #2b2b38;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.generos-preview-titulo {
+    font-size: 12px;
+    color: #c7c7d8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.generos-preview-titulo i {
+    color: var(--roxo-primario);
+}
+
+.generos-preview-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.genero-preview-chip {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(156, 255, 0, 0.12);
+    border: 1px solid rgba(156, 255, 0, 0.4);
+    color: var(--verde-primario);
+    font-weight: 700;
+}
+
+
+.botao {
+    width: 92%;
+    min-height: 49px;
+    margin-top: 18px;
+    background-color: var(--roxo-primario);
+    color: #fff;
+    border: none;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao:hover {
+    box-shadow: 0 0 20px 2px var(--roxo-primario);
+    transform: scale(1.02);
+}
+
+
+.lado-imagem {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 47%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.circulo-verde {
+    position: absolute;
+    width: min(65vw, 570px);
+    height: min(65vw, 570px);
+    right: -130px;
+    bottom: -125px;
+    background-color: var(--verde-primario);
+    border-radius: 50%;
+}
+
+.personagem {
+    position: absolute;
+    z-index: 1;
+    height: 82%;
+    max-width: 100%;
+    width: auto;
+    object-fit: contain;
+    object-position: bottom right;
+    right: 5%;
+    bottom: 0;
+}
+
+
+@media (max-width: 850px) {
+    .lado-formulario {
+        width: 60%;
+    }
+
+    .lado-imagem {
+        width: 40%;
+    }
+
+    .personagem {
+        height: 65%;
+        right: -15%;
+    }
+
+    .circulo-verde {
+        right: -180px;
+    }
+
+    .cabecalho h2 {
+        max-width: 450px;
+        margin: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        min-height: 100vh;
+    }
+
+    .lado-formulario {
+        width: 100%;
+        justify-content: center;
+        padding: 32px 22px;
+    }
+
+    .lado-imagem {
+        display: none;
+    }
+
+    .cabecalho h1 {
+        font-size: 30px;
+    }
+
+    .cabecalho h2 {
+        font-size: 19px;
+    }
+
+    .avatar {
+        width: 125px;
+        height: 125px;
+        margin-bottom: 32px;
+    }
+
+    #form-streamer {
+        gap: 16px;
+    }
+}

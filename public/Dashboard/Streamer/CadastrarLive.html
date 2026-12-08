@@ -47,18 +47,21 @@
                         <div class="form-grid">
                             <div class="campo">
                                 <label for="jogo">Jogo *</label>
-                                <select id="jogo" name="jogo" required>
-                                    <option value="">Selecione um jogo</option>
-                                    <option>Hades</option>
-                                    <option>Stardew Valley</option>
-                                    <option>Hollow Knight</option>
-                                    <option>Cuphead</option>
-                                    <option>Dave the Diver</option>
-                                    <option>Celeste</option>
-                                    <option>Undertale</option>
-                                    <option>Dead Cells</option>
-                                    <option>Outro</option>
-                                </select>
+                                <div class="autocomplete-jogo" id="autocompleteJogo">
+                                    <input
+                                        type="text"
+                                        id="jogo"
+                                        name="jogo"
+                                        placeholder="Digite o nome do jogo..."
+                                        maxlength="100"
+                                        autocomplete="off"
+                                        aria-autocomplete="list"
+                                        aria-controls="listaSugestoesJogo"
+                                        required
+                                    />
+                                    <ul id="listaSugestoesJogo" class="autocomplete-lista" role="listbox"></ul>
+                                </div>
+                                <small id="statusBuscaJogo" class="autocomplete-status"></small>
                             </div>
                             <div class="campo">
                                 <label for="categoria">Categoria *</label>
@@ -189,9 +192,9 @@
                                 <label for="engajamentoChat">Engajamento do chat</label>
                                 <select id="engajamentoChat" name="engajamentoChat">
                                     <option value="">Selecione</option>
-                                    <option value="alto">🔥 Alto</option>
-                                    <option value="medio">💬 Médio</option>
-                                    <option value="baixo">😴 Baixo</option>
+                                    <option value="alto">Alto</option>
+                                    <option value="medio">Médio</option>
+                                    <option value="baixo">Baixo</option>
                                 </select>
                             </div>
                             <div class="campo campo-completo">
@@ -199,7 +202,7 @@
                                 <input
                                     type="text" id="pontoAlto" name="pontoAlto"
                                     placeholder="Ex.: Zerou o chefe final depois de 8 tentativas"
-                                    maxlength="150"
+                                    maxlength="250"
                                 />
                             </div>
                             <div class="campo campo-completo">
@@ -207,7 +210,7 @@
                                 <input
                                     type="text" id="pontoMelhoria" name="pontoMelhoria"
                                     placeholder="Ex.: Começar mais cedo, pico sempre às 21h"
-                                    maxlength="150"
+                                    maxlength="250"
                                 />
                             </div>
                         </div>
@@ -253,29 +256,211 @@
                 if (de > 1) mostrarEtapa(de - 1);
             }
 
+            let jogoSelecionado = null;
+            let timerBuscaJogo = null;
+            let controllerBuscaJogo = null;
+            let requisicaoBuscaId = 0;
+            let sugestoesAtuais = [];
+            let indiceSugestaoAtiva = -1;
+
+            function obterNomeJogoSelecionado() {
+                return document.getElementById('jogo').value.trim();
+            }
+
+            function fecharSugestoesJogo() {
+                const lista = document.getElementById('listaSugestoesJogo');
+                lista.classList.remove('aberta');
+                lista.replaceChildren();
+                sugestoesAtuais = [];
+                indiceSugestaoAtiva = -1;
+            }
+
+            function destacarSugestaoAtiva() {
+                const itens = document.querySelectorAll('#listaSugestoesJogo .autocomplete-item');
+                itens.forEach((item, idx) => {
+                    item.classList.toggle('ativo', idx === indiceSugestaoAtiva);
+                });
+            }
+
+            function selecionarJogoSugestao(jogo) {
+                if (!jogo) return;
+                const inputJogo = document.getElementById('jogo');
+                inputJogo.value = jogo.nome || '';
+                jogoSelecionado = {
+                    idJogo: jogo.idJogo || null,
+                    nome: jogo.nome || '',
+                    generos: jogo.generos || null,
+                    tags: jogo.tags || null
+                };
+                document.getElementById('statusBuscaJogo').textContent = '';
+                fecharSugestoesJogo();
+            }
+
+            function renderizarSugestoesJogo(jogos) {
+                const lista = document.getElementById('listaSugestoesJogo');
+                const status = document.getElementById('statusBuscaJogo');
+                lista.replaceChildren();
+                sugestoesAtuais = Array.isArray(jogos) ? jogos : [];
+                indiceSugestaoAtiva = -1;
+
+                if (sugestoesAtuais.length === 0) {
+                    const vazio = document.createElement('li');
+                    vazio.className = 'autocomplete-vazio';
+                    vazio.textContent = 'Nenhum jogo parecido encontrado no catálogo. Você pode usar o nome digitado.';
+                    lista.appendChild(vazio);
+                    lista.classList.add('aberta');
+                    status.textContent = '';
+                    return;
+                }
+
+                sugestoesAtuais.forEach((jogo, idx) => {
+                    const li = document.createElement('li');
+                    li.className = 'autocomplete-item';
+                    li.setAttribute('role', 'option');
+                    li.dataset.indice = String(idx);
+
+                    const nomeSpan = document.createElement('span');
+                    nomeSpan.className = 'autocomplete-nome';
+                    nomeSpan.textContent = jogo.nome || '';
+                    li.appendChild(nomeSpan);
+
+                    if (jogo.generos) {
+                        const genSpan = document.createElement('span');
+                        genSpan.className = 'autocomplete-meta';
+                        genSpan.textContent = String(jogo.generos).split(',').slice(0, 2).join(', ');
+                        li.appendChild(genSpan);
+                    }
+
+                    li.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        selecionarJogoSugestao(jogo);
+                    });
+
+                    lista.appendChild(li);
+                });
+
+                lista.classList.add('aberta');
+                status.textContent = '';
+            }
+
+            function configurarAutocompleteJogo() {
+                const inputJogo = document.getElementById('jogo');
+                const container = document.getElementById('autocompleteJogo');
+                const status = document.getElementById('statusBuscaJogo');
+
+                inputJogo.addEventListener('input', () => {
+                    const termo = inputJogo.value.trim();
+                    jogoSelecionado = null;
+                    clearTimeout(timerBuscaJogo);
+
+                    if (controllerBuscaJogo) {
+                        controllerBuscaJogo.abort();
+                        controllerBuscaJogo = null;
+                    }
+
+                    if (termo.length < 2) {
+                        status.textContent = '';
+                        fecharSugestoesJogo();
+                        return;
+                    }
+
+                    status.textContent = 'Aguardando você terminar de digitar...';
+
+                    timerBuscaJogo = setTimeout(async () => {
+                        const reqAtual = ++requisicaoBuscaId;
+                        controllerBuscaJogo = new AbortController();
+                        status.textContent = 'Buscando jogos parecidos...';
+
+                        try {
+                            const res = await fetch(
+                                `/jogos/buscar-nome?termo=${encodeURIComponent(termo)}&limit=10`,
+                                { signal: controllerBuscaJogo.signal }
+                            );
+                            if (!res.ok) throw new Error('Falha ao buscar jogos');
+                            const json = await res.json();
+                            if (reqAtual !== requisicaoBuscaId) return;
+                            renderizarSugestoesJogo(json.jogos || []);
+                        } catch (erro) {
+                            if (erro && erro.name === 'AbortError') return;
+                            if (reqAtual !== requisicaoBuscaId) return;
+                            console.error('Erro ao buscar jogos parecidos:', erro);
+                            status.textContent = 'Não foi possível consultar o catálogo. Você pode continuar com o nome digitado.';
+                            fecharSugestoesJogo();
+                        }
+                    }, 500);
+                });
+
+                inputJogo.addEventListener('keydown', (e) => {
+                    const lista = document.getElementById('listaSugestoesJogo');
+                    if (!lista.classList.contains('aberta') || sugestoesAtuais.length === 0) return;
+
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        indiceSugestaoAtiva = (indiceSugestaoAtiva + 1) % sugestoesAtuais.length;
+                        destacarSugestaoAtiva();
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        indiceSugestaoAtiva = (indiceSugestaoAtiva - 1 + sugestoesAtuais.length) % sugestoesAtuais.length;
+                        destacarSugestaoAtiva();
+                    } else if (e.key === 'Enter' && indiceSugestaoAtiva >= 0) {
+                        e.preventDefault();
+                        selecionarJogoSugestao(sugestoesAtuais[indiceSugestaoAtiva]);
+                    } else if (e.key === 'Escape') {
+                        fecharSugestoesJogo();
+                    }
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!container.contains(e.target)) {
+                        fecharSugestoesJogo();
+                    }
+                });
+            }
+
             function validarEtapa(n) {
                 if (n === 1) {
-                    if (!document.getElementById('jogo').value)
-                        return alert('Selecione o jogo.'), false;
+                    if (!obterNomeJogoSelecionado())
+                        return alert('Selecione ou informe o jogo.'), false;
                     if (!document.getElementById('categoria').value)
                         return alert('Selecione a categoria.'), false;
                     if (!document.getElementById('tituloLive').value.trim())
                         return alert('Informe o título da live.'), false;
                 }
                 if (n === 2) {
-                    if (!document.getElementById('dataLive').value)
+                    const dataLive = document.getElementById('dataLive').value;
+                    const horaInicio = document.getElementById('horaInicio').value;
+                    const horaTermino = document.getElementById('horaTermino').value;
+                    if (!dataLive)
                         return alert('Informe a data.'), false;
-                    if (!document.getElementById('horaInicio').value)
+                    if (!horaInicio)
                         return alert('Informe o horário de início.'), false;
-                    if (!document.getElementById('horaTermino').value)
+                    if (!horaTermino)
                         return alert('Informe o horário de término.'), false;
+                    if (horaInicio.slice(0, 5) === horaTermino.slice(0, 5))
+                        return alert('O horário de início e término não pode ser igual.'), false;
                 }
                 if (n === 3) {
-                    const media = +document.getElementById('mediaEspectadores').value;
-                    const pico  = +document.getElementById('picoEspectadores').value;
-                    if (!media) return alert('Informe a média de espectadores.'), false;
-                    if (!pico)  return alert('Informe o pico de espectadores.'), false;
-                    if (pico < media) return alert('O pico não pode ser menor que a média.'), false;
+                    const mediaTexto = document.getElementById('mediaEspectadores').value.trim();
+                    const picoTexto = document.getElementById('picoEspectadores').value.trim();
+                    const viewsTexto = document.getElementById('visualizacoes').value.trim();
+                    const segTexto = document.getElementById('novosSeguidores').value.trim();
+
+                    if (mediaTexto === '') return alert('Informe a média de espectadores.'), false;
+                    if (picoTexto === '') return alert('Informe o pico de espectadores.'), false;
+
+                    const media = Number(mediaTexto);
+                    const pico = Number(picoTexto);
+                    if (!Number.isInteger(media) || media < 0)
+                        return alert('A média de espectadores deve ser um número inteiro não negativo.'), false;
+                    if (!Number.isInteger(pico) || pico < 0)
+                        return alert('O pico de espectadores deve ser um número inteiro não negativo.'), false;
+                    if (pico < media)
+                        return alert('O pico não pode ser menor que a média.'), false;
+
+                    if (viewsTexto !== '' && (!Number.isInteger(Number(viewsTexto)) || Number(viewsTexto) < 0))
+                        return alert('Visualizações totais deve ser um número inteiro não negativo.'), false;
+                    if (segTexto !== '' && (!Number.isInteger(Number(segTexto)) || Number(segTexto) < 0))
+                        return alert('Novos seguidores deve ser um número inteiro não negativo.'), false;
                 }
                 return true;
             }
@@ -313,16 +498,68 @@
                 );
             }
 
-            document.getElementById('formCadastroLive').addEventListener('submit', e => {
+            document.getElementById('formCadastroLive').addEventListener('keydown', e => {
+                if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && etapaAtual < totalEtapas) {
+                    e.preventDefault();
+                    avancar(etapaAtual);
+                }
+            });
+
+            document.getElementById('formCadastroLive').addEventListener('submit', async e => {
                 e.preventDefault();
                 if (!notaInput.value)
                     return alert('Avalie a live antes de salvar.');
-                console.log('Salvo!');
+
+                const valor = id => document.getElementById(id).value.trim();
+                // campos opcionais em branco viram 0 (a API exige inteiro não negativo)
+                const inteiro = id => valor(id) === '' ? 0 : Number(valor(id));
+
+                const dados = {
+                    nomeJogo: obterNomeJogoSelecionado(),
+                    categoria: valor('categoria'),
+                    tituloLive: valor('tituloLive'),
+                    descricao: valor('descricao'),
+                    dataLive: valor('dataLive'),
+                    horaInicio: valor('horaInicio'),
+                    horaTermino: valor('horaTermino'),
+                    mediaEspectadores: inteiro('mediaEspectadores'),
+                    picoEspectadores: inteiro('picoEspectadores'),
+                    visualizacoesTotais: inteiro('visualizacoes'),
+                    novosSeguidores: inteiro('novosSeguidores'),
+                    notaAvaliacao: Number(notaInput.value),
+                    engajamentoChat: valor('engajamentoChat'),
+                    pontoAlto: valor('pontoAlto'),
+                    pontoMelhoria: valor('pontoMelhoria')
+                };
+
+                const botao = document.querySelector('.btn-salvar-final');
+                botao.disabled = true;
+                botao.textContent = 'Salvando...';
+
+                try {
+                    await LivesAPI.cadastrar(dados);
+
+                    if (window.parent !== window) {
+                        // aberto dentro do modal do histórico: avisa a página pai
+                        const destinoOrigin = window.location.origin && window.location.origin !== 'null'
+                            ? window.location.origin
+                            : '*';
+                        window.parent.postMessage({ tipo: 'live-cadastrada' }, destinoOrigin);
+                    } else {
+                        window.location.href = './selecionarLive.html';
+                    }
+                } catch (erro) {
+                    alert(erro.message);
+                    botao.disabled = false;
+                    botao.textContent = 'Salvar Live';
+                }
             });
 
             atualizarStepper();
+            configurarAutocompleteJogo();
         </script>
 
+        <script src="./JS/lives.js"></script>
         <script src="./JS/global.js"></script>
     </body>
 </html>

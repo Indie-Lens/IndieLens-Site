@@ -18,104 +18,95 @@
 
         <div class="left-container" id="sidebar"></div>
 
-        <div class="barra-notificacoes" id="barraNotificacoes">
-            <div class="notificacoes-topo">
-                <h2>Notificações</h2>
-                <button type="button" onclick="fecharNotificacoes()">X</button>
-            </div>
-
-            <div class="notificacao">
-                <h3>Jogo em promoção!</h3>
-                <p>Hades está com 50% de desconto.</p>
-                <span>Promoção</span>
-            </div>
-
-            <div class="notificacao">
-                <h3>Novo lançamento</h3>
-                <p>Um novo jogo de RPG foi lançado na plataforma.</p>
-                <span>Lançamento</span>
-            </div>
-
-            <div class="notificacao">
-                <h3>Jogo da sua lista de favoritos</h3>
-                <p>Hollow Knight entrou em promoção!</p>
-                <span>Favoritos</span>
-            </div>
-
-            <div class="notificacao">
-                <h3>Novidade na plataforma</h3>
-                <p>Confira os jogos recém-lançados.</p>
-                <span>Novidades</span>
-            </div>
-        </div>
-
         <main class="conteudo" id="dashboard">
 
             <header class="topo">
                 <div>
-                    <h1> Painel geral</h1>
-                    <p>Acompanhe o panorama do mercado de jogos na Steam e suas simulações.</p>
+                    <p>Acompanhe o panorama do mercado de jogos na Steam e posicione as simulações do seu estúdio.</p>
                 </div>
                 <div class="filtros">
-                <div class="filtro-info">
-                    <label for="generoSelecionado">Filtrar por gênero</label>
-                    <select id="generoSelecionado" onchange="alterarGenero()">
-                        <option value="Todos">Todos os gêneros</option>
-                        <option value="Ação">Ação</option>
-                        <option value="Aventura">Aventura</option>
-                        <option value="RPG">RPG</option>
-                        <option value="Simulação">Simulação</option>
-                        <option value="Estratégia">Estratégia</option>
-                        <option value="Indie">Indie</option>
-                    </select>
+                    <div class="filtro-info">
+                        <label for="generoSelecionado">Filtrar por gênero</label>
+                        <select id="generoSelecionado" onchange="alterarGenero()">
+                            <option value="Todos">Todos os gêneros</option>
+                            <option value="Ação">Ação</option>
+                            <option value="Aventura">Aventura</option>
+                            <option value="RPG">RPG</option>
+                            <option value="Simulação">Simulação</option>
+                            <option value="Estratégia">Estratégia</option>
+                            <option value="Plataforma">Plataforma</option>
+                            <option value="Terror">Terror</option>
+                            <option value="Roguelike">Roguelike</option>
+                            <option value="Metroidvania">Metroidvania</option>
+                            <option value="Puzzle">Puzzle</option>
+                            <option value="Corrida">Corrida</option>
+                            <option value="Esportes">Esportes</option>
+                        </select>
+                    </div>
                 </div>
-               
-            </div>
             </header>
-
-            
 
             <div class="metricas">
                 <div class="metrica verde">
                     <div class="metrica-topo">
-                        <span>Gênero mais frequente</span>
+                        <span>Concorrência no recorte</span>
+                        <span class="metrica-badge" id="kpiConcorrenciaBadge">—</span>
                     </div>
-                    <strong id="generoFrequente">Ação</strong>
-                    <small>Na seleção atual</small>
+                    <strong id="kpiConcorrenciaValor">—</strong>
+                    <div class="metrica-comparativos">
+                        <small id="kpiConcorrenciaComp">Carregando comparativo de mercado...</small>
+                        <small class="metrica-estudio" id="kpiConcorrenciaEstudio">—</small>
+                    </div>
                 </div>
 
                 <div class="metrica roxa">
                     <div class="metrica-topo">
-                        <span>Preço médio</span>
+                        <span>Preço médio (jogos pagos)</span>
+                        <span class="metrica-badge" id="kpiPrecoBadge">—</span>
                     </div>
-                    <strong id="precoMedio">US$ 12,50</strong>
-                    <small>Considerando jogos pagos e gratuitos</small>
+                    <strong id="kpiPrecoValor">—</strong>
+                    <div class="metrica-comparativos">
+                        <small id="kpiPrecoComp">Carregando comparativo de preço...</small>
+                        <small class="metrica-estudio" id="kpiPrecoEstudio">—</small>
+                    </div>
                 </div>
 
                 <div class="metrica verde">
                     <div class="metrica-topo">
                         <span>Avaliações positivas médias</span>
+                        <span class="metrica-badge" id="kpiAprovacaoBadge">—</span>
                     </div>
-                    <strong id="avaliacoesMedias">78%</strong>
-                    <small>Percentual de avaliações positivas</small>
+                    <strong id="kpiAprovacaoValor">—</strong>
+                    <div class="metrica-comparativos">
+                        <small id="kpiAprovacaoComp">Carregando comparativo de aprovação...</small>
+                        <small class="metrica-estudio" id="kpiAprovacaoEstudio">—</small>
+                    </div>
                 </div>
-
-                
             </div>
 
             <div class="grade">
 
                 <div class="painel">
-                    <h2 class="painel-titulo">Quantidade de jogos por gênero</h2>
-                    <p class="subtitulo">Distribuição dos jogos encontrados na base Steam.</p>
+                    <div class="painel-cabecalho-grafico">
+                        <div>
+                            <h2 class="painel-titulo" id="tituloMatriz">Matriz de Oportunidade por Gênero</h2>
+                            <p class="subtitulo" id="subtituloMatriz">X: concorrência (jogos) · Y: aprovação (%) · Bolha: público médio (Peak CCU)</p>
+                        </div>
+                        <span class="painel-tag-info" id="tagMatrizTipo">Sem "Indie"</span>
+                    </div>
                     <div class="grafico-chart">
                         <canvas id="graficoGeneros"></canvas>
                     </div>
                 </div>
 
                 <div class="painel">
-                    <h2 class="painel-titulo">Distribuição de preços</h2>
-                    <p class="subtitulo">Quantidade de jogos em cada faixa de preço (US$).</p>
+                    <div class="painel-cabecalho-grafico">
+                        <div>
+                            <h2 class="painel-titulo">Desempenho por faixa de preço</h2>
+                            <p class="subtitulo">Barras: concorrência (jogos) · Linha: aprovação média (%)</p>
+                        </div>
+                        <span class="painel-tag-info" id="tagSimulacoesFaixa">Suas simulações</span>
+                    </div>
                     <div class="grafico-chart">
                         <canvas id="graficoPrecos"></canvas>
                     </div>
@@ -127,7 +118,7 @@
                             <h2 class="painel-titulo">Minhas simulações recentes</h2>
                             <p class="subtitulo">Protótipos que você cadastrou no IndieLens.</p>
                         </div>
-                        <a href="../Simulador/minhasSimulacoes.html" class="link-painel">Ver todas</a>
+                        <a href="./simularJogo.html" class="link-painel">Ver todas</a>
                     </div>
 
                     <div class="tabela-container">
@@ -142,22 +133,7 @@
                             </thead>
                             <tbody id="tabelaSimulacoes">
                                 <tr>
-                                    <td>RPG de mundo aberto</td>
-                                    <td>RPG</td>
-                                    <td>US$ 19,99</td>
-                                    <td>25/10/2026</td>
-                                </tr>
-                                <tr>
-                                    <td>Jogo de terror cooperativo</td>
-                                    <td>Terror</td>
-                                    <td>US$ 14,99</td>
-                                    <td>22/10/2026</td>
-                                </tr>
-                                <tr>
-                                    <td>Simulador de cafeteria</td>
-                                    <td>Simulação</td>
-                                    <td>US$ 9,99</td>
-                                    <td>15/10/2026</td>
+                                    <td colspan="4">Carregando simulações...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -172,74 +148,10 @@
     </div>
 
     <script>
-        /*
-         * DADOS DE EXEMPLO
-         * Estes valores servem apenas para visualizar os gráficos.
-         * Depois, substitua os arrays pelos dados retornados pela API/consultas SQL.
-         *
-         * A estrutura foi separada para facilitar a integração dinâmica.
-         */
-        const dadosDashboard = {
-            Todos: {
-                generoFrequente: "Ação",
-                precoMedio: "US$ 12,50",
-                avaliacoesMedias: "78%",
-                idiomaComum: "Inglês",
-                generos: [3200, 2500, 1800, 1400, 900, 800],
-                precos: [35, 30, 25, 10]
-            },
-            "Ação": {
-                generoFrequente: "Ação",
-                precoMedio: "US$ 10,90",
-                avaliacoesMedias: "76%",
-                idiomaComum: "Inglês",
-                generos: [3200, 2500, 1800, 1400, 900, 800],
-                precos: [40, 32, 20, 8]
-            },
-            "Aventura": {
-                generoFrequente: "Aventura",
-                precoMedio: "US$ 13,20",
-                avaliacoesMedias: "80%",
-                idiomaComum: "Inglês",
-                generos: [2100, 2500, 1200, 900, 700, 600],
-                precos: [30, 34, 24, 12]
-            },
-            "RPG": {
-                generoFrequente: "RPG",
-                precoMedio: "US$ 18,70",
-                avaliacoesMedias: "82%",
-                idiomaComum: "Inglês",
-                generos: [1100, 1500, 2800, 900, 700, 500],
-                precos: [20, 25, 35, 20]
-            },
-            "Simulação": {
-                generoFrequente: "Simulação",
-                precoMedio: "US$ 14,20",
-                avaliacoesMedias: "85%",
-                idiomaComum: "Inglês",
-                generos: [900, 1200, 1000, 2600, 800, 700],
-                precos: [25, 30, 30, 15]
-            },
-            "Estratégia": {
-                generoFrequente: "Estratégia",
-                precoMedio: "US$ 11,80",
-                avaliacoesMedias: "79%",
-                idiomaComum: "Inglês",
-                generos: [800, 900, 1100, 700, 2400, 600],
-                precos: [38, 27, 23, 12]
-            },
-            "Indie": {
-                generoFrequente: "Indie",
-                precoMedio: "US$ 9,90",
-                avaliacoesMedias: "81%",
-                idiomaComum: "Inglês",
-                generos: [1800, 1600, 1300, 1100, 900, 3200],
-                precos: [45, 28, 18, 9]
-            }
-        };
-
-        const rotulosGeneros = ["Ação", "Aventura", "RPG", "Simulação", "Estratégia", "Indie"];
-        const rotulosPrecos = ["Gratuitos", "Até US$ 10", "US$ 10–30", "Acima de US$ 30"];
+        const rotulosPrecos = ["Gratuitos", "Até R$ 15", "R$ 15–30", "R$ 30–60", "Acima de R$ 60"];
+        let requisicaoLeadGeralId = 0;
+        let estadoMatriz = { mediaConcorrencia: 0, mediaAprovacao: 0, itens: [] };
+        let estadoFaixas = [];
 
         const opcoesComuns = {
             responsive: true,
@@ -249,66 +161,222 @@
                     labels: {
                         color: "#aab5c7",
                         usePointStyle: true,
-                        padding: 18,
-                        font: { family: "Inter" }
+                        padding: 16,
+                        font: { family: "Inter", size: 11 }
                     }
                 }
             }
         };
 
+        const pluginMatrizOportunidade = {
+            id: "matrizOportunidade",
+            beforeDatasetsDraw(chart) {
+                if (chart.canvas.id !== "graficoGeneros") return;
+                const { ctx, chartArea, scales } = chart;
+                if (!chartArea || !scales.x || !scales.y || estadoMatriz.itens.length < 2) return;
+
+                const xRef = scales.x.getPixelForValue(estadoMatriz.mediaConcorrencia);
+                const yRef = scales.y.getPixelForValue(estadoMatriz.mediaAprovacao);
+
+                ctx.save();
+                ctx.setLineDash([5, 5]);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = "rgba(170, 181, 199, 0.28)";
+
+                if (xRef >= chartArea.left && xRef <= chartArea.right) {
+                    ctx.beginPath();
+                    ctx.moveTo(xRef, chartArea.top);
+                    ctx.lineTo(xRef, chartArea.bottom);
+                    ctx.stroke();
+                }
+
+                if (yRef >= chartArea.top && yRef <= chartArea.bottom) {
+                    ctx.beginPath();
+                    ctx.moveTo(chartArea.left, yRef);
+                    ctx.lineTo(chartArea.right, yRef);
+                    ctx.stroke();
+                }
+
+                ctx.setLineDash([]);
+                ctx.font = "600 10px Inter, sans-serif";
+                ctx.fillStyle = "rgba(156, 255, 0, 0.45)";
+                ctx.textAlign = "left";
+                ctx.fillText("Oportunidade", chartArea.left + 6, chartArea.top + 14);
+
+                ctx.fillStyle = "rgba(170, 181, 199, 0.42)";
+                ctx.textAlign = "right";
+                ctx.fillText("Alta competição", chartArea.right - 6, chartArea.top + 14);
+                ctx.restore();
+            },
+            afterDatasetsDraw(chart) {
+                if (chart.canvas.id !== "graficoGeneros") return;
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data || !meta.data.length) return;
+
+                const { ctx, chartArea } = chart;
+                ctx.save();
+                ctx.font = "600 11px Inter, sans-serif";
+                ctx.fillStyle = "#e7edf7";
+                ctx.textAlign = "center";
+
+                meta.data.forEach((ponto, idx) => {
+                    const item = chart.data.datasets[0].data[idx];
+                    if (!item || !item.nome) return;
+                    const raio = ponto.options?.radius || 10;
+                    const acima = ponto.y - raio - 6 > chartArea.top + 12;
+                    const yTexto = acima ? ponto.y - raio - 6 : ponto.y + raio + 13;
+                    ctx.fillText(item.nome, ponto.x, yTexto);
+                });
+
+                ctx.restore();
+            }
+        };
+
         const contextoGeneros = document.getElementById("graficoGeneros");
         const graficoGeneros = new Chart(contextoGeneros, {
-            type: "bar",
+            type: "bubble",
+            plugins: [pluginMatrizOportunidade],
             data: {
-                labels: rotulosGeneros,
                 datasets: [{
-                    label: "Quantidade de jogos",
-                    data: dadosDashboard.Todos.generos,
-                    backgroundColor: [
-                        "#9749e0", "#9cff00", "#8C8D9E",
-                        "#36374A", "#3b1e5a", "#2E4316"
-                    ],
-                    borderRadius: 5,
-                    borderSkipped: false
+                    label: "Gêneros / Nichos",
+                    data: [],
+                    backgroundColor: [],
+                    borderColor: [],
+                    borderWidth: 1.5,
+                    hoverBorderWidth: 2.5
                 }]
             },
             options: {
-                opcoesComuns,
-                indexAxis: "y",
+                ...opcoesComuns,
+                layout: {
+                    padding: { top: 14, right: 16, left: 6, bottom: 4 }
+                },
                 scales: {
                     x: {
                         beginAtZero: true,
+                        grace: "15%",
+                        title: {
+                            display: true,
+                            text: "Concorrência (qtd. de jogos)",
+                            color: "#8c8d9e",
+                            font: { family: "Inter", size: 11 }
+                        },
                         ticks: { color: "#aab5c7" },
                         grid: { color: "#263142" }
                     },
                     y: {
-                        ticks: { color: "#aab5c7" },
-                        grid: { display: false }
+                        grace: "12%",
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "Aprovação média (%)",
+                            color: "#8c8d9e",
+                            font: { family: "Inter", size: 11 }
+                        },
+                        ticks: {
+                            color: "#aab5c7",
+                            callback: (val) => `${val}%`
+                        },
+                        grid: { color: "#263142" }
                     }
                 },
                 plugins: {
                     ...opcoesComuns.plugins,
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: "#0d121a",
+                        borderColor: "#445066",
+                        borderWidth: 1,
+                        titleColor: "#9cff00",
+                        bodyColor: "#f4f6fb",
+                        padding: 10,
+                        callbacks: {
+                            title: (itens) => itens[0]?.raw?.nome || "Nicho",
+                            label: (ctx) => {
+                                const d = ctx.raw;
+                                return [
+                                    `Concorrência: ${Number(d.x).toLocaleString("pt-BR")} jogos`,
+                                    `Aprovação média: ${Number(d.aprovacaoMedia).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`,
+                                    `Público médio: ${formatarCompacto(d.peakCcuMedio)} Peak CCU`,
+                                    `Preço médio (pagos): ${d.precoMedioPago > 0 ? formatarPrecoMedio(d.precoMedioPago) : "Gratuito / —"}`
+                                ];
+                            }
+                        }
+                    }
                 }
             }
         });
 
         const contextoPrecos = document.getElementById("graficoPrecos");
         const graficoPrecos = new Chart(contextoPrecos, {
-            type: "doughnut",
+            type: "bar",
             data: {
                 labels: rotulosPrecos,
-                datasets: [{
-                    data: dadosDashboard.Todos.precos,
-                    backgroundColor: ["#36374A", "#9749e0", "#bdff45", "#8C8D9E"],
-                    borderColor: "#0d121a",
-                    borderWidth: 3,
-                    hoverOffset: 6
-                }]
+                datasets: [
+                    {
+                        type: "bar",
+                        label: "Concorrência (jogos)",
+                        data: [0, 0, 0, 0, 0],
+                        yAxisID: "yQtd",
+                        backgroundColor: "rgba(151, 73, 224, 0.65)",
+                        borderColor: "#9749e0",
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        order: 2
+                    },
+                    {
+                        type: "line",
+                        label: "Aprovação média (%)",
+                        data: [0, 0, 0, 0, 0],
+                        yAxisID: "yAprovacao",
+                        borderColor: "#9cff00",
+                        backgroundColor: "#9cff00",
+                        pointBackgroundColor: "#0d121a",
+                        pointBorderColor: "#9cff00",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.3,
+                        order: 1
+                    }
+                ]
             },
             options: {
                 ...opcoesComuns,
-                cutout: "62%",
+                scales: {
+                    x: {
+                        ticks: { color: "#aab5c7", font: { size: 11 } },
+                        grid: { display: false }
+                    },
+                    yQtd: {
+                        position: "left",
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Jogos",
+                            color: "#8c8d9e",
+                            font: { family: "Inter", size: 11 }
+                        },
+                        ticks: { color: "#aab5c7", precision: 0 },
+                        grid: { color: "#263142" }
+                    },
+                    yAprovacao: {
+                        position: "right",
+                        min: 0,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "Aprovação (%)",
+                            color: "#8c8d9e",
+                            font: { family: "Inter", size: 11 }
+                        },
+                        ticks: {
+                            color: "#9cff00",
+                            callback: (val) => `${val}%`
+                        },
+                        grid: { drawOnChartArea: false }
+                    }
+                },
                 plugins: {
                     ...opcoesComuns.plugins,
                     legend: {
@@ -316,38 +384,402 @@
                         labels: {
                             color: "#aab5c7",
                             usePointStyle: true,
-                            padding: 16,
+                            padding: 14,
                             font: { family: "Inter", size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: "#0d121a",
+                        borderColor: "#445066",
+                        borderWidth: 1,
+                        titleColor: "#f4f6fb",
+                        bodyColor: "#e7edf7",
+                        padding: 10,
+                        callbacks: {
+                            afterBody: (itens) => {
+                                const idx = itens[0]?.dataIndex;
+                                const faixa = estadoFaixas[idx];
+                                if (!faixa) return [];
+                                const linhas = [`Público médio: ${formatarCompacto(faixa.peakCcuMedio)} Peak CCU`];
+                                if (faixa.qtdSimulacoes > 0) {
+                                    linhas.push(`★ ${faixa.qtdSimulacoes} simulação(ões) sua(s) nesta faixa`);
+                                }
+                                return linhas;
+                            }
                         }
                     }
                 }
             }
         });
 
-        function alterarGenero() {
-            const genero = document.getElementById("generoSelecionado").value;
-            const dados = dadosDashboard[genero];
+        function formatarInteiro(valor) {
+            const numero = Number(valor);
+            if (!Number.isFinite(numero)) return "—";
+            return Math.round(numero).toLocaleString("pt-BR");
+        }
 
-            document.getElementById("generoFrequente").textContent = dados.generoFrequente;
-            document.getElementById("precoMedio").textContent = dados.precoMedio;
-            document.getElementById("avaliacoesMedias").textContent = dados.avaliacoesMedias;
-            document.getElementById("idiomaComum").textContent = dados.idiomaComum;
+        function formatarCompacto(valor) {
+            const numero = Number(valor);
+            if (!Number.isFinite(numero)) return "0";
+            return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(numero);
+        }
 
-            graficoGeneros.data.datasets[0].data = dados.generos;
+        function formatarPrecoMedio(valor) {
+            const numero = Number(valor);
+            if (!Number.isFinite(numero)) return "—";
+            return numero.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        }
+
+        function formatarPercentual(valor, casas = 1) {
+            const numero = Number(valor);
+            if (!Number.isFinite(numero)) return "—";
+            return `${numero.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
+        }
+
+        function atualizarBadge(el, texto, tipo = "") {
+            el.textContent = texto;
+            el.className = `metrica-badge ${tipo}`.trim();
+        }
+
+        function atualizarKpis(dados, generoSelecionado) {
+            const filtrado = generoSelecionado !== "Todos";
+            const semDados = !dados.totalJogos || dados.totalJogos <= 0;
+
+            const elConcValor = document.getElementById("kpiConcorrenciaValor");
+            const elConcBadge = document.getElementById("kpiConcorrenciaBadge");
+            const elConcComp = document.getElementById("kpiConcorrenciaComp");
+            const elConcEst = document.getElementById("kpiConcorrenciaEstudio");
+
+            const elPrecoValor = document.getElementById("kpiPrecoValor");
+            const elPrecoBadge = document.getElementById("kpiPrecoBadge");
+            const elPrecoComp = document.getElementById("kpiPrecoComp");
+            const elPrecoEst = document.getElementById("kpiPrecoEstudio");
+
+            const elAprValor = document.getElementById("kpiAprovacaoValor");
+            const elAprBadge = document.getElementById("kpiAprovacaoBadge");
+            const elAprComp = document.getElementById("kpiAprovacaoComp");
+            const elAprEst = document.getElementById("kpiAprovacaoEstudio");
+
+            if (semDados) {
+                elConcValor.textContent = "0 jogos";
+                atualizarBadge(elConcBadge, "Sem registros");
+                elConcComp.textContent = "Nenhum título encontrado neste recorte.";
+                elConcEst.textContent = "Tente outro gênero ou cadastre simulações.";
+
+                elPrecoValor.textContent = "—";
+                atualizarBadge(elPrecoBadge, "—");
+                elPrecoComp.textContent = "Sem base de preço no recorte.";
+                elPrecoEst.textContent = "—";
+
+                elAprValor.textContent = "—";
+                atualizarBadge(elAprBadge, "—");
+                elAprComp.textContent = "Sem avaliações neste recorte.";
+                elAprEst.textContent = "—";
+                return;
+            }
+
+            const compAnt = dados.comparativoAnterior;
+            const estudio = dados.estudio || {};
+
+            // KPI 1: Concorrência no recorte
+            elConcValor.textContent = `${formatarInteiro(dados.totalJogos)} ${dados.totalJogos === 1 ? "jogo" : "jogos"}`;
+
+            if (filtrado) {
+                const part = Number(dados.participacaoMercadoPct) || 0;
+                const tipoSat = part >= 30 ? "alerta" : part >= 12 ? "destaque" : "positivo";
+                const rotuloSat = part >= 30 ? "Alta saturação" : part >= 12 ? "Moderada" : "Nicho";
+                atualizarBadge(elConcBadge, `${rotuloSat} · ${formatarPercentual(part, 0)}`, tipoSat);
+
+                let textoComp = `${formatarPercentual(part, 1)} do catálogo Steam (${formatarInteiro(dados.totalMercadoGeral)} total)`;
+                if (compAnt && compAnt.deltaJogos !== 0) {
+                    const sinal = compAnt.deltaJogos > 0 ? "+" : "";
+                    textoComp += ` · ${sinal}${formatarInteiro(compAnt.deltaJogos)} vs. sem. ant.`;
+                }
+                elConcComp.textContent = textoComp;
+            } else {
+                const badgeTxt = compAnt && compAnt.deltaJogos !== 0
+                    ? `${compAnt.deltaJogos > 0 ? "+" : ""}${formatarInteiro(compAnt.deltaJogos)} vs. sem. ant.`
+                    : "Base Steam";
+                atualizarBadge(elConcBadge, badgeTxt, "destaque");
+                elConcComp.textContent = `Maior volume (sem Indie): ${dados.generoFrequente || "—"}`;
+            }
+
+            if (estudio.totalSimulacoes > 0) {
+                if (filtrado) {
+                    elConcEst.textContent = estudio.simulacoesNoRecorte > 0
+                        ? `Seu estúdio: ${estudio.simulacoesNoRecorte} simulação(ões) nesse gênero`
+                        : `Seu estúdio: 0 simulações nesse gênero (${estudio.totalSimulacoes} no total)`;
+                } else {
+                    elConcEst.textContent = `Seu estúdio: ${estudio.totalSimulacoes} simulação(ões) · Público médio: ${formatarCompacto(dados.peakCcuMedio)} CCU`;
+                }
+            } else {
+                elConcEst.textContent = `Público médio no recorte: ${formatarCompacto(dados.peakCcuMedio)} Peak CCU`;
+            }
+
+            // KPI 2: Preço médio (pagos)
+            const temPagos = dados.precoMedio > 0;
+            elPrecoValor.textContent = temPagos ? formatarPrecoMedio(dados.precoMedio) : "Apenas gratuitos";
+
+            if (filtrado && temPagos && dados.precoMedioGeral > 0) {
+                const diffPct = ((dados.precoMedio - dados.precoMedioGeral) / dados.precoMedioGeral) * 100;
+                const sinal = diffPct >= 0 ? "+" : "";
+                atualizarBadge(
+                    elPrecoBadge,
+                    `${sinal}${Math.round(diffPct)}% vs. Steam`,
+                    diffPct >= 0 ? "destaque" : "positivo"
+                );
+                elPrecoComp.textContent = `Steam geral (pagos): ${formatarPrecoMedio(dados.precoMedioGeral)} · ${formatarPercentual(dados.percentualGratuitos, 0)} gratuitos`;
+            } else {
+                atualizarBadge(elPrecoBadge, `${formatarPercentual(dados.percentualGratuitos, 0)} gratuitos`, "destaque");
+                let textoPreco = `${formatarPercentual(dados.percentualGratuitos, 1)} do catálogo é gratuito`;
+                if (compAnt && compAnt.deltaPreco !== 0) {
+                    const sinal = compAnt.deltaPreco > 0 ? "+" : "";
+                    textoPreco += ` · ${sinal}${formatarPrecoMedio(compAnt.deltaPreco)} vs. sem. ant.`;
+                }
+                elPrecoComp.textContent = textoPreco;
+            }
+
+            if (estudio.precoMedioSimulacoes !== null && estudio.precoMedioSimulacoes !== undefined && temPagos) {
+                const diffEst = ((estudio.precoMedioSimulacoes - dados.precoMedio) / dados.precoMedio) * 100;
+                const posTexto = Math.abs(diffEst) < 3
+                    ? "na média do recorte"
+                    : `${Math.abs(Math.round(diffEst))}% ${diffEst > 0 ? "acima" : "abaixo"} do recorte`;
+                elPrecoEst.textContent = `Suas simulações: ${formatarPrecoMedio(estudio.precoMedioSimulacoes)} (${posTexto})`;
+            } else {
+                elPrecoEst.textContent = "Calculado apenas sobre jogos pagos (preço > R$ 0)";
+            }
+
+            // KPI 3: Avaliações positivas médias
+            elAprValor.textContent = formatarPercentual(dados.avaliacoesMedias, 1);
+
+            if (filtrado && dados.avaliacoesMediasGeral > 0) {
+                const diffPp = dados.avaliacoesMedias - dados.avaliacoesMediasGeral;
+                const sinal = diffPp >= 0 ? "+" : "";
+                atualizarBadge(
+                    elAprBadge,
+                    `${sinal}${diffPp.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} p.p. vs. Steam`,
+                    diffPp >= 0 ? "positivo" : "alerta"
+                );
+                let textoApr = `Steam geral: ${formatarPercentual(dados.avaliacoesMediasGeral, 1)}`;
+                if (compAnt && compAnt.deltaAprovacao !== 0) {
+                    const sinalSem = compAnt.deltaAprovacao > 0 ? "+" : "";
+                    textoApr += ` · ${sinalSem}${compAnt.deltaAprovacao.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p. sem.`;
+                }
+                elAprComp.textContent = textoApr;
+            } else {
+                const deltaSem = compAnt && compAnt.deltaAprovacao !== 0
+                    ? `${compAnt.deltaAprovacao > 0 ? "+" : ""}${compAnt.deltaAprovacao.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p. sem.`
+                    : "Referência Steam";
+                atualizarBadge(elAprBadge, deltaSem, compAnt && compAnt.deltaAprovacao < 0 ? "alerta" : "positivo");
+                elAprComp.textContent = "Média global de aprovação na Steam";
+            }
+
+            elAprEst.textContent = `${formatarPercentual(dados.percentualBemAvaliados, 0)} dos jogos atingem ≥ 80% de aprovação`;
+        }
+
+        function atualizarGraficoMatriz(dados, generoSelecionado) {
+            const matriz = dados.matrizOportunidade || { tipo: "generos", mediaConcorrencia: 0, mediaAprovacao: 0, itens: [] };
+            const itens = Array.isArray(matriz.itens) ? matriz.itens : [];
+            estadoMatriz = {
+                mediaConcorrencia: Number(matriz.mediaConcorrencia) || 0,
+                mediaAprovacao: Number(matriz.mediaAprovacao) || 0,
+                itens
+            };
+
+            const tituloEl = document.getElementById("tituloMatriz");
+            const subtituloEl = document.getElementById("subtituloMatriz");
+            const tagEl = document.getElementById("tagMatrizTipo");
+
+            if (generoSelecionado === "Todos") {
+                tituloEl.textContent = "Matriz de Oportunidade por Gênero";
+                subtituloEl.textContent = "X: concorrência (jogos) · Y: aprovação média · Bolha: público médio (Peak CCU)";
+                tagEl.textContent = 'Sem "Indie"';
+            } else if (matriz.tipo === "tags") {
+                tituloEl.textContent = `Tags de destaque em ${generoSelecionado}`;
+                subtituloEl.textContent = "Principais tags dentro do gênero: aprovação vs. concorrência (bolha = Peak CCU)";
+                tagEl.textContent = "Subnichos por tag";
+            } else {
+                tituloEl.textContent = `Subnichos combinados com ${generoSelecionado}`;
+                subtituloEl.textContent = "Gêneros que combinam com o filtro: topo esquerdo indica melhor oportunidade";
+                tagEl.textContent = "Subgêneros";
+            }
+
+            const maxCcu = Math.max(...itens.map((i) => Number(i.peakCcuMedio) || 0), 0);
+            const pontos = [];
+            const coresBg = [];
+            const coresBorda = [];
+
+            itens.forEach((item) => {
+                const ccu = Number(item.peakCcuMedio) || 0;
+                const raio = maxCcu > 0
+                    ? Math.round(8 + Math.sqrt(ccu / maxCcu) * 18)
+                    : 12;
+
+                pontos.push({
+                    x: Number(item.total) || 0,
+                    y: Number(item.aprovacaoMedia) || 0,
+                    r: raio,
+                    nome: item.nome,
+                    aprovacaoMedia: item.aprovacaoMedia,
+                    peakCcuMedio: ccu,
+                    precoMedioPago: item.precoMedioPago
+                });
+
+                const emOportunidade = item.total <= estadoMatriz.mediaConcorrencia && item.aprovacaoMedia >= estadoMatriz.mediaAprovacao;
+                const altaAprovacao = item.aprovacaoMedia >= estadoMatriz.mediaAprovacao;
+
+                if (emOportunidade) {
+                    coresBg.push("rgba(156, 255, 0, 0.45)");
+                    coresBorda.push("#9cff00");
+                } else if (altaAprovacao) {
+                    coresBg.push("rgba(151, 73, 224, 0.5)");
+                    coresBorda.push("#9749e0");
+                } else {
+                    coresBg.push("rgba(140, 141, 158, 0.4)");
+                    coresBorda.push("#8c8d9e");
+                }
+            });
+
+            graficoGeneros.data.datasets[0].data = pontos;
+            graficoGeneros.data.datasets[0].backgroundColor = coresBg;
+            graficoGeneros.data.datasets[0].borderColor = coresBorda;
             graficoGeneros.update();
+        }
 
-            graficoPrecos.data.datasets[0].data = dados.precos;
+        function atualizarGraficoPrecos(dados) {
+            const detalhadas = Array.isArray(dados.faixasPrecoDetalhadas) && dados.faixasPrecoDetalhadas.length === 5
+                ? dados.faixasPrecoDetalhadas
+                : rotulosPrecos.map((faixa) => ({ faixa, total: 0, aprovacaoMedia: 0, peakCcuMedio: 0, qtdSimulacoes: 0 }));
+
+            estadoFaixas = detalhadas;
+
+            const totaisSimulacoes = detalhadas.reduce((acc, f) => acc + (Number(f.qtdSimulacoes) || 0), 0);
+            const tagEl = document.getElementById("tagSimulacoesFaixa");
+            tagEl.textContent = totaisSimulacoes > 0
+                ? `${totaisSimulacoes} simulação(ões) em destaque verde`
+                : "Sem simulações no recorte";
+
+            graficoPrecos.data.labels = detalhadas.map((f) => f.faixa);
+            graficoPrecos.data.datasets[0].data = detalhadas.map((f) => Number(f.total) || 0);
+            graficoPrecos.data.datasets[0].backgroundColor = detalhadas.map((f) =>
+                f.qtdSimulacoes > 0 ? "rgba(156, 255, 0, 0.35)" : "rgba(151, 73, 224, 0.62)"
+            );
+            graficoPrecos.data.datasets[0].borderColor = detalhadas.map((f) =>
+                f.qtdSimulacoes > 0 ? "#9cff00" : "#9749e0"
+            );
+            graficoPrecos.data.datasets[0].borderWidth = detalhadas.map((f) =>
+                f.qtdSimulacoes > 0 ? 2 : 1
+            );
+
+            graficoPrecos.data.datasets[1].data = detalhadas.map((f) => Number(f.aprovacaoMedia) || 0);
             graficoPrecos.update();
         }
 
-        function abrirNotificacoes() {
-            document.getElementById("barraNotificacoes").style.display = "block";
+        async function alterarGenero() {
+            const genero = document.getElementById("generoSelecionado").value || "Todos";
+            const idUsuario = sessionStorage.ID_USUARIO;
+            const idAtual = ++requisicaoLeadGeralId;
+
+            try {
+                const params = new URLSearchParams({ genero });
+                if (idUsuario) {
+                    params.set("idUsuario", idUsuario);
+                }
+
+                const resposta = await fetch(`/dashboard/lead-geral?${params.toString()}`);
+                if (!resposta.ok) throw new Error("Erro ao carregar painel geral");
+                const dados = await resposta.json();
+
+                if (idAtual !== requisicaoLeadGeralId) return;
+
+                atualizarKpis(dados, genero);
+                atualizarGraficoMatriz(dados, genero);
+                atualizarGraficoPrecos(dados);
+            } catch (erro) {
+                if (idAtual !== requisicaoLeadGeralId) return;
+                console.error("Erro ao carregar dados do painel geral:", erro);
+                document.getElementById("kpiConcorrenciaValor").textContent = "Indisponível";
+                document.getElementById("kpiPrecoValor").textContent = "—";
+                document.getElementById("kpiAprovacaoValor").textContent = "—";
+            }
         }
 
-        function fecharNotificacoes() {
-            document.getElementById("barraNotificacoes").style.display = "none";
+        alterarGenero();
+
+        function formatarPrecoSimulacao(valor) {
+            if (valor === "" || valor === null || valor === undefined || Number.isNaN(Number(valor))) {
+                return "—";
+            }
+            return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
         }
+
+        function formatarDataSimulacao(dataTexto) {
+            if (!dataTexto) return "—";
+            const partes = String(dataTexto).slice(0, 10).split("-");
+            if (partes.length !== 3) return String(dataTexto);
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        function renderizarMensagemSimulacoes(mensagem) {
+            const tbody = document.getElementById("tabelaSimulacoes");
+            tbody.replaceChildren();
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 4;
+            td.textContent = mensagem;
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+        }
+
+        function carregarSimulacoesRecentes() {
+            const idUsuario = sessionStorage.ID_USUARIO;
+            if (!idUsuario) {
+                renderizarMensagemSimulacoes("Faça login para visualizar suas simulações recentes.");
+                return;
+            }
+
+            fetch(`/simularJogo/listar/${encodeURIComponent(idUsuario)}`)
+                .then((res) => {
+                    if (!res.ok) throw new Error("Erro ao listar simulações");
+                    return res.json();
+                })
+                .then((simulacoes) => {
+                    if (!Array.isArray(simulacoes) || simulacoes.length === 0) {
+                        renderizarMensagemSimulacoes("Nenhuma simulação cadastrada ainda.");
+                        return;
+                    }
+
+                    const tbody = document.getElementById("tabelaSimulacoes");
+                    tbody.replaceChildren();
+
+                    simulacoes.slice(0, 5).forEach((sim) => {
+                        const tr = document.createElement("tr");
+
+                        const tdNome = document.createElement("td");
+                        tdNome.textContent = sim.nome || "—";
+
+                        const tdGenero = document.createElement("td");
+                        tdGenero.textContent = sim.genero || "—";
+
+                        const tdPreco = document.createElement("td");
+                        tdPreco.textContent = formatarPrecoSimulacao(sim.preco);
+
+                        const tdData = document.createElement("td");
+                        tdData.textContent = formatarDataSimulacao(sim.dataCriacao || sim.data);
+
+                        tr.append(tdNome, tdGenero, tdPreco, tdData);
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch((erro) => {
+                    console.log(erro);
+                    renderizarMensagemSimulacoes("Não foi possível carregar suas simulações.");
+                });
+        }
+
+        carregarSimulacoesRecentes();
     </script>
+    <script src="../../components/dashboard-sidebar.js"></script>
 
     <script>
         fetch("./sidebarLeadGame.html")

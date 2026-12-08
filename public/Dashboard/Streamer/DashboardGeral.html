@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Geral | INDIE LENS</title>
+    <title>Dashboard | INDIE LENS</title>
     <link rel="stylesheet" href="CSS/dashboardGeral.css">
     <link rel="stylesheet" href="../../components/sidebar.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -17,265 +17,591 @@
         <aside class="sidebar" id="sidebar"></aside>
 
         <main class="conteudo-principal">
-    <div class="painel-geral">
+            <div class="painel-geral">
 
-        
-
-                <div class="topo-pagina">
-                    <div>
-                        <h1>Visão Geral</h1>
-                        <p>Acompanhe o desempenho consolidado de todas as suas lives.</p>
-                    </div>
-                    <div class="topo-direita">
+                <div class="cabecalho-pagina">
+                    <div class="acoes-usuario">
                         <button class="btn-notificacao" aria-label="Notificações" onclick="abrirNotificacoes()">
                             <i class="fa-regular fa-bell"></i>
                         </button>
-                        <div class="perfil">
-                            <img src="https://marketplace.canva.com/Dz63E/MAF4KJDz63E/1/tl/canva-%C3%ADcone-do-usu%C3%A1rio-MAF4KJDz63E.png" alt="Avatar" class="avatar">
-                            <span class="nome">Usuário</span>
+                    </div>
+                </div>
+
+                <div class="card-jogo-destaque" style="background-image: url('../../assets/imgs/Hollow.jpg');">
+                    <div class="jogo-overlay"></div>
+                    <div class="jogo-conteudo">
+                        <span class="selo-dia">
+                            <i class="fa-solid fa-star"></i> Recomendado do dia
+                        </span>
+                        <h2>Hollow Knight: Silksong</h2>
+                        <p class="jogo-descricao">Explore um vasto reino em um metroidvania desafiador. Alta audiência e público engajado — ideal para sua próxima live.</p>
+                        <div class="jogo-tags">
+                            <span>Metroidvania</span>
+                            <span>Ação</span>
+                            <span>PC®</span>
+                        </div>
+                        <div class="jogo-rodape">
+                            <div class="jogo-acoes">
+                                <button class="btn-jogo primario" type="button">
+                                    <i class="fa-solid fa-circle-info"></i> Saiba mais
+                                </button>
+                                <button class="btn-jogo" type="button">
+                                    <i class="fa-regular fa-bookmark"></i> Quero jogar
+                                </button>
+                                <button class="btn-jogo" id="btnTrocarRecomendacao" type="button" onclick="trocarRecomendacao()">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Trocar recomendação
+                                </button>
+                            </div>
+                            <span class="jogo-preco">US$ 19,99</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="linha-indicadores">
+                <div class="linha-kpis">
 
-                    <div class="cartao cartao-indicador">
-                        <div class="cabecalho-indicador">
-                            <span>Total de Lives</span>
+                    <button class="cartao card-kpi" type="button" onclick="abrirListaJogos('alta')">
+                        <span class="kpi-icone roxo" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                                <polyline points="16 7 22 7 22 13"></polyline>
+                            </svg>
+                        </span>
+                        <div class="kpi-texto">
+                            <span class="kpi-valor">21</span>
+                            <span class="kpi-label">Jogos em alta</span>
                         </div>
-                        <h2>18</h2>
-                        <span class="tendencia positiva">↑ 3 lives este mês</span>
-                    </div>
+                        <i class="fa-solid fa-chevron-right kpi-seta"></i>
+                    </button>
 
-                    <div class="cartao cartao-indicador">
-                        <div class="cabecalho-indicador">
-                            <span>Média de Espectadores</span>
+                    <button class="cartao card-kpi" type="button" onclick="abrirListaJogos('promocao')">
+                        <span class="kpi-icone verde" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path>
+                                <path d="m15 9-6 6"></path>
+                                <path d="M9 9h.01"></path>
+                                <path d="M15 15h.01"></path>
+                            </svg>
+                        </span>
+                        <div class="kpi-texto">
+                            <span class="kpi-valor">15</span>
+                            <span class="kpi-label">Em promoção</span>
                         </div>
-                        <h2>124</h2>
-                        <span class="tendencia positiva">↑ 42% vs. mês anterior</span>
-                    </div>
+                        <i class="fa-solid fa-chevron-right kpi-seta"></i>
+                    </button>
 
-                    <div class="cartao cartao-indicador">
-                        <div class="cabecalho-indicador">
-                            <span>Maior Pico Registrado</span>
+                    <button class="cartao card-kpi" type="button" onclick="abrirListaJogos('perfil')">
+                        <span class="kpi-icone roxo" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <line x1="6" x2="10" y1="11" y2="11"></line>
+                                <line x1="8" x2="8" y1="9" y2="13"></line>
+                                <line x1="15" x2="15.01" y1="12" y2="12"></line>
+                                <line x1="18" x2="18.01" y1="10" y2="10"></line>
+                                <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path>
+                            </svg>
+                        </span>
+                        <div class="kpi-texto">
+                            <span class="kpi-valor">12</span>
+                            <span class="kpi-label">A sua cara</span>
                         </div>
-                        <h2>342</h2>
-                        <span class="tendencia positiva">↑ 67% vs. mês anterior</span>
-                    </div>
+                        <i class="fa-solid fa-chevron-right kpi-seta"></i>
+                    </button>
 
-                    <div class="cartao cartao-indicador">
-                        <div class="cabecalho-indicador">
-                            <span>Seguidores Ganhos</span>
+                    <button class="cartao card-kpi" type="button" onclick="abrirListaJogos('lancamentos')">
+                        <span class="kpi-icone verde" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M8 2v4"></path>
+                                <path d="M16 2v4"></path>
+                                <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                                <path d="M3 10h18"></path>
+                                <path d="M10 16h4"></path>
+                                <path d="M12 14v4"></path>
+                            </svg>
+                        </span>
+                        <div class="kpi-texto">
+                            <span class="kpi-valor">8</span>
+                            <span class="kpi-label">Lançamentos</span>
                         </div>
-                        <h2>98</h2>
-                        <span class="tendencia positiva">↑ 24% vs. mês anterior</span>
-                    </div>
-
-                    <div class="cartao cartao-destaque">
-                        <div class="cabecalho-indicador">
-                            <span>Melhor Live</span>
-                        </div>
-                        <h2>Hades</h2>
-                        <p>342 espectadores (pico)</p>
-                        <small>12/08 • 20:15 &nbsp;·&nbsp; nota ★ 4</small>
-                    </div>
+                        <i class="fa-solid fa-chevron-right kpi-seta"></i>
+                    </button>
 
                 </div>
 
-                <div class="linha-graficos">
+                <div class="linha-graficos-dupla">
 
-                    <div class="cartao grafico-grande">
-                        <h3>Evolução de Espectadores</h3>
+                    <div class="cartao">
+                        <h3>Público dos jogos em alta</h3>
+                        <p class="cartao-subtitulo">Barras: quanta gente joga. Linha: o quão concorrido está.</p>
                         <div class="container-grafico">
-                            <canvas id="graficoEvolucao"></canvas>
+                            <canvas id="graficoCcuConcorrencia"></canvas>
                         </div>
                     </div>
 
-                    <div class="cartao grafico-medio">
-                        <h3>Melhores Horários para Transmitir</h3>
+                    <div class="cartao">
+                        <h3>Temas que mais atraem</h3>
+                        <p class="cartao-subtitulo">Os estilos de jogo mais buscados agora.</p>
                         <div class="container-grafico">
-                            <canvas id="graficoHorarios"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="cartao grafico-pequeno">
-                        <h3>Jogos Mais Transmitidos</h3>
-                        <div class="container-grafico">
-                            <canvas id="graficoJogos"></canvas>
+                            <canvas id="graficoTags"></canvas>
                         </div>
                     </div>
 
                 </div>
 
-                <div class="linha-inferior">
+                <div class="linha-inferior-dupla">
 
-                    <div class="cartao cartao-desempenho">
-                        <h3>Desempenho por Categoria</h3>
-                        <div class="grade-categorias">
-
-                            <div class="caixa-categoria caixa-roxa">
-                                <h4>Roguelike</h4>
-                                <h2>186</h2>
-                                <span class="tendencia positiva">↑ 53%</span>
-                            </div>
-
-                            <div class="caixa-categoria caixa-verde">
-                                <h4>Simulação</h4>
-                                <h2>142</h2>
-                                <span class="tendencia positiva">↑ 30%</span>
-                            </div>
-
-                            <div class="caixa-categoria caixa-roxa">
-                                <h4>Aventura</h4>
-                                <h2>98</h2>
-                                <span class="tendencia positiva">↑ 21%</span>
-                            </div>
-
-                            <div class="caixa-categoria caixa-verde">
-                                <h4>Ação</h4>
-                                <h2>89</h2>
-                                <span class="tendencia positiva">↑ 12%</span>
-                            </div>
-
+                    <div class="cartao">
+                        <h3>Ainda prende o público?</h3>
+                        <p class="cartao-subtitulo">Compare o interesse das últimas 2 semanas com o total.</p>
+                        <div class="container-grafico-pequeno">
+                            <canvas id="graficoEngajamento"></canvas>
                         </div>
                     </div>
 
-                    <div class="cartao cartao-ultimas-lives">
-                        <div class="cabecalho-flexivel">
-                            <h3>Últimas Lives</h3>
-                            <a href="selecionarLive.html" class="link-ver-todos">Ver todas</a>
+                    <div class="cartao">
+                        <h3>Seu perfil de jogos</h3>
+                        <p class="cartao-subtitulo" id="subtituloPerfilJogos">O seu estilo comparado com a média dos streamers.</p>
+                        <div class="container-grafico-pequeno">
+                            <canvas id="graficoRadar"></canvas>
                         </div>
-                        <table class="tabela-recentes">
-                            <thead>
-                                <tr>
-                                    <th>Jogo</th>
-                                    <th>Data e Hora</th>
-                                    <th>Duração</th>
-                                    <th>Média</th>
-                                    <th>Pico</th>
-                                    <th>+Seg.</th>
-                                    <th>Nota</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr onclick="location.href='dashboardLive.html'">
-                                    <td>Hades</td>
-                                    <td>12/08 • 20:15</td>
-                                    <td>3h 42min</td>
-                                    <td>185</td>
-                                    <td>342</td>
-                                    <td>+24</td>
-                                    <td>★ 4</td>
-                                </tr>
-                                <tr onclick="location.href='dashboardLive.html'">
-                                    <td>Stardew Valley</td>
-                                    <td>09/08 • 19:00</td>
-                                    <td>3h 15min</td>
-                                    <td>142</td>
-                                    <td>231</td>
-                                    <td>+16</td>
-                                    <td>★ 4</td>
-                                </tr>
-                                <tr onclick="location.href='dashboardLive.html'">
-                                    <td>Hollow Knight</td>
-                                    <td>05/08 • 21:40</td>
-                                    <td>3h 33min</td>
-                                    <td>98</td>
-                                    <td>176</td>
-                                    <td>+9</td>
-                                    <td>★ 3</td>
-                                </tr>
-                                <tr onclick="location.href='dashboardLive.html'">
-                                    <td>Hades</td>
-                                    <td>01/08 • 20:00</td>
-                                    <td>2h 50min</td>
-                                    <td>112</td>
-                                    <td>198</td>
-                                    <td>+12</td>
-                                    <td>★ 3</td>
-                                </tr>
-                                <tr onclick="location.href='dashboardLive.html'">
-                                    <td>Cuphead</td>
-                                    <td>28/07 • 18:30</td>
-                                    <td>2h 10min</td>
-                                    <td>89</td>
-                                    <td>154</td>
-                                    <td>+7</td>
-                                    <td>★ 5</td>
-                                </tr>
-                            </tbody>
-                        </table>
                     </div>
 
                 </div>
 
-            
+            </div>
         </main>
+    </div>
+
+    <div class="modal-overlay" id="modalJogos" onclick="fecharListaJogos(event)">
+        <div class="modal-jogos">
+            <div class="modal-topo">
+                <div>
+                    <h2 id="modalTitulo">Jogos em alta</h2>
+                    <p id="modalSubtitulo">bombando esta semana</p>
+                </div>
+                <button class="btn-fechar-modal" type="button" onclick="fecharListaJogos()" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-lista" id="modalLista"></div>
+        </div>
     </div>
 
     <script>
         Chart.defaults.color = '#8c8d9e';
         Chart.defaults.font.family = 'Inter, sans-serif';
-        const corRoxo = '#9749e0', corVerde = '#9cff00', corBorda = '#222330';
+        const corRoxo = '#9749e0', corVerde = '#9cff00', corBorda = '#222330', corCinza = '#8c8d9e';
 
-        const ctxEv = document.getElementById('graficoEvolucao').getContext('2d');
-        const gV = ctxEv.createLinearGradient(0, 0, 0, 400);
-        gV.addColorStop(0, 'rgba(156,255,0,0.3)');
-        gV.addColorStop(1, 'rgba(156,255,0,0.0)');
-        const gR = ctxEv.createLinearGradient(0, 0, 0, 400);
-        gR.addColorStop(0, 'rgba(151,73,224,0.5)');
-        gR.addColorStop(1, 'rgba(151,73,224,0.0)');
+        fetch(`/dashboard/grafico/ccu`)
+            .then(res => res.json())
+            .then(dados => {
+                new Chart(document.getElementById('graficoCcuConcorrencia'), {
+                    data: {
+                        labels: dados.map(j => j.nome.length > 14 ? j.nome.slice(0, 12) + '...' : j.nome),
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Público (Peak CCU)',
+                                data: dados.map(j => Math.round(j.peakCcu / 1000)),
+                                backgroundColor: 'rgba(151, 73, 224, 0.5)',
+                                borderColor: corRoxo,
+                                borderWidth: 1,
+                                borderRadius: 4,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'line',
+                                label: 'Concorrência nicho',
+                                data: dados.map(j => Number(j.concorrencia)),
+                                borderColor: corVerde,
+                                backgroundColor: corVerde,
+                                borderWidth: 2,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointBackgroundColor: corVerde,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } },
+                        scales: {
+                            y:  { position: 'left',  beginAtZero: true, grid: { color: corBorda }, ticks: { callback: v => v + 'k' } },
+                            y1: { position: 'right', beginAtZero: true, grid: { display: false } },
+                            x:  { grid: { display: false } }
+                        }
+                    }
+                });
+            })
+            .catch(e => console.log('Erro gráfico CCU:', e));
 
-        new Chart(ctxEv, {
-            type: 'line',
-            data: {
-                labels: ['28/07','01/08','05/08','09/08','12/08'],
-                datasets: [
-                    { label: 'Pico',  data: [154,198,176,231,342], borderColor: corVerde, backgroundColor: gV, borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 },
-                    { label: 'Média', data: [89, 112, 98,142,185], borderColor: corRoxo,  backgroundColor: gR, borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 }
-                ]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true, grid: { color: corBorda } }, x: { grid: { display: false } } },
-                plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } }
+        fetch(`/dashboard/grafico/tags`)
+            .then(res => res.json())
+            .then(dados => {
+                new Chart(document.getElementById('graficoTags'), {
+                    type: 'bar',
+                    data: {
+                        labels: dados.map(t => t.nome),
+                        datasets: [{
+                            label: 'Frequência',
+                            data: dados.map(t => t.total),
+                            backgroundColor: corRoxo,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: corBorda }, ticks: { precision: 0 } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            })
+            .catch(e => console.log('Erro gráfico Tags:', e));
+
+        fetch(`/dashboard/grafico/engajamento`)
+            .then(res => res.json())
+            .then(dados => {
+                new Chart(document.getElementById('graficoEngajamento'), {
+                    type: 'bar',
+                    data: {
+                        labels: dados.map(j => j.nome.length > 12 ? j.nome.slice(0, 10) + '...' : j.nome),
+                        datasets: [
+                            {
+                                label: 'Últimas 2 semanas',
+                                data: dados.map(j => j.horasDuasSemanas),
+                                backgroundColor: corRoxo,
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Total',
+                                data: dados.map(j => j.horasTotal - j.horasDuasSemanas),
+                                backgroundColor: 'rgba(156, 255, 0, 0.35)',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } },
+                        scales: {
+                            x: { stacked: true, grid: { display: false } },
+                            y: { stacked: true, beginAtZero: true, grid: { color: corBorda }, ticks: { callback: v => v + 'h' } }
+                        }
+                    }
+                });
+            })
+            .catch(e => console.log('Erro gráfico Engajamento:', e));
+
+        const paramsPerfil = new URLSearchParams();
+        const idStreamerPerfil = sessionStorage.getItem('ID_STREAMER');
+        const idUsuarioPerfil = sessionStorage.getItem('ID_USUARIO');
+        if (idStreamerPerfil) paramsPerfil.set('idStreamer', idStreamerPerfil);
+        if (idUsuarioPerfil) paramsPerfil.set('idUsuario', idUsuarioPerfil);
+
+        fetch(`/dashboard/grafico/perfil?${paramsPerfil.toString()}`)
+            .then(res => {
+                if (!res.ok) throw new Error('Falha ao buscar perfil de jogos');
+                return res.json();
+            })
+            .then(dados => {
+                const subtitulo = document.getElementById('subtituloPerfilJogos');
+                if (subtitulo && Number(dados.totalInteracoes) === 0) {
+                    subtitulo.textContent = 'Curta jogos ou registre lives para montar seu perfil comparado à média dos streamers.';
+                }
+
+                new Chart(document.getElementById('graficoRadar'), {
+                    type: 'radar',
+                    data: {
+                        labels: Array.isArray(dados.labels) && dados.labels.length
+                            ? dados.labels
+                            : ['Afinidade de gênero', 'Caça-promoções', 'Foco indie', 'Variedade', 'Novidades', 'Dificuldade'],
+                        datasets: [
+                            {
+                                label: 'Você',
+                                data: Array.isArray(dados.voce) ? dados.voce : [0, 0, 0, 0, 0, 0],
+                                borderColor: corRoxo,
+                                backgroundColor: 'rgba(151, 73, 224, 0.25)',
+                                borderWidth: 2,
+                                pointBackgroundColor: corRoxo,
+                                pointRadius: 3
+                            },
+                            {
+                                label: 'Média dos streamers',
+                                data: Array.isArray(dados.mediaStreamers) ? dados.mediaStreamers : [0, 0, 0, 0, 0, 0],
+                                borderColor: corVerde,
+                                backgroundColor: 'rgba(156, 255, 0, 0.12)',
+                                borderWidth: 2,
+                                pointBackgroundColor: corVerde,
+                                pointRadius: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } },
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                angleLines: { color: corBorda },
+                                grid: { color: corBorda },
+                                pointLabels: { color: '#c5cdd9', font: { size: 11 } },
+                                ticks: { display: false, stepSize: 25 }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(e => console.log('Erro gráfico Radar:', e));
+    </script>
+
+    <script>
+        const metaLista = {
+            alta:        { titulo: 'Jogos em alta',  subtitulo: 'Aumento na média de horas (últimas 2 semanas)' },
+            promocao:    { titulo: 'Em promoção',    subtitulo: 'Promoções nos gêneros que você curte' },
+            lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Lançamentos desta semana e da próxima' }
+        };
+
+        // "A sua cara" depende do perfil do streamer — ainda mocado (backend futuro)
+        const listaPerfilMock = [
+            { nome: 'Hollow Knight', imagem: '../../assets/imgs/Hollow.jpg', generos: 'Metroidvania', extra: '95% de match' },
+            { nome: 'Dead Cells', imagem: '../../assets/imgs/MeninaJogando.jpg', generos: 'Roguelike', extra: '92% de match' },
+            { nome: 'Hades', imagem: '../../assets/imgs/Hades.jpg', generos: 'Ação', extra: '89% de match' },
+            { nome: 'Undertale', imagem: '../../assets/imgs/tela.jpg', generos: 'RPG', extra: '84% de match' }
+        ];
+
+        const IMG_PADRAO = '../../assets/imgs/exemplo-imagem.png';
+
+        function primeiroGenero(generos) {
+            return generos ? generos.split(',')[0].trim() : '';
+        }
+
+        function slugJogo(nome) {
+            return encodeURIComponent(nome.toLowerCase().split(':')[0].trim());
+        }
+
+        function infoPorTipo(tipo, j) {
+            if (tipo === 'alta') {
+                if (j.aumentoHoras !== undefined && j.aumentoHoras !== null) {
+                    const atual = Number(j.horasDuasSemanasAtual || 0);
+                    return `+${Number(j.aumentoHoras)}h (${atual}h méd.)`;
+                }
+                return `${(j.peakCcu / 1000).toFixed(0)} mil jogando`;
             }
+            if (tipo === 'promocao') {
+                const de = Number(j.preco);
+                const por = de * (1 - j.descontoPct / 100);
+                return `$ ${de.toFixed(2).replace('.', ',')} → $ ${por.toFixed(2).replace('.', ',')}`;
+            }
+            if (tipo === 'lancamentos') {
+                const iso = String(j.dataLancamento || '').slice(0, 10);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+                    const [ano, mes, dia] = iso.split('-');
+                    return `${dia}/${mes}/${ano}`;
+                }
+                return new Date(j.dataLancamento).toLocaleDateString('pt-BR');
+            }
+            return '';
+        }
+
+        function abrirListaJogos(tipo) {
+            // "A sua cara" é tratado localmente até o backend de perfil existir
+            if (tipo === 'perfil') {
+                document.getElementById('modalTitulo').textContent = 'A sua cara';
+                document.getElementById('modalSubtitulo').textContent = 'Combinam com o estilo das suas lives';
+                document.getElementById('modalLista').innerHTML = listaPerfilMock.map(j => `
+                    <a class="item-jogo" href="pagJogo.html?jogo=${slugJogo(j.nome)}">
+                        <img src="${j.imagem}" alt="${j.nome}">
+                        <div class="item-info">
+                            <span class="item-nome">${j.nome}</span>
+                            <span class="item-tag">${j.generos}</span>
+                        </div>
+                        <div class="item-direita">
+                            <span class="item-extra">${j.extra}</span>
+                        </div>
+                    </a>
+                `).join('');
+                document.getElementById('modalJogos').classList.add('ativo');
+                return;
+            }
+
+            const meta = metaLista[tipo];
+            if (!meta) return;
+
+            document.getElementById('modalTitulo').textContent = meta.titulo;
+            document.getElementById('modalSubtitulo').textContent = meta.subtitulo;
+            document.getElementById('modalLista').innerHTML = '<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">Carregando...</p>';
+            document.getElementById('modalJogos').classList.add('ativo');
+
+            fetch(`/dashboard/lista/${tipo}${tipo === 'promocao' ? `?${obterParamsStreamer().toString()}` : ''}`)
+                .then(res => res.json())
+                .then(jogos => {
+                    if (!jogos.length) {
+                        const msgVazio = tipo === 'promocao'
+                            ? 'Nenhuma promoção encontrada nos gêneros que você curte. Curta jogos para personalizar esta lista.'
+                            : 'Nenhum jogo encontrado.';
+                        document.getElementById('modalLista').innerHTML = `<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">${msgVazio}</p>`;
+                        return;
+                    }
+                    document.getElementById('modalLista').innerHTML = jogos.map(j => `
+                        <a class="item-jogo" href="pagJogo.html?id=${encodeURIComponent(j.idJogo)}&jogo=${slugJogo(j.nome)}">
+                            <img src="${j.imagem || IMG_PADRAO}" alt="${j.nome}">
+                            <div class="item-info">
+                                <span class="item-nome">${j.nome}</span>
+                                <span class="item-tag">${primeiroGenero(j.generos)}</span>
+                            </div>
+                            <div class="item-direita">
+                                ${tipo === 'promocao' ? `<span class="item-desconto">-${j.descontoPct}%</span>` : ''}
+                                <span class="item-extra">${infoPorTipo(tipo, j)}</span>
+                            </div>
+                        </a>
+                    `).join('');
+                })
+                .catch(e => {
+                    console.log('Erro ao carregar lista:', e);
+                    document.getElementById('modalLista').innerHTML = '<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">Erro ao carregar.</p>';
+                });
+        }
+
+        function fecharListaJogos(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('modalJogos').classList.remove('ativo');
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') document.getElementById('modalJogos').classList.remove('ativo');
         });
 
-        new Chart(document.getElementById('graficoHorarios'), {
-            type: 'bar',
-            data: {
-                labels: ['18h–19h','19h–20h','20h–21h','21h–22h'],
-                datasets: [{
-                    label: 'Pico médio',
-                    data: [154, 165, 265, 231],
-                    backgroundColor: ['#4a246e','#592b84', corVerde, corRoxo],
-                    borderRadius: 4
-                }]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, grid: { color: corBorda } }, x: { grid: { display: false } } }
-            }
-        });
+        let indiceDestaqueAtual = 0;
+        let idJogoDestaqueAtual = null;
 
-        new Chart(document.getElementById('graficoJogos'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Hades','Stardew Valley','Hollow Knight','Cuphead','Outros'],
-                datasets: [{
-                    data: [7, 4, 3, 2, 2],
-                    backgroundColor: [corVerde, corRoxo, '#8c8d9e', '#36374a', '#1a1b24'],
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false, cutout: '70%',
-                plugins: { legend: { position: 'right', labels: { usePointStyle: true, color: '#8c8d9e', padding: 15 } } }
+        function truncarTexto(texto, limite = 180) {
+            const limpo = String(texto || '').replace(/\s+/g, ' ').trim();
+            if (!limpo || limpo.length <= limite) return limpo;
+            const corte = limpo.slice(0, limite);
+            const ultimoEspaco = corte.lastIndexOf(' ');
+            const base = ultimoEspaco > Math.floor(limite * 0.6) ? corte.slice(0, ultimoEspaco) : corte;
+            return `${base.trim()}...`;
+        }
+
+        function atualizarBotaoDesejos(botao, naLista) {
+            if (!botao) return;
+            botao.innerHTML = naLista
+                ? '<i class="fa-solid fa-bookmark"></i> Na lista de desejos'
+                : '<i class="fa-regular fa-bookmark"></i> Quero jogar';
+        }
+
+        async function carregarDestaque(trocar = false) {
+            const btnTrocar = document.getElementById('btnTrocarRecomendacao');
+            const iconeTrocar = btnTrocar?.querySelector('i');
+
+            try {
+                if (trocar && btnTrocar) {
+                    btnTrocar.disabled = true;
+                    iconeTrocar?.classList.add('fa-spin');
+                    indiceDestaqueAtual += 1;
+                }
+
+                const params = new URLSearchParams();
+                params.set('indice', String(indiceDestaqueAtual));
+                if (trocar && idJogoDestaqueAtual) {
+                    params.set('excluirId', String(idJogoDestaqueAtual));
+                }
+
+                const res = await fetch(`/dashboard/destaque?${params.toString()}`);
+                if (!res.ok) throw new Error('Falha ao carregar destaque');
+                const j = await res.json();
+                if (!j || !j.nome) return;
+
+                idJogoDestaqueAtual = j.idJogo || null;
+
+                const banner = document.querySelector('.card-jogo-destaque');
+                banner.style.backgroundImage = `url('${j.imagem || IMG_PADRAO}')`;
+                banner.querySelector('h2').textContent = j.nome;
+                banner.querySelector('.jogo-descricao').textContent = truncarTexto(j.descricao, 180);
+                const preco = Number(j.preco);
+                banner.querySelector('.jogo-preco').textContent = preco > 0 ? `$ ${preco.toFixed(2).replace('.', ',')}` : 'Grátis';
+                const tagsEl = banner.querySelector('.jogo-tags');
+                const generos = (j.generos || '').split(',').map(g => g.trim()).filter(Boolean).slice(0, 3);
+                tagsEl.innerHTML = generos.map(g => `<span>${g}</span>`).join('');
+
+                const botoes = banner.querySelectorAll('.jogo-acoes .btn-jogo');
+                if (botoes[0] && j.idJogo) {
+                    botoes[0].onclick = () => {
+                        window.location.href = `pagJogo.html?id=${encodeURIComponent(j.idJogo)}&jogo=${slugJogo(j.nome)}`;
+                    };
+                }
+                if (botoes[1] && j.idJogo) {
+                    const idStreamer = sessionStorage.getItem('ID_STREAMER') || 1;
+                    atualizarBotaoDesejos(botoes[1], false);
+
+                    fetch(`/avaliacoes/${encodeURIComponent(idStreamer)}/${encodeURIComponent(j.idJogo)}`)
+                        .then(r => (r.ok ? r.json() : null))
+                        .then(av => {
+                            if (av && Number(av.lista_desejos) === 1) {
+                                atualizarBotaoDesejos(botoes[1], true);
+                            }
+                        })
+                        .catch(() => {});
+
+                    botoes[1].onclick = async () => {
+                        try {
+                            const resp = await fetch('/avaliacoes/toggle', {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ idStreamer, idJogo: j.idJogo, tipo: 'desejos' })
+                            });
+                            if (!resp.ok) throw new Error('Falha ao salvar');
+                            const estado = await resp.json();
+                            atualizarBotaoDesejos(botoes[1], Number(estado.lista_desejos) === 1);
+                        } catch (erro) {
+                            console.log('Erro ao marcar Quero jogar:', erro);
+                        }
+                    };
+                }
+            } catch (e) {
+                console.log('Erro ao carregar destaque:', e);
+            } finally {
+                if (btnTrocar) btnTrocar.disabled = false;
+                iconeTrocar?.classList.remove('fa-spin');
             }
-        });
+        }
+
+        function trocarRecomendacao() {
+            carregarDestaque(true);
+        }
+
+        function obterParamsStreamer() {
+            const params = new URLSearchParams();
+            const idStreamer = sessionStorage.getItem('ID_STREAMER');
+            const idUsuario = sessionStorage.getItem('ID_USUARIO');
+            if (idStreamer) params.set('idStreamer', idStreamer);
+            if (idUsuario) params.set('idUsuario', idUsuario);
+            return params;
+        }
+
+        function formatarKpi(valor) {
+            const num = Number(valor);
+            return Number.isFinite(num) ? num.toLocaleString('pt-BR') : valor;
+        }
+
+        function carregarIndicadores() {
+            fetch(`/dashboard/indicadores?${obterParamsStreamer().toString()}`)
+                .then(res => res.json())
+                .then(d => {
+                    const kpis = document.querySelectorAll('.linha-kpis .kpi-valor');
+                    if (kpis[0]) kpis[0].textContent = formatarKpi(d.jogosEmAlta);
+                    if (kpis[1]) kpis[1].textContent = formatarKpi(d.emPromocao);
+                    if (kpis[3]) kpis[3].textContent = formatarKpi(d.lancamentos);
+                })
+                .catch(e => console.log('Erro ao carregar indicadores:', e));
+        }
+
+        carregarDestaque();
+        carregarIndicadores();
     </script>
 
     <script>
@@ -286,23 +612,20 @@
     </script>
     <script src="./JS/global.js"></script>
 
-<script>
-    function abrirMenuMobile() {
-    const sidebar = document.querySelector("#sidebar .left-container");
-    const fundo = document.querySelector("#sidebar .fundo-menu");
+    <script>
+        function abrirMenuMobile() {
+            const sidebar = document.querySelector("#sidebar .left-container");
+            const fundo = document.querySelector("#sidebar .fundo-menu");
+            sidebar?.classList.add("menu-aberto");
+            fundo?.classList.add("menu-aberto");
+        }
 
-    sidebar?.classList.add("menu-aberto");
-    fundo?.classList.add("menu-aberto");
-}
-
-function fecharMenuMobile() {
-    const sidebar = document.querySelector("#sidebar .left-container");
-    const fundo = document.querySelector("#sidebar .fundo-menu");
-
-    sidebar?.classList.remove("menu-aberto");
-    fundo?.classList.remove("menu-aberto");
-
-}
-</script>
+        function fecharMenuMobile() {
+            const sidebar = document.querySelector("#sidebar .left-container");
+            const fundo = document.querySelector("#sidebar .fundo-menu");
+            sidebar?.classList.remove("menu-aberto");
+            fundo?.classList.remove("menu-aberto");
+        }
+    </script>
 </body>
 </html>
