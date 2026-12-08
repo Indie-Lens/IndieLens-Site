@@ -31,7 +31,7 @@ function indicadores(req, res) {
         idUsuario: req.query.idUsuario
     })
         .then(function (resultado) {
-            res.json(resultado && resultado[0] ? resultado[0] : { jogosEmAlta: 0, emPromocao: 0, lancamentos: 0 });
+            res.json(resultado && resultado[0] ? resultado[0] : { jogosEmAlta: 0, emPromocao: 0, aSuaCara: 0, lancamentos: 0 });
         })
         .catch(function (erro) {
             console.log(erro);
@@ -46,7 +46,10 @@ function lista(req, res) {
         return responder(dashboardModel.listaEmAlta(), res);
     }
     if (tipo === "promocao") {
-        return responder(dashboardModel.listaPromocao({
+        return responder(dashboardModel.listaPromocao(), res);
+    }
+    if (tipo === "perfil") {
+        return responder(dashboardModel.listaPerfil({
             idStreamer: req.query.idStreamer,
             idUsuario: req.query.idUsuario
         }), res);
@@ -54,7 +57,7 @@ function lista(req, res) {
     if (tipo === "lancamentos") {
         return responder(dashboardModel.listaLancamentos(), res);
     }
-    return res.status(400).send("tipo inválido. Use: alta, promocao ou lancamentos.");
+    return res.status(400).send("tipo inválido. Use: alta, promocao, perfil ou lancamentos.");
 }
 
 function graficoCcu(req, res) {

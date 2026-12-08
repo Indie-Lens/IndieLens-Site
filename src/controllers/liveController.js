@@ -62,7 +62,6 @@ function normalizarDados(body) {
 
     const obrigatorios = [
         ["nomeJogo", dados.nomeJogo],
-        ["categoria", dados.categoria],
         ["tituloLive", dados.tituloLive],
         ["dataLive", dados.dataLive],
         ["horaInicio", dados.horaInicio],
@@ -115,7 +114,7 @@ function normalizarDados(body) {
 
     dados.notaAvaliacao = Number(dados.notaAvaliacao);
     dados.nomeJogo = dados.nomeJogo.trim();
-    dados.categoria = dados.categoria.trim();
+    dados.categoria = dados.categoria ? String(dados.categoria).trim() : null;
     dados.tituloLive = dados.tituloLive.trim();
     dados.descricao = dados.descricao ? String(dados.descricao).trim() : null;
     dados.engajamentoChat = dados.engajamentoChat ? String(dados.engajamentoChat).trim() : null;
@@ -124,7 +123,7 @@ function normalizarDados(body) {
 
     const excedidos = [];
     if (dados.nomeJogo.length > 100) excedidos.push("nomeJogo (máx. 100)");
-    if (dados.categoria.length > 100) excedidos.push("categoria (máx. 100)");
+    if (dados.categoria && dados.categoria.length > 100) excedidos.push("categoria (máx. 100)");
     if (dados.tituloLive.length > 100) excedidos.push("tituloLive (máx. 100)");
     if (dados.descricao && dados.descricao.length > 500) excedidos.push("descricao (máx. 500)");
     if (dados.engajamentoChat && dados.engajamentoChat.length > 250) excedidos.push("engajamentoChat (máx. 250)");

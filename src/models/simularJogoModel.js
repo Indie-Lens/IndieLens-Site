@@ -1,5 +1,109 @@
 var database = require("../database/config");
 
+var cacheOpcoesCatalogo = {
+    idHistorico: null,
+    tags: [],
+    generos: []
+};
+
+function normalizarTextoOpcao(texto) {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
+function extrairTermosCatalogo(textoBruto) {
+    if (!textoBruto) return [];
+    return String(textoBruto)
+        .replace(/^[\s\[\]]+|[\s\[\]]+$/g, "")
+        .split(",")
+        .map(function (item) {
+            return item.replace(/[\[\]'"]/g, "").trim();
+        })
+        .filter(Boolean);
+}
+
+function agregarTermosOrdenados(rows, campo) {
+    var contagem = new Map();
+
+    for (var i = 0; i < rows.length; i++) {
+        var termos = extrairTermosCatalogo(rows[i][campo]);
+        var vistosNoJogo = new Set();
+
+        for (var j = 0; j < termos.length; j++) {
+            var termo = termos[j];
+            var chave = normalizarTextoOpcao(termo);
+            if (!chave || vistosNoJogo.has(chave)) continue;
+            vistosNoJogo.add(chave);
+
+            var atual = contagem.get(chave);
+            if (atual) {
+                atual.total += 1;
+            } else {
+                contagem.set(chave, {
+                    nome: termo,
+                    chave: chave,
+                    total: 1
+                });
+            }
+        }
+    }
+
+    return Array.from(contagem.values()).sort(function (a, b) {
+        return b.total - a.total || a.nome.localeCompare(b.nome, "pt-BR");
+    });
+}
+
+async function obterOpcoesCatalogo(tipo, busca, limite) {
+    var tipoNormalizado = tipo === "generos" ? "generos" : "tags";
+    var limiteNum = Math.min(50, Math.max(1, Number(limite) || 20));
+    var regRows = await database.executar("SELECT MAX(id_historico) AS idHistoricoAtual FROM historico_base;");
+    var idHistoricoAtual = regRows && regRows[0] ? regRows[0].idHistoricoAtual : null;
+
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return [];
+    }
+
+    if (cacheOpcoesCatalogo.idHistorico !== idHistoricoAtual) {
+        var detalhesRows = await database.executar(
+            "SELECT tags, generos FROM jogo_detalhes WHERE id_historico = ?;",
+            [idHistoricoAtual]
+        ) || [];
+
+        cacheOpcoesCatalogo = {
+            idHistorico: idHistoricoAtual,
+            tags: agregarTermosOrdenados(detalhesRows, "tags"),
+            generos: agregarTermosOrdenados(detalhesRows, "generos")
+        };
+    }
+
+    var lista = cacheOpcoesCatalogo[tipoNormalizado] || [];
+    var buscaNorm = normalizarTextoOpcao(busca);
+
+    if (!buscaNorm) {
+        return lista.slice(0, limiteNum).map(function (item) {
+            return { nome: item.nome, total: item.total };
+        });
+    }
+
+    var prefixo = [];
+    var contem = [];
+    for (var i = 0; i < lista.length; i++) {
+        var item = lista[i];
+        if (item.chave.startsWith(buscaNorm)) {
+            prefixo.push(item);
+        } else if (item.chave.includes(buscaNorm)) {
+            contem.push(item);
+        }
+    }
+
+    return prefixo.concat(contem).slice(0, limiteNum).map(function (item) {
+        return { nome: item.nome, total: item.total };
+    });
+}
+
 function cadastrar(idUsuario, nome, preco, data, tag, genero) {
     var instrucaoSql = `
         INSERT INTO projeto_simulacao
@@ -95,5 +199,6 @@ module.exports = {
     cadastrar,
     atualizar,
     jogos_semelhantes,
-    deletar
+    deletar,
+    obterOpcoesCatalogo
 };
