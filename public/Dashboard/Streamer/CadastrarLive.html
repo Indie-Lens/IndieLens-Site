@@ -12,8 +12,8 @@
         <main class="cadastro-container">
 
             <header class="cadastro-header">
-                <h1>Cadastrar Nova Live</h1>
-                <p>Registre sua transmissão para gerar análises do seu desempenho.</p>
+                <h1 id="tituloFormulario">Cadastrar Nova Live</h1>
+                <p id="descricaoFormulario">Registre sua transmissão para gerar análises do seu desempenho.</p>
             </header>
 
             <div class="stepper" id="stepper">
@@ -224,10 +224,19 @@
             </form>
         </main>
 
+        <script src="./JS/lives.js"></script>
         <script>
             let etapaAtual = 1;
             const totalEtapas = 4;
             const notasTexto = ['', 'Fraca', 'Abaixo do esperado', 'Regular', 'Boa', 'Excelente'];
+            const idLiveEdicao = new URLSearchParams(window.location.search).get("id");
+            const botaoSalvar = document.querySelector('.btn-salvar-final');
+
+            if (idLiveEdicao) {
+                document.getElementById("tituloFormulario").textContent = "Editar Live";
+                document.getElementById("descricaoFormulario").textContent = "Atualize os dados da sua transmissão.";
+                botaoSalvar.textContent = "Salvar alterações";
+            }
 
             function atualizarStepper() {
                 document.querySelectorAll('.stepper-etapa').forEach(el => {
@@ -505,6 +514,47 @@
                 }
             });
 
+            async function carregarLiveParaEdicao() {
+                if (!idLiveEdicao) return;
+
+                botaoSalvar.disabled = true;
+                botaoSalvar.textContent = "Carregando...";
+                try {
+                    const live = await LivesAPI.buscarPorId(idLiveEdicao);
+                    const campos = {
+                        jogo: live.nomeJogo,
+                        categoria: live.categoria,
+                        tituloLive: live.tituloLive,
+                        descricao: live.descricao,
+                        dataLive: live.dataLive,
+                        horaInicio: live.horaInicio.slice(0, 5),
+                        horaTermino: live.horaTermino.slice(0, 5),
+                        mediaEspectadores: live.mediaEspectadores,
+                        picoEspectadores: live.picoEspectadores,
+                        visualizacoes: live.visualizacoesTotais,
+                        novosSeguidores: live.novosSeguidores,
+                        engajamentoChat: live.engajamentoChat,
+                        pontoAlto: live.pontoAlto,
+                        pontoMelhoria: live.pontoMelhoria
+                    };
+                    Object.entries(campos).forEach(([id, valor]) => {
+                        document.getElementById(id).value = valor == null ? "" : valor;
+                    });
+                    jogoSelecionado = { nome: live.nomeJogo };
+                    notaInput.value = live.notaAvaliacao;
+                    notaEl.textContent = notasTexto[live.notaAvaliacao] || "";
+                    iluminar(Number(live.notaAvaliacao));
+                    document.getElementById("horaTermino").dispatchEvent(new Event("change"));
+                } catch (erro) {
+                    window.alert(erro.message);
+                    botaoSalvar.disabled = true;
+                    return;
+                }
+
+                botaoSalvar.disabled = false;
+                botaoSalvar.textContent = "Salvar alterações";
+            }
+
             document.getElementById('formCadastroLive').addEventListener('submit', async e => {
                 e.preventDefault();
                 if (!notaInput.value)
@@ -532,34 +582,38 @@
                     pontoMelhoria: valor('pontoMelhoria')
                 };
 
-                const botao = document.querySelector('.btn-salvar-final');
-                botao.disabled = true;
-                botao.textContent = 'Salvando...';
+                botaoSalvar.disabled = true;
+                botaoSalvar.textContent = idLiveEdicao ? 'Salvando alterações...' : 'Salvando...';
 
                 try {
-                    await LivesAPI.cadastrar(dados);
+                    if (idLiveEdicao) {
+                        await LivesAPI.atualizar(idLiveEdicao, dados);
+                    } else {
+                        await LivesAPI.cadastrar(dados);
+                    }
 
                     if (window.parent !== window) {
-                        // aberto dentro do modal do histórico: avisa a página pai
                         const destinoOrigin = window.location.origin && window.location.origin !== 'null'
                             ? window.location.origin
                             : '*';
-                        window.parent.postMessage({ tipo: 'live-cadastrada' }, destinoOrigin);
+                        window.parent.postMessage({
+                            tipo: idLiveEdicao ? 'live-atualizada' : 'live-cadastrada'
+                        }, destinoOrigin);
                     } else {
                         window.location.href = './selecionarLive.html';
                     }
                 } catch (erro) {
                     alert(erro.message);
-                    botao.disabled = false;
-                    botao.textContent = 'Salvar Live';
+                    botaoSalvar.disabled = false;
+                    botaoSalvar.textContent = idLiveEdicao ? 'Salvar alterações' : 'Salvar Live';
                 }
             });
 
             atualizarStepper();
             configurarAutocompleteJogo();
+            carregarLiveParaEdicao();
         </script>
 
-        <script src="./JS/lives.js"></script>
         <script src="./JS/global.js"></script>
     </body>
 </html>
