@@ -75,7 +75,12 @@
     const abrir  = document.getElementById("abrirCadastro");
     const fechar = document.getElementById("fecharCadastro");
 
-    abrir.addEventListener("click", () => modal.classList.add("ativo"));
+    abrir.addEventListener("click", () => {
+        const iframe = document.querySelector("#modalCadastro iframe");
+        iframe.src = "./CadastrarLive.html";
+        iframe.title = "Cadastrar nova live";
+        modal.classList.add("ativo");
+    });
     fechar.addEventListener("click", () => modal.classList.remove("ativo"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("ativo"); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("ativo"); });
@@ -94,8 +99,8 @@
     function cardLive(l) {
         const detalhes = `${LivesFmt.data(l.dataLive)} • ${LivesFmt.hora(l.horaInicio)} - ${LivesFmt.hora(l.horaTermino)}`;
         return `
-        <a href="./dashboardLive.html?id=${encodeURIComponent(l.idLive)}">
             <article class="card-live">
+                <a class="card-live-conteudo" href="./dashboardLive.html?id=${encodeURIComponent(l.idLive)}">
                 <div class="card-header">
                     <div class="thumb-container">
                         <img src="${esc(l.imagemJogo || LivesFmt.imagemJogo(l.nomeJogo))}" alt="${esc(l.nomeJogo)}" onerror="this.onerror=null;this.src='../../assets/imgs/Logo.jpeg';" />
@@ -103,7 +108,6 @@
                     <div class="info-principal">
                         <div class="topo-info">
                             <h3>${esc(l.nomeJogo)}</h3>
-                            <button class="btn-opcoes"></button>
                         </div>
                         ${l.categoria ? `<span class="categoria">${esc(l.categoria)}</span>` : ""}
                         <p class="descricao-live">${esc(l.tituloLive)}</p>
@@ -128,8 +132,17 @@
                     </div>
                 </div>
                 ${l.categoria ? `<div class="card-tags"><span class="tag">${esc(l.categoria)}</span></div>` : ""}
+                </a>
+                <div class="card-acoes">
+                    <button class="btn-live-acao btn-live-editar" type="button" data-editar-live="${esc(l.idLive)}">
+                        <i class="fa-solid fa-pen"></i> Editar
+                    </button>
+                    <button class="btn-live-acao btn-live-excluir" type="button" data-excluir-live="${esc(l.idLive)}">
+                        <i class="fa-solid fa-trash"></i> Remover
+                    </button>
+                </div>
             </article>
-        </a>`;
+        `;
     }
 
     function preencherFiltros() {
@@ -180,15 +193,50 @@
         }
     }
 
+    grid.addEventListener("click", async (evento) => {
+        const editar = evento.target.closest("[data-editar-live]");
+        if (editar) {
+            evento.preventDefault();
+            evento.stopPropagation();
+            const iframe = document.querySelector("#modalCadastro iframe");
+            iframe.src = `./CadastrarLive.html?id=${encodeURIComponent(editar.dataset.editarLive)}`;
+            iframe.title = "Editar live";
+            modal.classList.add("ativo");
+            return;
+        }
+
+        const excluir = evento.target.closest("[data-excluir-live]");
+        if (!excluir) return;
+
+        evento.preventDefault();
+        evento.stopPropagation();
+        const live = todasAsLives.find(l => String(l.idLive) === excluir.dataset.excluirLive);
+        if (!live || !window.confirm(`Remover a live "${live.tituloLive}"? Esta ação não pode ser desfeita.`)) return;
+
+        excluir.disabled = true;
+        try {
+            await LivesAPI.excluir(live.idLive);
+            todasAsLives = todasAsLives.filter(l => String(l.idLive) !== String(live.idLive));
+            preencherFiltros();
+            renderizar();
+        } catch (erro) {
+            window.alert(erro.message);
+            excluir.disabled = false;
+        }
+    });
+
     ["busca", "filtroJogo", "filtroCategoria", "ordenacao"].forEach(id => {
         document.getElementById(id).addEventListener(id === "busca" ? "input" : "change", renderizar);
     });
 
-    // o formulário (iframe) avisa quando uma live foi salva
+    // O formulário (iframe) avisa quando uma live foi criada ou atualizada.
     window.addEventListener("message", (e) => {
-        if (e.origin !== window.location.origin || !e.data || e.data.tipo !== "live-cadastrada") return;
+        if (e.origin !== window.location.origin || !e.data ||
+            !["live-cadastrada", "live-atualizada"].includes(e.data.tipo)) return;
         modal.classList.remove("ativo");
-        document.querySelector("#modalCadastro iframe").src = "./CadastrarLive.html"; // formulário limpo
+        const iframe = document.querySelector("#modalCadastro iframe");
+        iframe.src = "./CadastrarLive.html";
+        iframe.title = "Cadastrar nova live";
         carregarLives();
     });
 
