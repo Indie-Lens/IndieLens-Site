@@ -28,6 +28,14 @@
                             <p>Análise baseada nos dados que você registrou.</p>
                         </div>
                     </div>
+                    <div class="topo-acoes-live">
+                        <button type="button" class="btn-live-acao editar" id="btnEditarLive">
+                            <i class="fa-solid fa-pen-to-square"></i> Editar
+                        </button>
+                        <button type="button" class="btn-live-acao remover" id="btnRemoverLive">
+                            <i class="fa-solid fa-trash"></i> Remover
+                        </button>
+                    </div>
                 </div>
 
                 <div class="cartao cartao-identidade">
@@ -177,6 +185,15 @@
         </main>
     </div>
 
+    <div class="modal-overlay" id="modalEditarLive">
+        <div class="modal-container">
+            <button class="fechar-modal" id="fecharModalEditarLive" aria-label="Fechar edição">
+                &times;
+            </button>
+            <iframe id="iframeEditarLive" src="about:blank" title="Editar live"></iframe>
+        </div>
+    </div>
+
     <script src="./JS/lives.js"></script>
     <script src="./JS/dashboardLive.js"></script>
 
@@ -206,6 +223,7 @@ function fecharMenuMobile() {
 
 }
 </script>
+    <script src="/js/logUsuario.js"></script>
     <script src="./JS/global.js"></script>
 
 </body>

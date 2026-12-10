@@ -1,3 +1,12 @@
+(function garantirLoggerUsuario() {
+    if (window.__indieLensLogInitialized || document.querySelector('script[src*="logUsuario.js"]')) {
+        return;
+    }
+    const script = document.createElement('script');
+    script.src = '/js/logUsuario.js';
+    (document.head || document.documentElement).appendChild(script);
+})();
+
 function normalizarPerfilSidebar(valor) {
     const chave = String(valor || '').trim().toUpperCase();
     if (chave === 'STREAMER' || chave === '4' || chave === '1') return 'STREAMER';
@@ -101,6 +110,9 @@ window.atualizarUsuarioSidebar = (escopo = document) => {
             if (!linkSair.dataset.logoutBound) {
                 linkSair.dataset.logoutBound = '1';
                 linkSair.addEventListener('click', () => {
+                    if (!window.__indieLensLogInitialized && typeof window.encerrarSessaoUsuario === 'function') {
+                        window.encerrarSessaoUsuario();
+                    }
                     sessionStorage.clear();
                 });
             }

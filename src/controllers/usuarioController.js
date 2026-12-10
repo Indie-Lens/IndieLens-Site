@@ -1,4 +1,5 @@
 var usuarioModel = require("../models/usuarioModel");
+var logModel = require("../models/logModel");
 
 const MAPA_TIPO_USUARIO = {
     STREAMER: "STREAMER",
@@ -157,21 +158,25 @@ function autenticar(req, res) {
 
             if (resultado.length == 1) {
                 const usuario = resultado[0];
-                res.json({
-                    id: usuario.id_usuario,
-                    tipoUsuario: usuario.tipo_usuario,
-                    perfil: usuario.tipo_usuario,
-                    nome: usuario.nome,
-                    email: usuario.email,
-                    idStreamer: usuario.id_streamer ?? null,
-                    nickname: usuario.nickname ?? null,
-                    nomeTwitch: usuario.nome_twitch ?? null,
-                    urlCanal: usuario.url_canal ?? null,
-                    idCorporacao: usuario.id_corporacao ?? null,
-                    nomeEstudio: usuario.nome_studio ?? null,
-                    urlEstudio: usuario.url_studio ?? null,
-                    tipoJogo: usuario.tipo_jogo ?? null
-                });
+                return logModel.iniciarSessao(usuario.id_usuario)
+                    .then(function (idSessao) {
+                        res.json({
+                            id: usuario.id_usuario,
+                            idSessao: idSessao ?? null,
+                            tipoUsuario: usuario.tipo_usuario,
+                            perfil: usuario.tipo_usuario,
+                            nome: usuario.nome,
+                            email: usuario.email,
+                            idStreamer: usuario.id_streamer ?? null,
+                            nickname: usuario.nickname ?? null,
+                            nomeTwitch: usuario.nome_twitch ?? null,
+                            urlCanal: usuario.url_canal ?? null,
+                            idCorporacao: usuario.id_corporacao ?? null,
+                            nomeEstudio: usuario.nome_studio ?? null,
+                            urlEstudio: usuario.url_studio ?? null,
+                            tipoJogo: usuario.tipo_jogo ?? null
+                        });
+                    });
             } else if (resultado.length == 0) {
                 res.status(403).json({ mensagem: "E-mail e/ou senha inválido(s)." });
             } else {

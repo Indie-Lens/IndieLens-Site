@@ -16,6 +16,21 @@ function validarSessao() {
 }
 
 function limparSessao() {
+    var idUsuario = Number.parseInt(sessionStorage.getItem("ID_USUARIO") || "", 10);
+    var idSessao = Number.parseInt(sessionStorage.getItem("ID_SESSAO") || "", 10);
+    if (typeof window.encerrarSessaoUsuario === "function") {
+        window.encerrarSessaoUsuario();
+    } else if (Number.isInteger(idUsuario) && idUsuario > 0 && typeof fetch === "function") {
+        fetch("/logs/sessao/encerrar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                idUsuario: idUsuario,
+                idSessao: Number.isInteger(idSessao) && idSessao > 0 ? idSessao : null
+            }),
+            keepalive: true
+        }).catch(function () {});
+    }
     sessionStorage.clear();
     window.location = "/login.html";
 }

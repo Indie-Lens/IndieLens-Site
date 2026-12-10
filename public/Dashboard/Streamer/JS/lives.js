@@ -70,7 +70,28 @@ const LivesAPI = (function () {
         return resposta;
     }
 
-    return { idStreamer, listar, buscarPorId, cadastrar };
+    // PUT /lives/:id
+    async function atualizar(idLive, dados) {
+        const { idStreamer: idStr, idUsuario: idUsr } = exigirIdentificacao();
+        const payload = Object.assign({}, dados);
+        if (idStr) payload.idStreamer = idStr;
+        if (idUsr) payload.idUsuario = idUsr;
+
+        return requisitar(`/lives/${encodeURIComponent(idLive)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+    }
+
+    // DELETE /lives/:id?streamerId=&idUsuario=
+    function excluir(idLive) {
+        return requisitar(`/lives/${encodeURIComponent(idLive)}?${montarQueryIdentificacao()}`, {
+            method: "DELETE"
+        });
+    }
+
+    return { idStreamer, listar, buscarPorId, cadastrar, atualizar, excluir };
 })();
 
 

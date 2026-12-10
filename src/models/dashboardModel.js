@@ -381,7 +381,7 @@ async function listaPerfil({ idStreamer, idUsuario } = {}) {
                 0
               ) >= 70
           ${filtroGeneroSQL}
-        ORDER BY COALESCE(mt.peak_CCU, 0) DESC, COALESCE(mt.qtd_recomendacoes, 0) DESC, COALESCE(mt.nota_score, 0) DESC, m.id_jogo ASC
+        ORDER BY taxaAprovacao DESC, COALESCE(mt.peak_CCU, 0) DESC, COALESCE(mt.qtd_recomendacoes, 0) DESC, COALESCE(mt.nota_score, 0) DESC, m.id_jogo ASC
         LIMIT 60;
     `;
 
@@ -389,6 +389,7 @@ async function listaPerfil({ idStreamer, idUsuario } = {}) {
     const linhas = await database.executar(instrucaoSQL, params);
     return (linhas || [])
         .filter(ehJogoSeguroParaLive)
+        .sort((a, b) => Number(b.taxaAprovacao || 0) - Number(a.taxaAprovacao || 0))
         .slice(0, 20)
         .map(({ idJogo, nome, generos, peakCcu, taxaAprovacao, imagem }) => ({
             idJogo,

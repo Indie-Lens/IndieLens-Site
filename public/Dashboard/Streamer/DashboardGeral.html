@@ -357,9 +357,9 @@
 
     <script>
         const metaLista = {
-            alta:        { titulo: 'Jogos em alta',  subtitulo: 'Os 20 jogos mais populares das últimas duas semanas' },
+            alta:        { titulo: 'Jogos em alta',  subtitulo: '' },
             promocao:    { titulo: 'Em promoção',    subtitulo: 'Jogos com 90% ou mais de desconto atualmente' },
-            perfil:      { titulo: 'A sua cara',     subtitulo: 'Jogos mais populares com base no seu perfil' },
+            perfil:      { titulo: 'A sua cara',     subtitulo: 'Jogos ordenados por compatibilidade com o seu perfil' },
             lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Lançamentos do mês atual' }
         };
 
@@ -399,7 +399,9 @@
             if (!meta) return;
 
             document.getElementById('modalTitulo').textContent = meta.titulo;
-            document.getElementById('modalSubtitulo').textContent = meta.subtitulo;
+            const subtituloEl = document.getElementById('modalSubtitulo');
+            subtituloEl.textContent = meta.subtitulo || '';
+            subtituloEl.style.display = meta.subtitulo ? '' : 'none';
             document.getElementById('modalLista').innerHTML = '<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">Carregando...</p>';
             document.getElementById('modalJogos').classList.add('ativo');
 
@@ -413,7 +415,10 @@
                         document.getElementById('modalLista').innerHTML = `<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">${msgVazio}</p>`;
                         return;
                     }
-                    document.getElementById('modalLista').innerHTML = jogos.map(j => `
+                    const listaOrdenada = tipo === 'perfil'
+                        ? [...jogos].sort((a, b) => Number(b.taxaAprovacao || 0) - Number(a.taxaAprovacao || 0))
+                        : jogos;
+                    document.getElementById('modalLista').innerHTML = listaOrdenada.map(j => `
                         <a class="item-jogo" href="pagJogo.html?id=${encodeURIComponent(j.idJogo)}&jogo=${slugJogo(j.nome)}">
                             <img src="${j.imagem || IMG_PADRAO}" alt="${j.nome}">
                             <div class="item-info">
@@ -543,6 +548,7 @@
             .then(data => { document.getElementById("sidebar").innerHTML = data; })
             .catch(e => console.log(e));
     </script>
+    <script src="/js/logUsuario.js"></script>
     <script src="./JS/global.js"></script>
 
     <script>
