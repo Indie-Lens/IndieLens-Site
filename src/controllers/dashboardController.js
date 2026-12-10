@@ -69,6 +69,10 @@ function graficoEngajamento(req, res) {
     responder(dashboardModel.graficoEngajamento(), res);
 }
 
+function graficoOportunidade(req, res) {
+    responder(dashboardModel.graficoOportunidade(), res);
+}
+
 function graficoPerfil(req, res) {
     var idStreamer = req.query.idStreamer;
     var idUsuario = req.query.idUsuario;
@@ -106,6 +110,7 @@ module.exports = {
     graficoCcu,
     graficoTags,
     graficoEngajamento,
+    graficoOportunidade,
     graficoPerfil,
     leadGeral,
     leadEspecifico

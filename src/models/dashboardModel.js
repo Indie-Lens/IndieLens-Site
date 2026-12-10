@@ -350,19 +350,109 @@ async function graficoEngajamento() {
         return [];
     }
 
+    // Filtra apenas jogos com ambos os campos de playtime preenchidos.
+    // Ordena por maior engajamento recente (últimas 2 semanas) para mostrar
+    // os jogos mais relevantes para o gráfico — não os maiores por CCU,
+    // que frequentemente não têm o dado das 2 semanas disponível.
     const instrucaoSQL = `
         SELECT
             m.nome                       AS nome,
-            p.media_horas_total          AS horasTotal,
-            p.media_horas_duas_semanas   AS horasDuasSemanas
-        FROM jogo_metricas mt
-        JOIN jogo_main m ON m.id_jogo = mt.id_jogo AND m.id_historico = mt.id_historico
-        JOIN jogo_playtime p  ON mt.id_jogo = p.id_jogo AND mt.id_historico = p.id_historico
-        WHERE mt.id_historico = ?
-        ORDER BY mt.peak_CCU DESC
-        LIMIT 4;
+            COALESCE(p.media_horas_total, 0)         AS horasTotal,
+            COALESCE(p.media_horas_duas_semanas, 0)  AS horasDuasSemanas
+        FROM jogo_playtime p
+        JOIN jogo_main m
+          ON m.id_jogo = p.id_jogo AND m.id_historico = p.id_historico
+        LEFT JOIN jogo_metricas mt
+          ON mt.id_jogo = p.id_jogo AND mt.id_historico = p.id_historico
+        WHERE p.id_historico = ?
+          AND p.media_horas_duas_semanas IS NOT NULL
+          AND p.media_horas_duas_semanas > 0
+          AND p.media_horas_total IS NOT NULL
+          AND p.media_horas_total > 0
+        ORDER BY p.media_horas_duas_semanas DESC, COALESCE(mt.peak_CCU, 0) DESC, m.id_jogo ASC
+        LIMIT 5;
     `;
     return database.executar(instrucaoSQL, [idHistoricoAtual]);
+}
+
+/*
+ * graficoOportunidade — Ranking "Zona de Oportunidade"
+ *
+ * Responde à dor do streamer de pequeno/médio porte:
+ * "Preciso encontrar jogos com boa recepção e menor concorrência."
+ *
+ * Score de oportunidade:
+ *   aprovacao * (1 - peakCcu / peakCcuMax)
+ *
+ * Lógica: premia aprovação alta e penaliza CCU alto (mais concorrência).
+ * Jogos gigantes (CS:GO, Dota) caem. Jogos bem avaliados com público
+ * médio sobem — exatamente o nicho ideal para streamers pequenos.
+ *
+ * Filtragem (127k → ~8 barras úteis):
+ *   1. Exige pelo menos 200 avaliações (dado confiável).
+ *   2. Exige peak_CCU > 0.
+ *   3. Top 300 por CCU como pool representativo do mercado relevante.
+ *   4. Calcula score e retorna os 8 melhores.
+ */
+async function graficoOportunidade() {
+    const idHistoricoAtual = await obterIdHistoricoAtual();
+    if (idHistoricoAtual === null || idHistoricoAtual === undefined) {
+        return [];
+    }
+
+    const instrucaoSQL = `
+        SELECT
+            m.nome          AS nome,
+            m.id_jogo       AS idJogo,
+            mt.peak_CCU     AS peakCcu,
+            ROUND(
+                COALESCE(
+                    mt.taxa_aprovacao,
+                    (mt.avaliacoes_positivas * 100.0)
+                        / NULLIF(mt.avaliacoes_positivas + mt.avaliacoes_negativas, 0)
+                ), 1
+            )               AS aprovacao,
+            (mt.avaliacoes_positivas + mt.avaliacoes_negativas) AS totalAvaliacoes
+        FROM (
+            SELECT id_jogo, id_historico, peak_CCU, taxa_aprovacao,
+                   avaliacoes_positivas, avaliacoes_negativas
+            FROM jogo_metricas
+            WHERE id_historico = ?
+              AND peak_CCU > 0
+              AND (avaliacoes_positivas + avaliacoes_negativas) >= 200
+            ORDER BY peak_CCU DESC
+            LIMIT 300
+        ) mt
+        JOIN jogo_main m
+          ON m.id_jogo = mt.id_jogo AND m.id_historico = ?
+        ORDER BY peak_CCU DESC;
+    `;
+
+    const rows = await database.executar(instrucaoSQL, [idHistoricoAtual, idHistoricoAtual]);
+    if (!rows || rows.length === 0) return [];
+
+    const ccuMax = Math.max(...rows.map(r => Number(r.peakCcu) || 0));
+
+    const comScore = rows.map(r => {
+        const ap  = Number(r.aprovacao)  || 0;
+        const ccu = Number(r.peakCcu)    || 0;
+        // Score: premia aprovação, penaliza dominância de CCU
+        const score = ccuMax > 0
+            ? Math.round(ap * (1 - (ccu / ccuMax) * 0.7))
+            : Math.round(ap);
+        return { ...r, score };
+    });
+
+    // Ordena pelo score e devolve os 8 melhores
+    comScore.sort((a, b) => b.score - a.score);
+    return comScore.slice(0, 8).map(r => ({
+        nome:            r.nome,
+        idJogo:          r.idJogo,
+        peakCcu:         Number(r.peakCcu)         || 0,
+        aprovacao:       Number(r.aprovacao)        || 0,
+        totalAvaliacoes: Number(r.totalAvaliacoes)  || 0,
+        score:           r.score
+    }));
 }
 
 const EXPRESSAO_APROVACAO = `
@@ -1102,6 +1192,7 @@ module.exports = {
     graficoCcu,
     graficoTags,
     graficoEngajamento,
+    graficoOportunidade,
     graficoPerfil,
     leadGeral,
     leadEspecifico
