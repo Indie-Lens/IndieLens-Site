@@ -26,9 +26,10 @@
     }
 
     .conteudo {
-        width: calc(100% - 245px);
-        margin-left: 245px;
+        width: calc(100% - 260px);
+        margin-left: 260px;
         padding: 28px;
+        min-width: 0;
     }
 
     .topo {
@@ -419,10 +420,27 @@
         font-size: 12px;
     }
 
+    @media (min-width: 1500px) {
+        .conteudo {
+            padding: 34px clamp(32px, 3vw, 56px);
+        }
+
+        .topo,
+        .metricas,
+        .grade {
+            max-width: 1640px;
+            margin-inline: auto;
+        }
+
+        .grafico {
+            height: 245px;
+        }
+    }
+
     @media (max-width: 1100px) {
         .conteudo {
-            width: calc(100% - 210px);
-            margin-left: 210px;
+            width: calc(100% - 260px);
+            margin-left: 260px;
             padding: 22px;
         }
 
@@ -435,7 +453,7 @@
         }
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 768px) {
         .layout {
             display: block;
         }
@@ -448,7 +466,7 @@
         .conteudo {
             width: 100%;
             margin: 0;
-            padding: 18px 13px;
+            padding: 68px 16px 28px;
         }
 
         .topo {
@@ -479,10 +497,21 @@
 
         .painel {
             padding: 13px;
+            overflow-x: auto;
+        }
+
+        .subtitulo {
+            margin-left: 0;
+        }
+
+        .ranking-trilho {
+            margin-left: 0;
+            width: 100%;
         }
 
         table {
-            font-size: .7rem;
+            font-size: .75rem;
+            min-width: 420px;
         }
 
         th,
@@ -492,5 +521,11 @@
 
         .grafico {
             height: 180px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .metricas {
+            grid-template-columns: 1fr;
         }
     }
