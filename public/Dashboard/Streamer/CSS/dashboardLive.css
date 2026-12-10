@@ -280,3 +280,91 @@ body {
 
 .linha-atual td { color: var(--verde-primario); }
 .linha-atual:hover td { color: var(--verde-primario) !important; cursor: default !important; }
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+/* Telas médias: indicadores e gráficos reduzem colunas */
+@media (max-width: 1100px) {
+    .linha-indicadores {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .linha-graficos {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .linha-inferior {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Tablet: sidebar vira modo ícone (tratada em sidebar.css); ajusta o conteúdo */
+@media (max-width: 768px) {
+    .conteudo-principal {
+        padding: 20px 18px 24px 18px;
+    }
+
+    .topo-pagina {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .topo-esquerda h1 {
+        font-size: 1.1rem;
+    }
+
+    .perfil .nome {
+        display: none;
+    }
+
+    .linha-indicadores {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .linha-graficos {
+        grid-template-columns: 1fr;
+    }
+
+    .cartao-identidade {
+        grid-template-columns: 110px 1fr;
+    }
+
+    .container-grafico {
+        height: 230px;
+    }
+}
+
+/* Celular: coluna única e cartão de identidade empilhado */
+@media (max-width: 540px) {
+    .linha-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .cartao-identidade {
+        grid-template-columns: 1fr;
+    }
+
+    .identidade-capa {
+        min-height: 150px;
+    }
+
+    .identidade-meta {
+        gap: 10px;
+    }
+
+    .topo-esquerda p {
+        display: none;
+    }
+
+    /* tabela com rolagem horizontal pra não quebrar o layout */
+    .cartao-tabela,
+    .linha-inferior .cartao {
+        overflow-x: auto;
+    }
+
+    .tabela-recentes {
+        min-width: 480px;
+    }
+}

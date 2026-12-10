@@ -408,10 +408,6 @@ body {
 }
 
 @media (max-width: 768px) {
-    .container > .sidebar {
-        display: none;
-    }
-
     .conteudo-principal {
         padding: 20px 18px 24px 18px;
     }
