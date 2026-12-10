@@ -138,10 +138,10 @@
                 <div class="linha-inferior-dupla">
 
                     <div class="cartao">
-                        <h3>Ainda prende o público?</h3>
-                        <p class="cartao-subtitulo">Compare o interesse das últimas 2 semanas com o total.</p>
+                        <h3>Zona de oportunidade</h3>
+                        <p class="cartao-subtitulo">Boa avaliação + público real = menos concorrência para você crescer.</p>
                         <div class="container-grafico-pequeno">
-                            <canvas id="graficoEngajamento"></canvas>
+                            <canvas id="graficoOportunidade"></canvas>
                         </div>
                     </div>
 
@@ -250,39 +250,71 @@
             })
             .catch(e => console.log('Erro gráfico Tags:', e));
 
-        fetch(`/dashboard/grafico/engajamento`)
+        fetch(`/dashboard/grafico/oportunidade`)
             .then(res => res.json())
             .then(dados => {
-                new Chart(document.getElementById('graficoEngajamento'), {
+                if (!dados || !dados.length) return;
+
+                // Ordena do menor score para o maior (Chart.js renderiza de baixo pra cima)
+                const ordenado = [...dados].sort((a, b) => a.score - b.score);
+
+                const labels = ordenado.map(j => j.nome.length > 20 ? j.nome.slice(0, 18) + '…' : j.nome);
+                const scores = ordenado.map(j => j.score);
+                const ccus   = ordenado.map(j => j.peakCcu);
+                const max    = Math.max(...scores);
+
+                // Cor por faixa de score: verde = top oportunidade, roxo = bom, cinza = médio
+                const corBarra = s => {
+                    if (s >= max * 0.85) return corVerde;
+                    if (s >= max * 0.65) return corRoxo;
+                    return corCinza + '99';
+                };
+
+                new Chart(document.getElementById('graficoOportunidade'), {
                     type: 'bar',
                     data: {
-                        labels: dados.map(j => j.nome.length > 12 ? j.nome.slice(0, 10) + '...' : j.nome),
-                        datasets: [
-                            {
-                                label: 'Últimas 2 semanas',
-                                data: dados.map(j => j.horasDuasSemanas),
-                                backgroundColor: corRoxo,
-                                borderRadius: 4
-                            },
-                            {
-                                label: 'Total',
-                                data: dados.map(j => j.horasTotal - j.horasDuasSemanas),
-                                backgroundColor: 'rgba(156, 255, 0, 0.35)',
-                                borderRadius: 4
-                            }
-                        ]
+                        labels,
+                        datasets: [{
+                            label: 'Score de oportunidade',
+                            data: scores,
+                            backgroundColor: scores.map(corBarra),
+                            borderRadius: 4,
+                            borderSkipped: false
+                        }]
                     },
                     options: {
-                        responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } },
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: items => ordenado[items[0].dataIndex].nome,
+                                    label: item => {
+                                        const d = ordenado[item.dataIndex];
+                                        return [
+                                            `Score: ${d.score}`,
+                                            `Aprovação: ${d.aprovacao}%`,
+                                            `Peak CCU: ${Number(d.peakCcu).toLocaleString('pt-BR')}`
+                                        ];
+                                    }
+                                }
+                            }
+                        },
                         scales: {
-                            x: { stacked: true, grid: { display: false } },
-                            y: { stacked: true, beginAtZero: true, grid: { color: corBorda }, ticks: { callback: v => v + 'h' } }
+                            x: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: { color: corBorda },
+                                ticks: { display: false }
+                            },
+                            y: { grid: { display: false } }
                         }
                     }
                 });
             })
-            .catch(e => console.log('Erro gráfico Engajamento:', e));
+            .catch(e => console.log('Erro gráfico Oportunidade:', e));
 
         const paramsPerfil = new URLSearchParams();
         const idStreamerPerfil = sessionStorage.getItem('ID_STREAMER');

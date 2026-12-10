@@ -27,6 +27,10 @@ router.get("/grafico/engajamento", function (req, res) {
     dashboardController.graficoEngajamento(req, res);
 });
 
+router.get("/grafico/oportunidade", function (req, res) {
+    dashboardController.graficoOportunidade(req, res);
+});
+
 router.get("/grafico/perfil", function (req, res) {
     dashboardController.graficoPerfil(req, res);
 });
