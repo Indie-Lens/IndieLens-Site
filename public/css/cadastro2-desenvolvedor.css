@@ -192,18 +192,34 @@ body {
 }
 
 
-@media (max-width: 850px) {
+@media (min-width: 1500px) {
     .lado-formulario {
-        width: 60%;
+        justify-content: center;
+        padding: 40px 48px;
+    }
+
+    #form-desenvolvedor {
+        width: min(100%, 440px);
+    }
+
+    .circulo-roxo {
+        width: min(55vw, 720px);
+        height: min(55vw, 720px);
+    }
+}
+
+@media (max-width: 960px) {
+    .lado-formulario {
+        width: 58%;
     }
 
     .lado-imagem {
-        width: 40%;
+        width: 42%;
     }
 
     .personagem {
         height: 65%;
-        right: -15%;
+        right: -12%;
     }
 
     .circulo-roxo {
@@ -216,14 +232,16 @@ body {
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
     .container {
-        min-height: 100vh;
+        min-height: 100dvh;
     }
 
     .lado-formulario {
         width: 100%;
-        padding: 35px 22px;
+        min-height: 100dvh;
+        justify-content: center;
+        padding: 36px 22px;
     }
 
     .lado-imagem {
@@ -241,10 +259,33 @@ body {
     .avatar {
         width: 125px;
         height: 125px;
-        margin-bottom: 32px;
+        margin-bottom: 28px;
     }
 
     #form-desenvolvedor {
-        gap: 24px;
+        gap: 22px;
+    }
+
+    .campo-select {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .lado-formulario {
+        padding: 28px 16px;
+    }
+
+    .cabecalho h1 {
+        font-size: 26px;
+    }
+
+    .cabecalho h2 {
+        font-size: 17px;
+    }
+
+    .botao {
+        width: 100%;
+        font-size: 19px;
     }
 }

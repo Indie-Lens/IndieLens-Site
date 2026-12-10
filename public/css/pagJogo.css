@@ -472,19 +472,89 @@ img {
 
 /* ================= RESPONSIVIDADE ================= */
 
-/* TABLETS */
+/* TELAS GRANDES */
+
+@media (min-width: 1500px) {
+    .header-jogo {
+        width: 46%;
+        max-width: 720px;
+        padding-right: clamp(48px, 6vw, 120px);
+    }
+
+    .header-titulo p {
+        font-size: clamp(36px, 2.5vw, 48px);
+    }
+
+    .container-sobre {
+        width: min(84%, 1380px);
+    }
+}
+
+/* TABLETS E NOTEBOOKS MENORES */
+
+@media (max-width: 1080px) {
+    .banner-jogo,
+    .header {
+        min-height: 70vh;
+    }
+
+    .header-jogo {
+        width: 68%;
+        padding-top: 110px;
+        padding-right: 28px;
+    }
+
+    .container-sobre {
+        width: 92%;
+    }
+
+    .cards {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .card01,
+    .card02,
+    .card03 {
+        flex: 1 1 240px;
+        width: auto;
+    }
+
+    .div-infos {
+        white-space: normal;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .card-suporte {
+        width: 100%;
+        height: auto;
+    }
+
+    .card04 {
+        width: auto;
+        min-width: 220px;
+    }
+
+    .reviews-lista {
+        width: 100%;
+        padding-left: 0;
+    }
+}
+
+/* TABLETS PORTRAIT / MOBILE */
 
 @media (max-width: 768px) {
 
     /* Banner */
 
     .banner-jogo {
-        min-height: 75vh;
+        min-height: 60vh;
         height: auto;
     }
 
     .header {
-        min-height: 75vh;
+        min-height: 60vh;
         height: auto;
         align-items: center;
         justify-content: center;
@@ -495,9 +565,9 @@ img {
     }
 
     .header-jogo {
-        width: 85%;
+        width: 88%;
         min-height: auto;
-        padding: 50px 0;
+        padding: 40px 0;
         align-items: center;
         text-align: center;
     }
@@ -517,13 +587,13 @@ img {
     /* Abas */
 
     .container-sobre-jogo {
-        min-height: 70vh;
+        min-height: 60vh;
         height: auto;
         margin: 30px 0;
     }
 
     .container-sobre {
-        width: 90%;
+        width: 92%;
     }
 
     .opcoes-buttons {
@@ -537,7 +607,7 @@ img {
     }
 
     .container-informacoes {
-        min-height: 400px;
+        min-height: 360px;
         height: auto;
         padding: 25px 20px;
         overflow: visible;
@@ -553,7 +623,8 @@ img {
     .card01,
     .card02,
     .card03 {
-        width: 45%;
+        flex: 1 1 260px;
+        width: 100%;
         height: auto;
     }
 
@@ -564,12 +635,12 @@ img {
     }
 
     .card-suporte {
-        width: 90%;
+        width: 100%;
         height: auto;
     }
 
     .card04 {
-        width: 45%;
+        width: 100%;
     }
 
     /* Reviews */
@@ -606,21 +677,21 @@ img {
     /* Banner */
 
     .banner-jogo {
-        min-height: 85vh;
+        min-height: 68vh;
     }
 
     .header {
-        min-height: 85vh;
+        min-height: 68vh;
     }
 
     .header-jogo {
-        width: 90%;
-        gap: 20px;
-        padding: 35px 0;
+        width: 92%;
+        gap: 16px;
+        padding: 32px 0;
     }
 
     .header-titulo p {
-        font-size: 25px;
+        font-size: 24px;
     }
 
     .header-descricao p {
@@ -679,9 +750,15 @@ img {
     .card01,
     .card02,
     .card03 {
+        flex: none;
         width: 100%;
         padding: 5px;
         align-items: flex-start;
+    }
+
+    .card02 #info-idiomas-lista {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 10px;
     }
 
     .div-infos {

@@ -961,65 +961,46 @@ select {
 
 /* Responsividade */
 
-@media (max-width: 600px) {
-
-    .modal-analise {
-        padding: 12px;
+@media (min-width: 1500px) {
+    .conteudo {
+        padding: 36px clamp(32px, 3vw, 56px) 48px;
     }
 
-    .analise-box {
-        padding: 22px;
-
-        max-height: 94vh;
+    .conteudo-topo,
+    .grid,
+    .vazio {
+        max-width: 1640px;
+        margin-inline: auto;
     }
 
-    .analise-topo h2 {
-        font-size: 22px;
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 22px;
     }
-
-    .analise-info-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .parecidos-titulo {
-        align-items: flex-start;
-    }
-
-    .jogo-parecido {
-        flex-direction: column;
-    }
-
-    .analise-rodape {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
 }
-
-
 
 @media (max-width: 1100px) {
     .conteudo {
+        width: calc(100% - 260px);
+        margin-left: 260px;
         padding: 25px 20px 35px;
     }
 
     .grid {
         gap: 15px;
     }
-}
 
-@media (max-width: 760px) {
     .modal-linha-campos,
     .modal-linha-seletores {
         grid-template-columns: 1fr;
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
     .conteudo {
         width: 100%;
         margin-left: 0;
-        padding: 20px 16px 32px;
+        padding: 68px 16px 32px;
     }
 }
 
@@ -1037,6 +1018,38 @@ select {
     .grid {
         grid-template-columns: 1fr;
     }
+
+    .modal-analise {
+        padding: 12px;
+    }
+
+    .analise-box {
+        padding: 20px;
+        max-height: 94vh;
+    }
+
+    .analise-topo h2 {
+        font-size: 22px;
+    }
+
+    .analise-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .parecidos-titulo {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .jogo-parecido {
+        flex-direction: column;
+    }
+
+    .analise-rodape {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 
 @media (max-width: 480px) {
@@ -1045,6 +1058,14 @@ select {
     }
 
     .modal-box {
-        padding: 20px;
+        padding: 18px;
+    }
+
+    .modal-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .modal-acoes button {
+        width: 100%;
     }
 }

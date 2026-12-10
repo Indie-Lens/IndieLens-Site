@@ -431,13 +431,20 @@ body {
 .btn-menu-mobile {
     display: none;
     position: fixed;
-    top: 15px;
-    left: 15px;
+    top: 14px;
+    left: 14px;
     z-index: 10003;
-    background-color: var(--fundo-elementos);
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--fundo-elementos, #13141c);
     color: white;
-    border: none;
-    font-size: 30px;
+    border: 1px solid var(--borda-suave, #222330);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    font-size: 24px;
+    line-height: 1;
     cursor: pointer;
 }
 
@@ -450,7 +457,7 @@ body {
 @media (max-width: 768px) {
 
     .btn-menu-mobile {
-        display: block;
+        display: inline-flex;
     }
 
     .left-container {
@@ -468,12 +475,13 @@ body {
         display: block;
         position: fixed;
         inset: 0;
-        background-color: rgba(0, 0, 0, 0.5);
+        background-color: rgba(0, 0, 0, 0.55);
         z-index: 10001;
     }
 
     .barra-notificacoes {
         left: 0;
+        width: min(360px, 100vw);
         z-index: 10004;
     }
 

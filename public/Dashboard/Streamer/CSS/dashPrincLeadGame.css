@@ -431,16 +431,36 @@ tbody tr:last-child td {
 }
 
 
+@media (min-width: 1500px) {
+    .conteudo {
+        padding: 34px clamp(32px, 3vw, 56px);
+    }
+
+    .topo,
+    .metricas,
+    .grade {
+        max-width: 1640px;
+        margin-inline: auto;
+    }
+
+    .grafico-chart {
+        height: clamp(270px, 24vh, 360px);
+    }
+}
+
 @media (max-width: 1100px) {
     .conteudo {
-        margin-top: 30px;
         width: calc(100% - 260px);
         margin-left: 260px;
-        padding: 22px;
+        padding: 24px 20px;
     }
 
     .metricas {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metricas > .metrica:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
     }
 
     .grade {
@@ -452,7 +472,7 @@ tbody tr:last-child td {
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
     .layout {
         display: block;
     }
@@ -460,12 +480,12 @@ tbody tr:last-child td {
     .conteudo {
         width: 100%;
         margin: 0;
-        padding: 18px 13px;
+        padding: 68px 16px 28px;
     }
 
     .topo {
-        margin-top: 50px;
-        align-items: flex-start;
+        margin-top: 0;
+        align-items: stretch;
         flex-direction: column;
     }
 
@@ -473,17 +493,33 @@ tbody tr:last-child td {
         font-size: 1.35rem;
     }
 
+    .filtros {
+        align-items: stretch;
+        flex-direction: column;
+        padding-right: 0;
+    }
+
+    .filtro-info {
+        width: 100%;
+    }
+
+    .filtro-info select {
+        width: 100%;
+        min-width: 0;
+        font-size: 15px;
+    }
+
     .metricas {
         gap: 10px;
     }
 
     .metrica {
-        min-height: 112px;
-        padding: 12px;
+        min-height: 118px;
+        padding: 13px;
     }
 
     .metrica-topo {
-        font-size: .68rem;
+        font-size: .72rem;
     }
 
     .metrica strong {
@@ -491,25 +527,33 @@ tbody tr:last-child td {
     }
 
     .painel {
-        padding: 13px;
+        padding: 14px;
+    }
+
+    .painel-cabecalho-grafico {
+        flex-direction: column;
+        gap: 8px;
     }
 
     .grafico-chart {
-        height: 240px;
+        height: 230px;
+    }
+
+    .legenda-tag {
+        margin-left: 0;
     }
 
     .cabecalho-painel {
         flex-direction: column;
     }
-
-    .filtros {
-        align-items: stretch;
-        flex-direction: column;
-    }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 520px) {
     .metricas {
         grid-template-columns: 1fr;
+    }
+
+    .metricas > .metrica:last-child:nth-child(odd) {
+        grid-column: auto;
     }
 }
