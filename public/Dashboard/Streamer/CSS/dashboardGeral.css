@@ -489,3 +489,107 @@ body {
     width: 100%;
     height: 220px;
 }
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+/* Telas médias: gráficos e KPIs começam a empilhar */
+@media (max-width: 1100px) {
+    .linha-kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .linha-graficos-dupla,
+    .linha-inferior-dupla {
+        grid-template-columns: 1fr;
+    }
+
+    .jogo-conteudo h2 {
+        font-size: 1.7rem;
+    }
+}
+
+/* Tablet: sidebar vira modo ícone (tratada em sidebar.css); ajusta o conteúdo */
+@media (max-width: 768px) {
+    .conteudo-principal {
+        padding: 20px 18px 24px 18px;
+    }
+
+    .cabecalho-pagina h1 {
+        font-size: 1.2rem;
+    }
+
+    .acoes-usuario {
+        gap: 12px;
+    }
+
+    .perfil .nome {
+        display: none;
+    }
+
+    .card-jogo-destaque {
+        min-height: 210px;
+    }
+
+    .jogo-conteudo {
+        padding: 22px 24px;
+        max-width: 100%;
+    }
+
+    .jogo-overlay {
+        background: linear-gradient(
+            100deg,
+            rgba(11, 12, 16, 0.96) 0%,
+            rgba(11, 12, 16, 0.9) 60%,
+            rgba(11, 12, 16, 0.55) 100%
+        );
+    }
+
+    .container-grafico {
+        height: 240px;
+    }
+}
+
+/* Celular: tudo em coluna única */
+@media (max-width: 540px) {
+    .linha-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .jogo-conteudo h2 {
+        font-size: 1.4rem;
+    }
+
+    .jogo-descricao {
+        font-size: 0.8rem;
+        -webkit-line-clamp: 2;
+    }
+
+    .jogo-rodape {
+        gap: 10px;
+    }
+
+    .jogo-acoes {
+        width: 100%;
+    }
+
+    .btn-jogo {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .modal-jogos {
+        max-height: 88vh;
+    }
+
+    .item-jogo img {
+        width: 44px;
+        height: 44px;
+    }
+
+    .container-grafico,
+    .container-grafico-pequeno {
+        height: 220px;
+    }
+}

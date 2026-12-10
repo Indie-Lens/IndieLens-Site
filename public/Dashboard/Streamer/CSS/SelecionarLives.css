@@ -1,10 +1,5 @@
 @import url(../../../css/style.css);
 
-.sidebar {
-    width: 250px;
-    border-right: 2px var(--texto-cinza) solid;
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -234,6 +229,12 @@ body {
     position: relative;
 }
 
+@media (max-width: 1100px) {
+    .grid-lives {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 1024px) {
     .barra-busca {
         flex-wrap: wrap;
@@ -249,9 +250,45 @@ body {
     }
 }
 
+@media (max-width: 768px) {
+    .conteudo-principal {
+        padding: 20px 18px 24px 18px;
+    }
+
+    .cabecalho {
+        padding-left: 44px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .titulo-sessao p {
+        font-size: 12px;
+    }
+
+    .perfil .info-perfil {
+        display: none;
+    }
+
+    .btn-adicionar-live {
+        bottom: 20px;
+        right: 20px;
+        padding: 14px 20px;
+        font-size: 14px;
+    }
+}
+
 @media (max-width: 600px) {
     .select-grupo {
         flex: 1 1 100%;
+    }
+
+    .grid-lives {
+        grid-template-columns: 1fr;
+    }
+
+    .card-metricas {
+        flex-wrap: wrap;
+        gap: 12px;
     }
 }
 

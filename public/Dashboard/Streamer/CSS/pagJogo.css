@@ -811,10 +811,6 @@ body {
 }
 
 @media (max-width: 768px) {
-    .container > .sidebar {
-        display: none;
-    }
-
     .cabecalho-topo {
         padding: 14px 18px 14px 60px;
     }
