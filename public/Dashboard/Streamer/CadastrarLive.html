@@ -12,8 +12,8 @@
         <main class="cadastro-container">
 
             <header class="cadastro-header">
-                <h1>Cadastrar Nova Live</h1>
-                <p>Registre sua transmissão para gerar análises do seu desempenho.</p>
+                <h1 id="tituloFormulario">Cadastrar Nova Live</h1>
+                <p id="descricaoFormulario">Registre sua transmissão para gerar análises do seu desempenho.</p>
             </header>
 
             <div class="stepper" id="stepper">
@@ -206,6 +206,7 @@
             </form>
         </main>
 
+        <script src="./JS/lives.js"></script>
         <script>
             let etapaAtual = 1;
             const totalEtapas = 4;
@@ -566,7 +567,6 @@
                     }
 
                     if (window.parent !== window) {
-                        // aberto dentro do modal do histórico: avisa a página pai
                         const destinoOrigin = window.location.origin && window.location.origin !== 'null'
                             ? window.location.origin
                             : '*';
@@ -639,7 +639,6 @@
             document.addEventListener('DOMContentLoaded', inicializarModoEdicao);
         </script>
 
-        <script src="./JS/lives.js"></script>
         <script src="/js/logUsuario.js"></script>
         <script src="./JS/global.js"></script>
     </body>
