@@ -338,18 +338,18 @@ INSERT INTO usuario (id_usuario, tipo_usuario, nome, email, senha) VALUES
 (2, 'STREAMER', "Streamer Teste", "indielens.inc@gmail.com", "123");
 
 INSERT INTO corporacao (id_usuario, nome_studio, url_studio, tipo_jogo) VALUES
-(1, "Studio Teste", "studioteste.com", "Indie");
+(1, "Studio Teste", "studioteste.com", "Action");
 
-INSERT INTO streamer (id_usuario, nome_twitch, url_canal) VALUES
-(2, "StreamerTeste", "twitch.tv/streamerteste");
+INSERT INTO streamer (id_usuario, nickname, nome_twitch, url_canal) VALUES
+(2, "StreamerTeste", "StreamerTeste", "twitch.tv/streamerteste");
 
 INSERT INTO configuracao (id_usuario, base_atualizada, promo, lancamento, trends) VALUES
 (1, 1, 1, 1, 1),
 (2, 1, 1, 1, 1);
 
 INSERT INTO notificacao (id_usuario, id_jogo, tipo, titulo, mensagem) VALUES
-(NULL, NULL, 'GLOBAL', 'nova base de dados!', 'teste de atualização da base de dados foi um sucesso!'),
-(1, NULL, 'INDIVIDUAL', 'Notificação individual de teste', 'O teste da notificação individual foi um sucesso!');
+(NULL, NULL, 'GLOBAL', 'Atualização da base de dados!', 'Nossa base de dados foi atualizada! confira seus interesses!'),
+(1, NULL, 'INDIVIDUAL', 'Bem vindo a Indie Lens!', 'Seja muito bem vindo a indieLens! agradecemos por criar sua conta!');
 
 -- VERIFICANDO SE O JOGO EXISTEs
 SELECT COUNT(*) AS quantidade
