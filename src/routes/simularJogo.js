@@ -152,4 +152,130 @@ router.delete("/deletar/:id", function (req, res) {
     simularJogoController.deletar(req, res);
 });
 
+/**
+ * @openapi
+ * /simularJogo/avaliacoes/{idUsuario}:
+ *   get:
+ *     tags: [LeadGame]
+ *     summary: Lista as avaliações de simulações do usuário
+ *     parameters:
+ *       - in: path
+ *         name: idUsuario
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       '200':
+ *         description: Lista de avaliações de simulações.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/AvaliacaoSimulacao'
+ */
+router.get("/avaliacoes/:idUsuario", function (req, res) {
+    simularJogoController.listarAvaliacoes(req, res);
+});
+
+/**
+ * @openapi
+ * /simularJogo/avaliacao/{idSimulacao}/{idUsuario}:
+ *   get:
+ *     tags: [LeadGame]
+ *     summary: Busca a avaliação de uma simulação para o usuário
+ *     parameters:
+ *       - in: path
+ *         name: idSimulacao
+ *         required: true
+ *         schema:
+ *           type: integer
+ *       - in: path
+ *         name: idUsuario
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       '200':
+ *         description: Avaliação da simulação.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/AvaliacaoSimulacao'
+ */
+router.get("/avaliacao/:idSimulacao/:idUsuario", function (req, res) {
+    simularJogoController.buscarAvaliacao(req, res);
+});
+
+/**
+ * @openapi
+ * /simularJogo/avaliacao:
+ *   post:
+ *     tags: [LeadGame]
+ *     summary: Cria ou atualiza a avaliação de uma simulação
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AvaliacaoSimulacaoInput'
+ *     responses:
+ *       '201':
+ *         description: Avaliação salva.
+ */
+router.post("/avaliacao", function (req, res) {
+    simularJogoController.salvarAvaliacao(req, res);
+});
+
+/**
+ * @openapi
+ * /simularJogo/avaliacao/{idSimulacao}:
+ *   put:
+ *     tags: [LeadGame]
+ *     summary: Atualiza a avaliação de uma simulação
+ *     parameters:
+ *       - in: path
+ *         name: idSimulacao
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AvaliacaoSimulacaoInput'
+ *     responses:
+ *       '200':
+ *         description: Avaliação atualizada.
+ */
+router.put("/avaliacao/:idSimulacao", function (req, res) {
+    simularJogoController.salvarAvaliacao(req, res);
+});
+
+/**
+ * @openapi
+ * /simularJogo/avaliacao/{idSimulacao}/{idUsuario}:
+ *   delete:
+ *     tags: [LeadGame]
+ *     summary: Remove a avaliação de uma simulação
+ *     parameters:
+ *       - in: path
+ *         name: idSimulacao
+ *         required: true
+ *         schema:
+ *           type: integer
+ *       - in: path
+ *         name: idUsuario
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       '200':
+ *         description: Avaliação removida.
+ */
+router.delete("/avaliacao/:idSimulacao/:idUsuario", function (req, res) {
+    simularJogoController.deletarAvaliacao(req, res);
+});
+
 module.exports = router;

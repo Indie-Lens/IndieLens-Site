@@ -77,41 +77,49 @@
             <p class="mensagem-painel" id="mensagemPainel" role="status">Cadastre e simule um protótipo para liberar a busca.</p>
 
             <div id="resultadosComparacao" hidden>
-            <section class="resumo-comparacao" aria-label="Resumo do protótipo e da média dos jogos encontrados">
-                <article class="resumo-prototipo">
+            <section class="kpis-comparacao" aria-label="Indicadores da comparação">
+                <article class="kpi-card kpi-prototipo">
                     <div class="resumo-titulo"><span>Seu protótipo</span></div>
-                    <div class="resumo-dados">
-                        <div class="resumo-nome"><h2 id="nomePrototipo">Protótipo</h2><p id="detalhesPrototipo">—</p></div>
-                        <div class="resumo-preco">
+                    <div class="kpi-corpo">
+                        <div class="resumo-nome">
+                            <h2 id="nomePrototipo">Protótipo</h2>
+                            <p id="detalhesPrototipo">—</p>
+                        </div>
+                        <div class="kpi-valor-bloco">
                             <small>Preço planejado</small>
                             <strong id="precoPrototipo">—</strong>
                             <span class="indicador-diferenca-preco" id="comparacaoPrecoPrototipo" hidden></span>
                         </div>
                     </div>
                 </article>
-                <article class="resumo-mercado">
+
+                <article class="kpi-card kpi-mercado">
                     <div class="resumo-titulo"><span>Média dos jogos encontrados</span></div>
-                    <div class="resumo-dados">
-                        <div class="resumo-nome"><h2 id="tituloRecorte">Jogos de Simulação</h2><p id="contextoRecorte">Mesmo gênero · preço parecido</p></div>
-                        <div class="resumo-preco">
+                    <div class="kpi-corpo">
+                        <div class="resumo-nome">
+                            <h2 id="tituloRecorte">Jogos de Simulação</h2>
+                            <p id="contextoRecorte">Mesmo gênero · preço parecido</p>
+                        </div>
+                        <div class="kpi-valor-bloco">
                             <small>Preço médio dos jogos</small>
                             <strong id="precoMedio">—</strong>
                         </div>
                     </div>
                 </article>
-            </section>
 
-            <section class="indicadores-mercado" aria-label="Resumo dos jogos encontrados">
-                <article class="indicador">
-                    <span>Jogos encontrados</span>
-                    <div class="indicador-valor-linha">
+                <article class="kpi-card kpi-indicador">
+                    <div class="resumo-titulo"><span>Jogos encontrados</span></div>
+                    <div class="kpi-destaque">
                         <strong id="qtdJogos">—</strong>
+                        <small>No gênero e faixa de preço</small>
                     </div>
                 </article>
-                <article class="indicador">
-                    <span>Média de avaliações positivas</span>
-                    <div class="indicador-valor-linha">
+
+                <article class="kpi-card kpi-indicador">
+                    <div class="resumo-titulo"><span>Média de avaliações positivas</span></div>
+                    <div class="kpi-destaque">
                         <strong id="mediaAprovacao">—</strong>
+                        <small>Aprovação média no recorte</small>
                     </div>
                 </article>
             </section>
@@ -155,8 +163,56 @@
                     </div>
                 </article>
             </section>
+
+            <div class="acoes-avaliacao-simulacao">
+                <button class="botao-avaliar-simulacao" id="btnAvaliarSimulacao" type="button">Avaliar simulação</button>
+                <span class="resumo-avaliacao-salva" id="resumoAvaliacaoSalva" hidden></span>
+            </div>
             </div>
         </main>
+    </div>
+
+    <div class="modal-avaliacao-backdrop" id="modalAvaliacaoSimulacao" hidden>
+        <div class="modal-avaliacao-card" role="dialog" aria-modal="true" aria-labelledby="tituloModalAvaliacao">
+            <div class="modal-avaliacao-topo">
+                <div>
+                    <h2 id="tituloModalAvaliacao">Avaliar simulação</h2>
+                    <p id="subtituloModalAvaliacao">Registre sua opinião sobre o desempenho deste protótipo.</p>
+                </div>
+                <button class="modal-avaliacao-fechar" id="fecharModalAvaliacao" type="button" aria-label="Fechar">×</button>
+            </div>
+
+            <div class="grupo-voto-simulacao" role="group" aria-label="Avaliação rápida">
+                <button class="btn-voto-simulacao curtir" id="btnCurtirSimulacao" type="button" aria-pressed="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                    </svg>
+                    <span>Curtir</span>
+                </button>
+                <button class="btn-voto-simulacao dislike" id="btnDislikeSimulacao" type="button" aria-pressed="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
+                    </svg>
+                    <span>Dislike</span>
+                </button>
+            </div>
+
+            <label class="campo-comentario-avaliacao" for="comentarioAvaliacaoSimulacao">
+                <span>Comentário da avaliação</span>
+                <textarea id="comentarioAvaliacaoSimulacao" rows="4" maxlength="255" placeholder="Digite sua avaliação sobre esta simulação..."></textarea>
+                <small id="contadorComentarioAvaliacao">0 / 255</small>
+            </label>
+
+            <p class="erro-modal-avaliacao" id="erroModalAvaliacao" hidden></p>
+
+            <div class="modal-avaliacao-rodape">
+                <button class="btn-excluir-avaliacao" id="btnExcluirAvaliacaoSimulacao" type="button" hidden>Excluir avaliação</button>
+                <div class="modal-avaliacao-acoes-dir">
+                    <button class="btn-cancelar-avaliacao" id="btnCancelarAvaliacaoSimulacao" type="button">Cancelar</button>
+                    <button class="btn-salvar-avaliacao" id="btnSalvarAvaliacaoSimulacao" type="button">Salvar avaliação</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="/js/logUsuario.js"></script>

@@ -194,11 +194,71 @@ function deletar(id) {
         });
 }
 
+function buscarAvaliacao(idSimulacao, idUsuario) {
+    var instrucaoSql = `
+        SELECT id_usuario AS idUsuario,
+               id_simulacao AS idSimulacao,
+               COALESCE(positiva, 0) AS positiva,
+               COALESCE(negativa, 0) AS negativa,
+               comentarios
+        FROM avaliacao_simulacao
+        WHERE id_simulacao = ? AND id_usuario = ?
+        LIMIT 1;
+    `;
+    return database.executar(instrucaoSql, [idSimulacao, idUsuario]);
+}
+
+function listarAvaliacoes(idUsuario) {
+    var instrucaoSql = `
+        SELECT a.id_usuario AS idUsuario,
+               a.id_simulacao AS idSimulacao,
+               p.nome_projeto AS nomeProjeto,
+               COALESCE(a.positiva, 0) AS positiva,
+               COALESCE(a.negativa, 0) AS negativa,
+               a.comentarios
+        FROM avaliacao_simulacao a
+        JOIN projeto_simulacao p ON p.id_simulacao = a.id_simulacao
+        WHERE a.id_usuario = ?
+        ORDER BY a.id_simulacao DESC;
+    `;
+    return database.executar(instrucaoSql, [idUsuario]);
+}
+
+function salvarAvaliacao(idSimulacao, idUsuario, positiva, negativa, comentarios) {
+    var instrucaoSql = `
+        INSERT INTO avaliacao_simulacao (id_usuario, id_simulacao, positiva, negativa, comentarios)
+        VALUES (?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+            positiva = VALUES(positiva),
+            negativa = VALUES(negativa),
+            comentarios = VALUES(comentarios);
+    `;
+    return database.executar(instrucaoSql, [
+        idUsuario,
+        idSimulacao,
+        positiva ? 1 : 0,
+        negativa ? 1 : 0,
+        comentarios
+    ]);
+}
+
+function deletarAvaliacao(idSimulacao, idUsuario) {
+    var instrucaoSql = `
+        DELETE FROM avaliacao_simulacao
+        WHERE id_simulacao = ? AND id_usuario = ?;
+    `;
+    return database.executar(instrucaoSql, [idSimulacao, idUsuario]);
+}
+
 module.exports = {
     listar,
     cadastrar,
     atualizar,
     jogos_semelhantes,
     deletar,
-    obterOpcoesCatalogo
+    obterOpcoesCatalogo,
+    buscarAvaliacao,
+    listarAvaliacoes,
+    salvarAvaliacao,
+    deletarAvaliacao
 };

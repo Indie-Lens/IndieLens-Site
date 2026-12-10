@@ -183,11 +183,132 @@ function opcoes(req, res) {
         });
 }
 
+function validarAvaliacaoSimulacao(body, idSimulacaoParam) {
+    var idSimulacao = parseIdPositivo(idSimulacaoParam !== undefined ? idSimulacaoParam : body.idSimulacao);
+    var idUsuario = parseIdPositivo(body.idUsuario);
+    var positiva = Number(body.positiva) === 1 || body.positiva === true ? 1 : 0;
+    var negativa = Number(body.negativa) === 1 || body.negativa === true ? 1 : 0;
+    var comentarios = typeof body.comentarios === "string" ? body.comentarios.trim() : "";
+
+    if (!idSimulacao || !idUsuario) {
+        return { erro: "idSimulacao e idUsuario inválidos ou ausentes." };
+    }
+    if (positiva && negativa) {
+        return { erro: "Selecione apenas curtir ou não curtir." };
+    }
+    if (!positiva && !negativa && !comentarios) {
+        return { erro: "Selecione curtir/não curtir ou escreva um comentário para avaliar." };
+    }
+    if (comentarios.length > 255) {
+        return { erro: "O comentário deve ter no máximo 255 caracteres." };
+    }
+
+    return {
+        idSimulacao,
+        idUsuario,
+        positiva,
+        negativa,
+        comentarios: comentarios || null
+    };
+}
+
+function buscarAvaliacao(req, res) {
+    var idSimulacao = parseIdPositivo(req.params.idSimulacao);
+    var idUsuario = parseIdPositivo(req.params.idUsuario);
+
+    if (!idSimulacao || !idUsuario) {
+        return res.status(400).json({ erro: "idSimulacao e idUsuario inválidos!" });
+    }
+
+    simularJogoModel.buscarAvaliacao(idSimulacao, idUsuario)
+        .then(function (resultado) {
+            if (resultado && resultado.length > 0) {
+                return res.status(200).json(resultado[0]);
+            }
+            return res.status(200).json({
+                idUsuario,
+                idSimulacao,
+                positiva: 0,
+                negativa: 0,
+                comentarios: null
+            });
+        })
+        .catch(function (erro) {
+            responderErro(res, erro, "Erro ao buscar avaliação da simulação.");
+        });
+}
+
+function listarAvaliacoes(req, res) {
+    var idUsuario = parseIdPositivo(req.params.idUsuario);
+    if (!idUsuario) {
+        return res.status(400).json({ erro: "idUsuario inválido!" });
+    }
+
+    simularJogoModel.listarAvaliacoes(idUsuario)
+        .then(function (resultado) {
+            res.status(200).json(resultado || []);
+        })
+        .catch(function (erro) {
+            responderErro(res, erro, "Erro ao listar avaliações das simulações.");
+        });
+}
+
+function salvarAvaliacao(req, res) {
+    var dados = validarAvaliacaoSimulacao(req.body || {}, req.params.idSimulacao);
+    if (dados.erro) {
+        return res.status(400).json({ erro: dados.erro });
+    }
+
+    simularJogoModel.salvarAvaliacao(
+        dados.idSimulacao,
+        dados.idUsuario,
+        dados.positiva,
+        dados.negativa,
+        dados.comentarios
+    )
+        .then(function () {
+            res.status(req.method === "POST" ? 201 : 200).json({
+                idUsuario: dados.idUsuario,
+                idSimulacao: dados.idSimulacao,
+                positiva: dados.positiva,
+                negativa: dados.negativa,
+                comentarios: dados.comentarios
+            });
+        })
+        .catch(function (erro) {
+            responderErro(res, erro, "Erro ao salvar avaliação da simulação.");
+        });
+}
+
+function deletarAvaliacao(req, res) {
+    var idSimulacao = parseIdPositivo(req.params.idSimulacao);
+    var idUsuario = parseIdPositivo(req.params.idUsuario);
+
+    if (!idSimulacao || !idUsuario) {
+        return res.status(400).json({ erro: "idSimulacao e idUsuario inválidos!" });
+    }
+
+    simularJogoModel.deletarAvaliacao(idSimulacao, idUsuario)
+        .then(function (resultado) {
+            if (!resultado || resultado.affectedRows === 0) {
+                return res.status(404).json({ erro: "Avaliação não encontrada." });
+            }
+            res.status(200).json({ affectedRows: resultado.affectedRows });
+        })
+        .catch(function (erro) {
+            responderErro(res, erro, "Erro ao excluir avaliação da simulação.");
+        });
+}
+
 module.exports = {
     listar,
     cadastrar,
     atualizar,
     jogos_semelhantes,
     deletar,
-    opcoes
+    opcoes,
+    buscarAvaliacao,
+    listarAvaliacoes,
+    salvarAvaliacao,
+    deletarAvaliacao
 };

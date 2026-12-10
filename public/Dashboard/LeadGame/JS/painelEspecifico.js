@@ -134,6 +134,22 @@ const mediaAprovacaoEl = document.getElementById("mediaAprovacao");
 const parametros = new URLSearchParams(window.location.search);
 let indicePrototipo = 0;
 let requisicaoComparacaoId = 0;
+let avaliacaoAtual = null;
+let votoSelecionadoModal = null;
+
+const btnAvaliarSimulacao = document.getElementById("btnAvaliarSimulacao");
+const resumoAvaliacaoSalva = document.getElementById("resumoAvaliacaoSalva");
+const modalAvaliacaoSimulacao = document.getElementById("modalAvaliacaoSimulacao");
+const subtituloModalAvaliacao = document.getElementById("subtituloModalAvaliacao");
+const fecharModalAvaliacao = document.getElementById("fecharModalAvaliacao");
+const btnCurtirSimulacao = document.getElementById("btnCurtirSimulacao");
+const btnDislikeSimulacao = document.getElementById("btnDislikeSimulacao");
+const comentarioAvaliacaoSimulacao = document.getElementById("comentarioAvaliacaoSimulacao");
+const contadorComentarioAvaliacao = document.getElementById("contadorComentarioAvaliacao");
+const erroModalAvaliacao = document.getElementById("erroModalAvaliacao");
+const btnExcluirAvaliacaoSimulacao = document.getElementById("btnExcluirAvaliacaoSimulacao");
+const btnCancelarAvaliacaoSimulacao = document.getElementById("btnCancelarAvaliacaoSimulacao");
+const btnSalvarAvaliacaoSimulacao = document.getElementById("btnSalvarAvaliacaoSimulacao");
 
 function definirEstadoSelect(texto) {
     const option = document.createElement("option");
@@ -335,6 +351,160 @@ function atualizarEstadoBusca(ocultarResultados = false) {
     }
 }
 
+function atualizarResumoAvaliacao() {
+    if (!avaliacaoAtual || (!avaliacaoAtual.positiva && !avaliacaoAtual.negativa && !avaliacaoAtual.comentarios)) {
+        resumoAvaliacaoSalva.hidden = true;
+        resumoAvaliacaoSalva.textContent = "";
+        btnAvaliarSimulacao.textContent = "Avaliar simulação";
+        return;
+    }
+
+    const partes = [];
+    if (Number(avaliacaoAtual.positiva) === 1) partes.push("Curtida");
+    if (Number(avaliacaoAtual.negativa) === 1) partes.push("Dislike");
+    if (avaliacaoAtual.comentarios) partes.push(`"${avaliacaoAtual.comentarios}"`);
+    resumoAvaliacaoSalva.textContent = `Sua avaliação: ${partes.join(" · ")}`;
+    resumoAvaliacaoSalva.hidden = false;
+    btnAvaliarSimulacao.textContent = "Editar avaliação";
+}
+
+async function carregarAvaliacaoSimulacao() {
+    const selecionado = listaPrototipos[indicePrototipo];
+    const idUsuario = Number(sessionStorage.ID_USUARIO);
+    if (!selecionado || !selecionado.id || !Number.isInteger(idUsuario) || idUsuario <= 0) {
+        avaliacaoAtual = null;
+        atualizarResumoAvaliacao();
+        return;
+    }
+
+    try {
+        const res = await fetch(`/simularJogo/avaliacao/${encodeURIComponent(selecionado.id)}/${encodeURIComponent(idUsuario)}`);
+        if (!res.ok) throw new Error();
+        avaliacaoAtual = await res.json();
+    } catch {
+        avaliacaoAtual = null;
+    }
+    atualizarResumoAvaliacao();
+}
+
+function atualizarBotoesVotoModal() {
+    const curtiu = votoSelecionadoModal === "positiva";
+    const dislike = votoSelecionadoModal === "negativa";
+    btnCurtirSimulacao.classList.toggle("ativo", curtiu);
+    btnCurtirSimulacao.setAttribute("aria-pressed", String(curtiu));
+    btnDislikeSimulacao.classList.toggle("ativo", dislike);
+    btnDislikeSimulacao.setAttribute("aria-pressed", String(dislike));
+}
+
+function atualizarContadorComentario() {
+    const len = comentarioAvaliacaoSimulacao.value.length;
+    contadorComentarioAvaliacao.textContent = `${len} / 255`;
+}
+
+function abrirModalAvaliacao() {
+    const selecionado = listaPrototipos[indicePrototipo];
+    if (!selecionado) return;
+
+    const dados = dadosDoPrototipo(selecionado);
+    subtituloModalAvaliacao.textContent = `Protótipo: ${dados.nome}`;
+    erroModalAvaliacao.hidden = true;
+    erroModalAvaliacao.textContent = "";
+
+    const existe = avaliacaoAtual && (Number(avaliacaoAtual.positiva) === 1 || Number(avaliacaoAtual.negativa) === 1 || avaliacaoAtual.comentarios);
+    if (Number(avaliacaoAtual?.positiva) === 1) {
+        votoSelecionadoModal = "positiva";
+    } else if (Number(avaliacaoAtual?.negativa) === 1) {
+        votoSelecionadoModal = "negativa";
+    } else {
+        votoSelecionadoModal = null;
+    }
+    comentarioAvaliacaoSimulacao.value = avaliacaoAtual?.comentarios || "";
+    btnExcluirAvaliacaoSimulacao.hidden = !existe;
+
+    atualizarBotoesVotoModal();
+    atualizarContadorComentario();
+    modalAvaliacaoSimulacao.hidden = false;
+    comentarioAvaliacaoSimulacao.focus();
+}
+
+function fecharPopupAvaliacao() {
+    modalAvaliacaoSimulacao.hidden = true;
+}
+
+async function salvarAvaliacaoModal() {
+    const selecionado = listaPrototipos[indicePrototipo];
+    const idUsuario = Number(sessionStorage.ID_USUARIO);
+    if (!selecionado || !selecionado.id || !Number.isInteger(idUsuario) || idUsuario <= 0) {
+        erroModalAvaliacao.textContent = "Sessão ou simulação inválida.";
+        erroModalAvaliacao.hidden = false;
+        return;
+    }
+
+    const positiva = votoSelecionadoModal === "positiva" ? 1 : 0;
+    const negativa = votoSelecionadoModal === "negativa" ? 1 : 0;
+    const comentarios = comentarioAvaliacaoSimulacao.value.trim();
+
+    if (!positiva && !negativa && !comentarios) {
+        erroModalAvaliacao.textContent = "Selecione curtir, dislike ou digite uma avaliação.";
+        erroModalAvaliacao.hidden = false;
+        return;
+    }
+
+    btnSalvarAvaliacaoSimulacao.disabled = true;
+    erroModalAvaliacao.hidden = true;
+
+    try {
+        const res = await fetch("/simularJogo/avaliacao", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                idUsuario,
+                idSimulacao: Number(selecionado.id),
+                positiva,
+                negativa,
+                comentarios
+            })
+        });
+        const corpo = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            throw new Error(corpo.erro || "Não foi possível salvar a avaliação.");
+        }
+        avaliacaoAtual = corpo;
+        atualizarResumoAvaliacao();
+        fecharPopupAvaliacao();
+    } catch (erro) {
+        erroModalAvaliacao.textContent = erro.message || "Erro ao salvar avaliação.";
+        erroModalAvaliacao.hidden = false;
+    } finally {
+        btnSalvarAvaliacaoSimulacao.disabled = false;
+    }
+}
+
+async function excluirAvaliacaoModal() {
+    const selecionado = listaPrototipos[indicePrototipo];
+    const idUsuario = Number(sessionStorage.ID_USUARIO);
+    if (!selecionado || !selecionado.id || !Number.isInteger(idUsuario) || idUsuario <= 0) return;
+
+    btnExcluirAvaliacaoSimulacao.disabled = true;
+    try {
+        const res = await fetch(`/simularJogo/avaliacao/${encodeURIComponent(selecionado.id)}/${encodeURIComponent(idUsuario)}`, {
+            method: "DELETE"
+        });
+        if (!res.ok && res.status !== 404) {
+            const corpo = await res.json().catch(() => ({}));
+            throw new Error(corpo.erro || "Não foi possível excluir a avaliação.");
+        }
+        avaliacaoAtual = null;
+        atualizarResumoAvaliacao();
+        fecharPopupAvaliacao();
+    } catch (erro) {
+        erroModalAvaliacao.textContent = erro.message || "Erro ao excluir avaliação.";
+        erroModalAvaliacao.hidden = false;
+    } finally {
+        btnExcluirAvaliacaoSimulacao.disabled = false;
+    }
+}
+
 function atualizarControlesPrototipo() {
     const selecionado = listaPrototipos[indicePrototipo];
     if (!selecionado) return;
@@ -347,6 +517,7 @@ function atualizarControlesPrototipo() {
     definirCamposEdicaoDesabilitados(false);
     definirStatusSalvar("", "");
     atualizarEstadoBusca(true);
+    carregarAvaliacaoSimulacao();
 }
 
 async function salvarSimulacao() {
@@ -484,6 +655,7 @@ async function renderizar() {
         qtdJogosEl.textContent = formatarNumero(totalJogos);
         atualizarIndicadoresVisuais(preco, precoMedio, totalJogos, aprovacaoMedia);
         renderizarTabela(dados.melhores, dados.piores, preco);
+        await carregarAvaliacaoSimulacao();
         resultados.hidden = false;
         mensagemPainel.hidden = true;
     } catch (erro) {
@@ -560,5 +732,29 @@ margemPrecoInput.addEventListener("input", () => {
 
 botaoSalvar.addEventListener("click", salvarSimulacao);
 botaoBuscar.addEventListener("click", renderizar);
+
+btnAvaliarSimulacao.addEventListener("click", abrirModalAvaliacao);
+fecharModalAvaliacao.addEventListener("click", fecharPopupAvaliacao);
+btnCancelarAvaliacaoSimulacao.addEventListener("click", fecharPopupAvaliacao);
+btnSalvarAvaliacaoSimulacao.addEventListener("click", salvarAvaliacaoModal);
+btnExcluirAvaliacaoSimulacao.addEventListener("click", excluirAvaliacaoModal);
+
+btnCurtirSimulacao.addEventListener("click", () => {
+    votoSelecionadoModal = votoSelecionadoModal === "positiva" ? null : "positiva";
+    atualizarBotoesVotoModal();
+});
+btnDislikeSimulacao.addEventListener("click", () => {
+    votoSelecionadoModal = votoSelecionadoModal === "negativa" ? null : "negativa";
+    atualizarBotoesVotoModal();
+});
+comentarioAvaliacaoSimulacao.addEventListener("input", atualizarContadorComentario);
+modalAvaliacaoSimulacao.addEventListener("click", (e) => {
+    if (e.target === modalAvaliacaoSimulacao) fecharPopupAvaliacao();
+});
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modalAvaliacaoSimulacao.hidden) {
+        fecharPopupAvaliacao();
+    }
+});
 
 inicializarPainelEspecifico();

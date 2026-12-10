@@ -52,7 +52,6 @@ const opcoes = {
                         emailServer: { type: "string", format: "email", example: "ana@email.com" },
                         tipoServer: { type: "string", enum: ["STREAMER", "LEAD"], example: "STREAMER" },
                         senhaServer: { type: "string", format: "password" },
-                        nicknameServer: { type: "string", example: "AnaPlays" },
                         nomeTwitchServer: { type: "string", example: "anaplays" },
                         urlCanalServer: { type: "string", example: "twitch.tv/anaplays" },
                         jogosFavoritosServer: {
@@ -129,9 +128,7 @@ const opcoes = {
                         id_streamer: { type: "integer", example: 12 },
                         id_jogo: { type: "integer", example: 456 },
                         curtido: { type: "integer", enum: [0, 1], example: 1 },
-                        lista_desejos: { type: "integer", enum: [0, 1], example: 0 },
                         ja_transmitido: { type: "integer", enum: [0, 1], example: 0 },
-                        nota_pessoal: { type: "string", nullable: true, maxLength: 500 },
                         data_criacao: { type: "string", format: "date-time" },
                         data_atualizacao: { type: "string", format: "date-time" }
                     }
@@ -143,9 +140,7 @@ const opcoes = {
                         idStreamer: { type: "integer", example: 12 },
                         idJogo: { type: "integer", example: 456 },
                         curtido: { type: "boolean", example: true },
-                        listaDesejos: { type: "boolean", example: false },
-                        jaTransmitido: { type: "boolean", example: false },
-                        notaPessoal: { type: "string", nullable: true, maxLength: 500 }
+                        jaTransmitido: { type: "boolean", example: false }
                     }
                 },
                 ToggleAvaliacaoInput: {
@@ -156,18 +151,30 @@ const opcoes = {
                         idJogo: { type: "integer", example: 456 },
                         tipo: {
                             type: "string",
-                            enum: ["curtido", "desejos", "transmitido"],
+                            enum: ["curtido", "transmitido"],
                             example: "curtido"
                         }
                     }
                 },
-                NotaAvaliacaoInput: {
+                AvaliacaoSimulacaoInput: {
                     type: "object",
-                    required: ["idStreamer", "idJogo"],
+                    required: ["idUsuario", "idSimulacao"],
                     properties: {
-                        idStreamer: { type: "integer", example: 12 },
-                        idJogo: { type: "integer", example: 456 },
-                        notaPessoal: { type: "string", nullable: true, maxLength: 500 }
+                        idUsuario: { type: "integer", example: 12 },
+                        idSimulacao: { type: "integer", example: 34 },
+                        positiva: { type: "integer", enum: [0, 1], example: 1 },
+                        negativa: { type: "integer", enum: [0, 1], example: 0 },
+                        comentarios: { type: "string", nullable: true, maxLength: 255, example: "Preço competitivo para o nicho." }
+                    }
+                },
+                AvaliacaoSimulacao: {
+                    type: "object",
+                    properties: {
+                        idUsuario: { type: "integer", example: 12 },
+                        idSimulacao: { type: "integer", example: 34 },
+                        positiva: { type: "integer", enum: [0, 1], example: 1 },
+                        negativa: { type: "integer", enum: [0, 1], example: 0 },
+                        comentarios: { type: "string", nullable: true, maxLength: 255 }
                     }
                 },
                 LogUsuarioInput: {
