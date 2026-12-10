@@ -71,6 +71,7 @@
         el("avChat").className = "avaliacao-valor " + chat.classe;
         el("avPontoAlto").textContent = live.pontoAlto || "—";
         el("avMelhoria").textContent = live.pontoMelhoria || "—";
+        if (el("avDescricao")) el("avDescricao").textContent = live.descricao || "—";
     }
 
     function preencherTabela(todas, atual) {

@@ -504,9 +504,41 @@
                 // campos opcionais em branco viram 0 (a API exige inteiro não negativo)
                 const inteiro = id => valor(id) === '' ? 0 : Number(valor(id));
 
+                function resolverCategoriaEnvio(nomeJogo) {
+                    if (jogoSelecionado && jogoSelecionado.generos) {
+                        const limpa = String(jogoSelecionado.generos)
+                            .replace(/^[\s\[\]'"]+|[\s\[\]'"]+$/g, '')
+                            .split(',')
+                            .map(item => item.replace(/[\[\]'"]/g, '').trim())
+                            .filter(Boolean)
+                            .slice(0, 3)
+                            .join(', ');
+                        if (limpa) return limpa.slice(0, 100);
+                    }
+                    const chave = String(nomeJogo || '').trim().toLowerCase();
+                    const sugestaoExata = sugestoesAtuais.find(
+                        j => String(j.nome || '').trim().toLowerCase() === chave && j.generos
+                    );
+                    if (sugestaoExata) {
+                        const limpaSug = String(sugestaoExata.generos)
+                            .replace(/^[\s\[\]'"]+|[\s\[\]'"]+$/g, '')
+                            .split(',')
+                            .map(item => item.replace(/[\[\]'"]/g, '').trim())
+                            .filter(Boolean)
+                            .slice(0, 3)
+                            .join(', ');
+                        if (limpaSug) return limpaSug.slice(0, 100);
+                    }
+                    if (liveEmEdicao && liveEmEdicao.categoria) {
+                        return String(liveEmEdicao.categoria).trim().slice(0, 100);
+                    }
+                    return 'Indie';
+                }
+
+                const nomeJogoEnvio = obterNomeJogoSelecionado();
                 const dados = {
-                    nomeJogo: obterNomeJogoSelecionado(),
-                    categoria: liveEmEdicao ? (liveEmEdicao.categoria || null) : null,
+                    nomeJogo: nomeJogoEnvio,
+                    categoria: resolverCategoriaEnvio(nomeJogoEnvio),
                     tituloLive: valor('tituloLive'),
                     descricao: valor('descricao'),
                     dataLive: valor('dataLive'),

@@ -114,7 +114,7 @@ function normalizarDados(body) {
 
     dados.notaAvaliacao = Number(dados.notaAvaliacao);
     dados.nomeJogo = dados.nomeJogo.trim();
-    dados.categoria = dados.categoria ? String(dados.categoria).trim() : null;
+    dados.categoria = dados.categoria && String(dados.categoria).trim() ? String(dados.categoria).trim() : "Indie";
     dados.tituloLive = dados.tituloLive.trim();
     dados.descricao = dados.descricao ? String(dados.descricao).trim() : null;
     dados.engajamentoChat = dados.engajamentoChat ? String(dados.engajamentoChat).trim() : null;
