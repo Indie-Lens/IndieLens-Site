@@ -41,7 +41,7 @@
         el("badgeCategoria").textContent = live.categoria;
         el("badgeNota").textContent = `★ ${live.notaAvaliacao} / 5`;
         el("tituloLive").textContent = `${live.nomeJogo} — ${live.tituloLive}`;
-        document.title = `${live.tituloLive} | INDIE LENS`;
+        document.title = `${live.tituloLive} | IndieLens`;
 
         el("metaData").textContent = LivesFmt.data(live.dataLive);
         el("metaHorario").textContent = horario;
@@ -68,6 +68,7 @@
         el("avChat").className = "avaliacao-valor " + chat.classe;
         el("avPontoAlto").textContent = live.pontoAlto || "—";
         el("avMelhoria").textContent = live.pontoMelhoria || "—";
+        if (el("avDescricao")) el("avDescricao").textContent = live.descricao || "—";
     }
 
     function preencherTabela(todas, atual) {

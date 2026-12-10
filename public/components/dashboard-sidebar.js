@@ -1,3 +1,12 @@
+(function garantirLoggerUsuario() {
+    if (window.__indieLensLogInitialized || document.querySelector('script[src*="logUsuario.js"]')) {
+        return;
+    }
+    const script = document.createElement('script');
+    script.src = '/js/logUsuario.js';
+    (document.head || document.documentElement).appendChild(script);
+})();
+
 function normalizarPerfilSidebar(valor) {
     const chave = String(valor || '').trim().toUpperCase();
     if (chave === 'STREAMER' || chave === '4' || chave === '1') return 'STREAMER';
@@ -101,6 +110,9 @@ window.atualizarUsuarioSidebar = (escopo = document) => {
             if (!linkSair.dataset.logoutBound) {
                 linkSair.dataset.logoutBound = '1';
                 linkSair.addEventListener('click', () => {
+                    if (!window.__indieLensLogInitialized && typeof window.encerrarSessaoUsuario === 'function') {
+                        window.encerrarSessaoUsuario();
+                    }
                     sessionStorage.clear();
                 });
             }
@@ -153,15 +165,36 @@ window.carregarNotificacoes = async (marcarLidasAoAbrir = false) => {
             item.innerHTML = `
                 <h3>${escaparTextoNotificacao(n.titulo)}</h3>
                 <p>${escaparTextoNotificacao(n.mensagem)}</p>
-                <span>${escaparTextoNotificacao(n.tipo)}</span>
+                <div class="notificacao-rodape">
+                    <span>${escaparTextoNotificacao(n.tipo)}</span>
+                    ${jaLida
+                        ? '<span class="notificacao-lida-status">Lida</span>'
+                        : '<button type="button" class="btn-notificacao-ok">OK</button>'}
+                </div>
             `;
-            container.appendChild(item);
 
-            if (marcarLidasAoAbrir && !jaLida && n.id_usuario != null) {
-                fetch(`/notificacoes/ler/${n.id_notificacao}`, { method: 'PUT' }).catch((erro) =>
-                    console.error('Erro ao marcar notificação como lida:', erro)
-                );
+            const btnOk = item.querySelector('.btn-notificacao-ok');
+            if (btnOk) {
+                btnOk.addEventListener('click', async () => {
+                    btnOk.disabled = true;
+                    btnOk.textContent = '...';
+                    try {
+                        const res = await fetch(`/notificacoes/ler/${encodeURIComponent(n.id_notificacao)}`, { method: 'PUT' });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        item.style.opacity = '0.6';
+                        const status = document.createElement('span');
+                        status.className = 'notificacao-lida-status';
+                        status.textContent = 'Lida';
+                        btnOk.replaceWith(status);
+                    } catch (erro) {
+                        console.error('Erro ao marcar notificação como lida:', erro);
+                        btnOk.disabled = false;
+                        btnOk.textContent = 'OK';
+                    }
+                });
             }
+
+            container.appendChild(item);
         });
     } catch (erro) {
         console.error('Erro ao carregar notificações:', erro);
@@ -190,12 +223,15 @@ window.loadDashboardSidebar = async (host, source) => {
 };
 
 window.abrirNotificacoes = () => {
+    if (typeof window.fecharMenuMobile === 'function') {
+        window.fecharMenuMobile();
+    }
     const panel = document.getElementById('barraNotificacoes');
     if (panel) {
         panel.style.display = 'block';
         panel.classList.add('notificacoes-abertas');
     }
-    window.carregarNotificacoes(true);
+    window.carregarNotificacoes(false);
 };
 
 window.fecharNotificacoes = () => {
@@ -208,15 +244,15 @@ window.fecharNotificacoes = () => {
 
 if (typeof window.abrirMenuMobile !== 'function') {
     window.abrirMenuMobile = () => {
-        document.querySelector('#sidebar .left-container, #profile-sidebar .left-container')?.classList.add('menu-aberto');
-        document.querySelector('#sidebar .fundo-menu, #profile-sidebar .fundo-menu')?.classList.add('menu-aberto');
+        document.querySelector('#sidebar .left-container, #profile-sidebar .left-container, #reports-sidebar .left-container, .dashboard-sidebar-host .left-container')?.classList.add('menu-aberto');
+        document.querySelector('#sidebar .fundo-menu, #profile-sidebar .fundo-menu, #reports-sidebar .fundo-menu, .dashboard-sidebar-host .fundo-menu')?.classList.add('menu-aberto');
     };
 }
 
 if (typeof window.fecharMenuMobile !== 'function') {
     window.fecharMenuMobile = () => {
-        document.querySelector('#sidebar .left-container, #profile-sidebar .left-container')?.classList.remove('menu-aberto');
-        document.querySelector('#sidebar .fundo-menu, #profile-sidebar .fundo-menu')?.classList.remove('menu-aberto');
+        document.querySelector('#sidebar .left-container, #profile-sidebar .left-container, #reports-sidebar .left-container, .dashboard-sidebar-host .left-container')?.classList.remove('menu-aberto');
+        document.querySelector('#sidebar .fundo-menu, #profile-sidebar .fundo-menu, #reports-sidebar .fundo-menu, .dashboard-sidebar-host .fundo-menu')?.classList.remove('menu-aberto');
     };
 }
 

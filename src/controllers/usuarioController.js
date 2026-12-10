@@ -1,4 +1,5 @@
 var usuarioModel = require("../models/usuarioModel");
+var logModel = require("../models/logModel");
 
 const MAPA_TIPO_USUARIO = {
     STREAMER: "STREAMER",
@@ -56,14 +57,13 @@ function validarDadosCadastro(body) {
     if (tipoUsuario === "STREAMER") {
         const nomeTwitch = textoLimpo(body.nomeTwitchServer ?? body.nomeTwitch);
         const urlCanal = textoLimpo(body.urlCanalServer ?? body.urlCanal);
-        const nickname = textoLimpo(body.nicknameServer ?? body.nickname) || nomeTwitch;
         const jogosFavoritosRaw = body.jogosFavoritosServer ?? body.jogosFavoritos;
 
         if (!nomeTwitch || !urlCanal) {
             return { erro: "Nome da Twitch e URL do canal são obrigatórios para Streamer." };
         }
-        if (nickname.length > 50 || nomeTwitch.length > 50) {
-            return { erro: "Nickname e nome da Twitch devem ter no máximo 50 caracteres." };
+        if (nomeTwitch.length > 50) {
+            return { erro: "Nome da Twitch deve ter no máximo 50 caracteres." };
         }
         if (!urlSemEspacoValida(urlCanal) || urlCanal.length > 255) {
             return { erro: "Informe uma URL do canal válida (máx. 255 caracteres)." };
@@ -88,7 +88,6 @@ function validarDadosCadastro(body) {
             }
         }
 
-        dados.nickname = nickname;
         dados.nomeTwitch = nomeTwitch;
         dados.urlCanal = urlCanal;
         dados.jogosFavoritos = jogosFavoritos;
@@ -157,21 +156,24 @@ function autenticar(req, res) {
 
             if (resultado.length == 1) {
                 const usuario = resultado[0];
-                res.json({
-                    id: usuario.id_usuario,
-                    tipoUsuario: usuario.tipo_usuario,
-                    perfil: usuario.tipo_usuario,
-                    nome: usuario.nome,
-                    email: usuario.email,
-                    idStreamer: usuario.id_streamer ?? null,
-                    nickname: usuario.nickname ?? null,
-                    nomeTwitch: usuario.nome_twitch ?? null,
-                    urlCanal: usuario.url_canal ?? null,
-                    idCorporacao: usuario.id_corporacao ?? null,
-                    nomeEstudio: usuario.nome_studio ?? null,
-                    urlEstudio: usuario.url_studio ?? null,
-                    tipoJogo: usuario.tipo_jogo ?? null
-                });
+                return logModel.iniciarSessao(usuario.id_usuario)
+                    .then(function (idSessao) {
+                        res.json({
+                            id: usuario.id_usuario,
+                            idSessao: idSessao ?? null,
+                            tipoUsuario: usuario.tipo_usuario,
+                            perfil: usuario.tipo_usuario,
+                            nome: usuario.nome,
+                            email: usuario.email,
+                            idStreamer: usuario.id_streamer ?? null,
+                            nomeTwitch: usuario.nome_twitch ?? null,
+                            urlCanal: usuario.url_canal ?? null,
+                            idCorporacao: usuario.id_corporacao ?? null,
+                            nomeEstudio: usuario.nome_studio ?? null,
+                            urlEstudio: usuario.url_studio ?? null,
+                            tipoJogo: usuario.tipo_jogo ?? null
+                        });
+                    });
             } else if (resultado.length == 0) {
                 res.status(403).json({ mensagem: "E-mail e/ou senha inválido(s)." });
             } else {
@@ -197,7 +199,6 @@ function formatarPerfilResposta(perfil) {
         nome: perfil.nome,
         email: perfil.email,
         idStreamer: perfil.id_streamer ?? null,
-        nickname: perfil.nickname ?? null,
         nomeTwitch: perfil.nome_twitch ?? null,
         urlCanal: perfil.url_canal ?? null,
         idCorporacao: perfil.id_corporacao ?? null,
@@ -276,14 +277,6 @@ async function atualizarPerfil(req, res) {
             return res.status(400).json({ mensagem: "URL do canal inválida (até 255 caracteres)." });
         }
         dados.urlCanal = urlCanal;
-    }
-
-    if (body.nickname !== undefined) {
-        const nickname = textoLimpo(body.nickname);
-        if (!nickname || nickname.length > 50) {
-            return res.status(400).json({ mensagem: "Nickname inválido (até 50 caracteres)." });
-        }
-        dados.nickname = nickname;
     }
 
     if (body.nomeEstudio !== undefined) {

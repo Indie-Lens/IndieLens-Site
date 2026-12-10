@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171522">
-    <title>IndieLens | Painel Específico</title>
+    <title>Comparação de Simulação | IndieLens</title>
 
     <link rel="stylesheet" href="../../components/sidebar.css">
     <link rel="stylesheet" href="../Streamer/CSS/dashPrincLeadGame.css">
@@ -20,66 +20,202 @@
         <main class="conteudo conteudo-painel-especifico" id="painel-especifico" aria-label="Painel específico do protótipo">
             <header class="topo topo-especifico">
                 <div>
+                    <h1>Comparação de simulação</h1>
                     <p>Compare seu protótipo com jogos do mesmo gênero e preço parecido.</p>
                 </div>
             </header>
 
             <section class="controles-comparacao" aria-label="Busca de jogos parecidos">
-                <label class="campo-comparacao">
-                    <span>Protótipo</span>
-                    <select id="prototipoSelecionado" aria-label="Selecionar protótipo"></select>
-                </label>
-                <div class="campo-genero"><span>Gênero do protótipo</span><strong id="generoPrototipo">Aguardando protótipo</strong></div>
-                <div class="recorte-preco">
-                    <span class="recorte-icone" aria-hidden="true"><i data-lucide="coins"></i></span>
-                    <label class="campo-porcentagem" for="margemPreco"><small>Diferença de preço aceita</small><span><input id="margemPreco" type="number" min="0" max="100" step="1" value="30" aria-label="Porcentagem de diferença de preço"><b>% para mais ou para menos</b></span></label>
-                    <button class="botao-buscar" id="buscarJogos" type="button">Buscar jogos</button>
+                <div class="topo-controles">
+                    <label class="campo-comparacao">
+                        <span>Protótipo</span>
+                        <select id="prototipoSelecionado" aria-label="Selecionar protótipo"></select>
+                    </label>
+                </div>
+
+                <div class="grade-edicao-simulacao" aria-label="Dados editáveis da simulação">
+                    <label class="campo-comparacao" for="editPreco">
+                        <span>Preço (U$)</span>
+                        <input id="editPreco" type="number" min="0" step="0.01" placeholder="0,00">
+                    </label>
+                    <label class="campo-comparacao" for="editData">
+                        <span>Data de lançamento</span>
+                        <input id="editData" type="date">
+                    </label>
+                    <label class="campo-comparacao" for="editTag">
+                        <span>Tag</span>
+                        <input id="editTag" type="text" maxlength="100" placeholder="Ex.: Roguelike">
+                    </label>
+                    <label class="campo-comparacao" for="editGenero">
+                        <span>Gênero</span>
+                        <input id="editGenero" type="text" maxlength="100" placeholder="Ex.: Ação">
+                    </label>
+                </div>
+
+                <div class="acoes-edicao">
+                    <button class="botao-salvar" id="salvarSimulacao" type="button">Salvar simulação</button>
+                    <span class="status-salvar" id="statusSalvar" role="status" aria-live="polite"></span>
+                </div>
+
+                <div class="linha-busca-comparacao">
+                    <div class="recorte-preco-destaque">
+                        <label class="campo-porcentagem" for="margemPreco">
+                            <small>Diferença de preço aceita</small>
+                            <span class="entrada-margem">
+                                <input id="margemPreco" type="number" min="0" max="100" step="1" value="30" aria-label="Porcentagem de diferença de preço">
+                                <b>% para mais ou para menos</b>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="rodape-controles">
+                        <button class="botao-buscar" id="buscarJogos" type="button">Buscar jogos</button>
+                    </div>
                 </div>
             </section>
 
             <p class="mensagem-painel" id="mensagemPainel" role="status">Cadastre e simule um protótipo para liberar a busca.</p>
 
             <div id="resultadosComparacao" hidden>
-            <section class="resumo-comparacao" aria-label="Resumo do protótipo e da média dos jogos encontrados">
-                <article class="resumo-prototipo">
-                    <div class="resumo-titulo"><span class="marcador-prototipo" aria-hidden="true"></span><span>Seu protótipo</span></div>
-                    <div class="resumo-dados">
-                        <div class="resumo-nome"><h2 id="nomePrototipo">Protótipo</h2><p id="detalhesPrototipo">—</p></div>
-                        <div class="resumo-preco"><small>Preço planejado</small><strong id="precoPrototipo">—</strong></div>
+            <section class="kpis-comparacao" aria-label="Indicadores da comparação">
+                <article class="kpi-card kpi-prototipo">
+                    <div class="resumo-titulo"><span>Seu protótipo</span></div>
+                    <div class="kpi-corpo">
+                        <div class="resumo-nome">
+                            <h2 id="nomePrototipo">Protótipo</h2>
+                            <p id="detalhesPrototipo">—</p>
+                        </div>
+                        <div class="kpi-valor-bloco">
+                            <small>Preço planejado</small>
+                            <strong id="precoPrototipo">—</strong>
+                            <span class="indicador-diferenca-preco" id="comparacaoPrecoPrototipo" hidden></span>
+                        </div>
                     </div>
                 </article>
-                <div class="comparacao-separador" aria-hidden="true"><span>vs.</span></div>
-                <article class="resumo-mercado">
-                    <div class="resumo-titulo"><span class="marcador-mercado" aria-hidden="true"></span><span>Média dos jogos encontrados</span></div>
-                    <div class="resumo-dados">
-                        <div class="resumo-nome"><h2 id="tituloRecorte">Jogos de Simulação</h2><p id="contextoRecorte">Mesmo gênero · preço parecido</p></div>
-                        <div class="resumo-preco"><small>Preço médio dos jogos</small><strong id="precoMedio">—</strong></div>
+
+                <article class="kpi-card kpi-mercado">
+                    <div class="resumo-titulo"><span>Média dos jogos encontrados</span></div>
+                    <div class="kpi-corpo">
+                        <div class="resumo-nome">
+                            <h2 id="tituloRecorte">Jogos de Simulação</h2>
+                            <p id="contextoRecorte">Mesmo gênero · preço parecido</p>
+                        </div>
+                        <div class="kpi-valor-bloco">
+                            <small>Preço médio dos jogos</small>
+                            <strong id="precoMedio">—</strong>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="kpi-card kpi-indicador">
+                    <div class="resumo-titulo"><span>Jogos encontrados</span></div>
+                    <div class="kpi-destaque">
+                        <strong id="qtdJogos">—</strong>
+                        <small>No gênero e faixa de preço</small>
+                    </div>
+                </article>
+
+                <article class="kpi-card kpi-indicador">
+                    <div class="resumo-titulo"><span>Média de avaliações positivas</span></div>
+                    <div class="kpi-destaque">
+                        <strong id="mediaAprovacao">—</strong>
+                        <small>Aprovação média no recorte</small>
                     </div>
                 </article>
             </section>
 
-            <section class="indicadores-mercado" aria-label="Resumo dos jogos encontrados">
-                <article class="indicador"><span>Jogos encontrados</span><strong id="qtdJogos">—</strong></article>
-                <article class="indicador"><span>Média de avaliações positivas</span><strong id="mediaAprovacao">—</strong></article>
+            <section class="jogos-encontrados-grid" aria-label="Jogos encontrados">
+                <article class="tabela-referencias">
+                    <div class="cabecalho-tabela">
+                        <div><h2>Maior aprovação</h2><p>Jogos mais bem avaliados no gênero e preço escolhido.</p></div>
+                    </div>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Jogo</th>
+                                    <th class="col-num">Preço</th>
+                                    <th class="col-num">Avaliações</th>
+                                    <th class="col-num">Avaliações positivas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaMelhores"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="tabela-referencias">
+                    <div class="cabecalho-tabela">
+                        <div><h2>Menor aprovação</h2><p>Jogos menos bem avaliados no gênero e preço escolhido.</p></div>
+                    </div>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Jogo</th>
+                                    <th class="col-num">Preço</th>
+                                    <th class="col-num">Avaliações</th>
+                                    <th class="col-num">Avaliações positivas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaPiores"></tbody>
+                        </table>
+                    </div>
+                </article>
             </section>
 
-            <section class="tabela-referencias">
-                <div class="cabecalho-tabela">
-                    <div><h2>Jogos encontrados</h2><p>Os mais e menos bem avaliados dentro do gênero e preço escolhido.</p></div>
-                    <span class="contador-referencias">— jogos</span>
-                </div>
-                <div class="tabela-scroll">
-                    <table>
-                        <thead><tr><th>Jogo</th><th>Preço</th><th>Avaliações positivas</th><th>Grupo</th></tr></thead>
-                        <tbody id="tabelaJogos"></tbody>
-                    </table>
-                </div>
-            </section>
+            <div class="acoes-avaliacao-simulacao">
+                <button class="botao-avaliar-simulacao" id="btnAvaliarSimulacao" type="button">Avaliar simulação</button>
+                <span class="resumo-avaliacao-salva" id="resumoAvaliacaoSalva" hidden></span>
+            </div>
             </div>
         </main>
     </div>
 
-    <script src="https://unpkg.com/lucide@1.66.0/dist/umd/lucide.js"></script>
+    <div class="modal-avaliacao-backdrop" id="modalAvaliacaoSimulacao" hidden>
+        <div class="modal-avaliacao-card" role="dialog" aria-modal="true" aria-labelledby="tituloModalAvaliacao">
+            <div class="modal-avaliacao-topo">
+                <div>
+                    <h2 id="tituloModalAvaliacao">Avaliar simulação</h2>
+                    <p id="subtituloModalAvaliacao">Registre sua opinião sobre o desempenho deste protótipo.</p>
+                </div>
+                <button class="modal-avaliacao-fechar" id="fecharModalAvaliacao" type="button" aria-label="Fechar">×</button>
+            </div>
+
+            <div class="grupo-voto-simulacao" role="group" aria-label="Avaliação rápida">
+                <button class="btn-voto-simulacao curtir" id="btnCurtirSimulacao" type="button" aria-pressed="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                    </svg>
+                    <span>Curtir</span>
+                </button>
+                <button class="btn-voto-simulacao dislike" id="btnDislikeSimulacao" type="button" aria-pressed="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
+                    </svg>
+                    <span>Dislike</span>
+                </button>
+            </div>
+
+            <label class="campo-comentario-avaliacao" for="comentarioAvaliacaoSimulacao">
+                <span>Comentário da avaliação</span>
+                <textarea id="comentarioAvaliacaoSimulacao" rows="4" maxlength="255" placeholder="Digite sua avaliação sobre esta simulação..."></textarea>
+                <small id="contadorComentarioAvaliacao">0 / 255</small>
+            </label>
+
+            <p class="erro-modal-avaliacao" id="erroModalAvaliacao" hidden></p>
+
+            <div class="modal-avaliacao-rodape">
+                <button class="btn-excluir-avaliacao" id="btnExcluirAvaliacaoSimulacao" type="button" hidden>Excluir avaliação</button>
+                <div class="modal-avaliacao-acoes-dir">
+                    <button class="btn-cancelar-avaliacao" id="btnCancelarAvaliacaoSimulacao" type="button">Cancelar</button>
+                    <button class="btn-salvar-avaliacao" id="btnSalvarAvaliacaoSimulacao" type="button">Salvar avaliação</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/logUsuario.js"></script>
     <script src="../../components/dashboard-sidebar.js"></script>
     <script src="./JS/painelEspecifico.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | INDIE LENS</title>
+    <title>Painel Geral | IndieLens</title>
     <link rel="stylesheet" href="CSS/dashboardGeral.css">
     <link rel="stylesheet" href="../../components/sidebar.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -45,14 +45,11 @@
                                 <button class="btn-jogo primario" type="button">
                                     <i class="fa-solid fa-circle-info"></i> Saiba mais
                                 </button>
-                                <button class="btn-jogo" type="button">
-                                    <i class="fa-regular fa-bookmark"></i> Quero jogar
-                                </button>
                                 <button class="btn-jogo" id="btnTrocarRecomendacao" type="button" onclick="trocarRecomendacao()">
                                     <i class="fa-solid fa-arrows-rotate"></i> Trocar recomendação
                                 </button>
                             </div>
-                            <span class="jogo-preco">US$ 19,99</span>
+                            <span class="jogo-preco">U$ 19,99</span>
                         </div>
                     </div>
                 </div>
@@ -67,7 +64,7 @@
                             </svg>
                         </span>
                         <div class="kpi-texto">
-                            <span class="kpi-valor">21</span>
+                            <span class="kpi-valor">—</span>
                             <span class="kpi-label">Jogos em alta</span>
                         </div>
                         <i class="fa-solid fa-chevron-right kpi-seta"></i>
@@ -83,7 +80,7 @@
                             </svg>
                         </span>
                         <div class="kpi-texto">
-                            <span class="kpi-valor">15</span>
+                            <span class="kpi-valor">—</span>
                             <span class="kpi-label">Em promoção</span>
                         </div>
                         <i class="fa-solid fa-chevron-right kpi-seta"></i>
@@ -100,7 +97,7 @@
                             </svg>
                         </span>
                         <div class="kpi-texto">
-                            <span class="kpi-valor">12</span>
+                            <span class="kpi-valor">—</span>
                             <span class="kpi-label">A sua cara</span>
                         </div>
                         <i class="fa-solid fa-chevron-right kpi-seta"></i>
@@ -118,7 +115,7 @@
                             </svg>
                         </span>
                         <div class="kpi-texto">
-                            <span class="kpi-valor">8</span>
+                            <span class="kpi-valor">—</span>
                             <span class="kpi-label">Lançamentos</span>
                         </div>
                         <i class="fa-solid fa-chevron-right kpi-seta"></i>
@@ -360,18 +357,11 @@
 
     <script>
         const metaLista = {
-            alta:        { titulo: 'Jogos em alta',  subtitulo: 'Aumento na média de horas (últimas 2 semanas)' },
-            promocao:    { titulo: 'Em promoção',    subtitulo: 'Promoções nos gêneros que você curte' },
-            lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Lançamentos desta semana e da próxima' }
+            alta:        { titulo: 'Jogos em alta',  subtitulo: '' },
+            promocao:    { titulo: 'Em promoção',    subtitulo: 'Jogos com 90% ou mais de desconto atualmente' },
+            perfil:      { titulo: 'A sua cara',     subtitulo: 'Jogos ordenados por compatibilidade com o seu perfil' },
+            lancamentos: { titulo: 'Lançamentos',    subtitulo: 'Lançamentos do mês atual' }
         };
-
-        // "A sua cara" depende do perfil do streamer — ainda mocado (backend futuro)
-        const listaPerfilMock = [
-            { nome: 'Hollow Knight', imagem: '../../assets/imgs/Hollow.jpg', generos: 'Metroidvania', extra: '95% de match' },
-            { nome: 'Dead Cells', imagem: '../../assets/imgs/MeninaJogando.jpg', generos: 'Roguelike', extra: '92% de match' },
-            { nome: 'Hades', imagem: '../../assets/imgs/Hades.jpg', generos: 'Ação', extra: '89% de match' },
-            { nome: 'Undertale', imagem: '../../assets/imgs/tela.jpg', generos: 'RPG', extra: '84% de match' }
-        ];
 
         const IMG_PADRAO = '../../assets/imgs/exemplo-imagem.png';
 
@@ -385,16 +375,13 @@
 
         function infoPorTipo(tipo, j) {
             if (tipo === 'alta') {
-                if (j.aumentoHoras !== undefined && j.aumentoHoras !== null) {
-                    const atual = Number(j.horasDuasSemanasAtual || 0);
-                    return `+${Number(j.aumentoHoras)}h (${atual}h méd.)`;
-                }
-                return `${(j.peakCcu / 1000).toFixed(0)} mil jogando`;
+                return `${Number(j.horasDuasSemanas || 0).toLocaleString('pt-BR')}h`;
             }
             if (tipo === 'promocao') {
-                const de = Number(j.preco);
-                const por = de * (1 - j.descontoPct / 100);
-                return `$ ${de.toFixed(2).replace('.', ',')} → $ ${por.toFixed(2).replace('.', ',')}`;
+                return '';
+            }
+            if (tipo === 'perfil') {
+                return `${Math.round(Number(j.taxaAprovacao || 0))}% compatível`;
             }
             if (tipo === 'lancamentos') {
                 const iso = String(j.dataLancamento || '').slice(0, 10);
@@ -408,45 +395,30 @@
         }
 
         function abrirListaJogos(tipo) {
-            // "A sua cara" é tratado localmente até o backend de perfil existir
-            if (tipo === 'perfil') {
-                document.getElementById('modalTitulo').textContent = 'A sua cara';
-                document.getElementById('modalSubtitulo').textContent = 'Combinam com o estilo das suas lives';
-                document.getElementById('modalLista').innerHTML = listaPerfilMock.map(j => `
-                    <a class="item-jogo" href="pagJogo.html?jogo=${slugJogo(j.nome)}">
-                        <img src="${j.imagem}" alt="${j.nome}">
-                        <div class="item-info">
-                            <span class="item-nome">${j.nome}</span>
-                            <span class="item-tag">${j.generos}</span>
-                        </div>
-                        <div class="item-direita">
-                            <span class="item-extra">${j.extra}</span>
-                        </div>
-                    </a>
-                `).join('');
-                document.getElementById('modalJogos').classList.add('ativo');
-                return;
-            }
-
             const meta = metaLista[tipo];
             if (!meta) return;
 
             document.getElementById('modalTitulo').textContent = meta.titulo;
-            document.getElementById('modalSubtitulo').textContent = meta.subtitulo;
+            const subtituloEl = document.getElementById('modalSubtitulo');
+            subtituloEl.textContent = meta.subtitulo || '';
+            subtituloEl.style.display = meta.subtitulo ? '' : 'none';
             document.getElementById('modalLista').innerHTML = '<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">Carregando...</p>';
             document.getElementById('modalJogos').classList.add('ativo');
 
-            fetch(`/dashboard/lista/${tipo}${tipo === 'promocao' ? `?${obterParamsStreamer().toString()}` : ''}`)
+            fetch(`/dashboard/lista/${tipo}${tipo === 'perfil' ? `?${obterParamsStreamer().toString()}` : ''}`)
                 .then(res => res.json())
                 .then(jogos => {
                     if (!jogos.length) {
                         const msgVazio = tipo === 'promocao'
-                            ? 'Nenhuma promoção encontrada nos gêneros que você curte. Curta jogos para personalizar esta lista.'
+                            ? 'Nenhuma promoção encontrada no momento.'
                             : 'Nenhum jogo encontrado.';
                         document.getElementById('modalLista').innerHTML = `<p style="color:#8c8d9e;font-size:0.85rem;padding:10px;">${msgVazio}</p>`;
                         return;
                     }
-                    document.getElementById('modalLista').innerHTML = jogos.map(j => `
+                    const listaOrdenada = tipo === 'perfil'
+                        ? [...jogos].sort((a, b) => Number(b.taxaAprovacao || 0) - Number(a.taxaAprovacao || 0))
+                        : jogos;
+                    document.getElementById('modalLista').innerHTML = listaOrdenada.map(j => `
                         <a class="item-jogo" href="pagJogo.html?id=${encodeURIComponent(j.idJogo)}&jogo=${slugJogo(j.nome)}">
                             <img src="${j.imagem || IMG_PADRAO}" alt="${j.nome}">
                             <div class="item-info">
@@ -487,13 +459,6 @@
             return `${base.trim()}...`;
         }
 
-        function atualizarBotaoDesejos(botao, naLista) {
-            if (!botao) return;
-            botao.innerHTML = naLista
-                ? '<i class="fa-solid fa-bookmark"></i> Na lista de desejos'
-                : '<i class="fa-regular fa-bookmark"></i> Quero jogar';
-        }
-
         async function carregarDestaque(trocar = false) {
             const btnTrocar = document.getElementById('btnTrocarRecomendacao');
             const iconeTrocar = btnTrocar?.querySelector('i');
@@ -523,7 +488,7 @@
                 banner.querySelector('h2').textContent = j.nome;
                 banner.querySelector('.jogo-descricao').textContent = truncarTexto(j.descricao, 180);
                 const preco = Number(j.preco);
-                banner.querySelector('.jogo-preco').textContent = preco > 0 ? `$ ${preco.toFixed(2).replace('.', ',')}` : 'Grátis';
+                banner.querySelector('.jogo-preco').textContent = preco > 0 ? `U$ ${preco.toFixed(2).replace('.', ',')}` : 'Grátis';
                 const tagsEl = banner.querySelector('.jogo-tags');
                 const generos = (j.generos || '').split(',').map(g => g.trim()).filter(Boolean).slice(0, 3);
                 tagsEl.innerHTML = generos.map(g => `<span>${g}</span>`).join('');
@@ -532,34 +497,6 @@
                 if (botoes[0] && j.idJogo) {
                     botoes[0].onclick = () => {
                         window.location.href = `pagJogo.html?id=${encodeURIComponent(j.idJogo)}&jogo=${slugJogo(j.nome)}`;
-                    };
-                }
-                if (botoes[1] && j.idJogo) {
-                    const idStreamer = sessionStorage.getItem('ID_STREAMER') || 1;
-                    atualizarBotaoDesejos(botoes[1], false);
-
-                    fetch(`/avaliacoes/${encodeURIComponent(idStreamer)}/${encodeURIComponent(j.idJogo)}`)
-                        .then(r => (r.ok ? r.json() : null))
-                        .then(av => {
-                            if (av && Number(av.lista_desejos) === 1) {
-                                atualizarBotaoDesejos(botoes[1], true);
-                            }
-                        })
-                        .catch(() => {});
-
-                    botoes[1].onclick = async () => {
-                        try {
-                            const resp = await fetch('/avaliacoes/toggle', {
-                                method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ idStreamer, idJogo: j.idJogo, tipo: 'desejos' })
-                            });
-                            if (!resp.ok) throw new Error('Falha ao salvar');
-                            const estado = await resp.json();
-                            atualizarBotaoDesejos(botoes[1], Number(estado.lista_desejos) === 1);
-                        } catch (erro) {
-                            console.log('Erro ao marcar Quero jogar:', erro);
-                        }
                     };
                 }
             } catch (e) {
@@ -595,6 +532,7 @@
                     const kpis = document.querySelectorAll('.linha-kpis .kpi-valor');
                     if (kpis[0]) kpis[0].textContent = formatarKpi(d.jogosEmAlta);
                     if (kpis[1]) kpis[1].textContent = formatarKpi(d.emPromocao);
+                    if (kpis[2]) kpis[2].textContent = formatarKpi(d.aSuaCara);
                     if (kpis[3]) kpis[3].textContent = formatarKpi(d.lancamentos);
                 })
                 .catch(e => console.log('Erro ao carregar indicadores:', e));
@@ -610,6 +548,7 @@
             .then(data => { document.getElementById("sidebar").innerHTML = data; })
             .catch(e => console.log(e));
     </script>
+    <script src="/js/logUsuario.js"></script>
     <script src="./JS/global.js"></script>
 
     <script>

@@ -1,3 +1,12 @@
+(function garantirLoggerUsuario() {
+    if (window.__indieLensLogInitialized || document.querySelector('script[src*="logUsuario.js"]')) {
+        return;
+    }
+    var script = document.createElement("script");
+    script.src = "/js/logUsuario.js";
+    (document.head || document.documentElement).appendChild(script);
+})();
+
 function normalizarPerfilGlobal(valor) {
     var chave = String(valor || "").trim().toUpperCase();
     if (chave === "STREAMER" || chave === "4" || chave === "1") return "STREAMER";
@@ -95,6 +104,9 @@ function atualizarDadosUsuarioSidebar(escopo) {
             if (!linkSair.dataset.logoutBound) {
                 linkSair.dataset.logoutBound = "1";
                 linkSair.addEventListener("click", function () {
+                    if (!window.__indieLensLogInitialized && typeof window.encerrarSessaoUsuario === "function") {
+                        window.encerrarSessaoUsuario();
+                    }
                     sessionStorage.clear();
                 });
             }
@@ -203,13 +215,36 @@ function carregarNotificacoes(marcarLidasAoAbrir) {
                 item.innerHTML =
                     "<h3>" + escaparTextoNotificacao(n.titulo) + "</h3>" +
                     "<p>" + escaparTextoNotificacao(n.mensagem) + "</p>" +
-                    "<span>" + escaparTextoNotificacao(n.tipo) + "</span>";
-                container.appendChild(item);
+                    '<div class="notificacao-rodape">' +
+                        "<span>" + escaparTextoNotificacao(n.tipo) + "</span>" +
+                        (jaLida
+                            ? '<span class="notificacao-lida-status">Lida</span>'
+                            : '<button type="button" class="btn-notificacao-ok">OK</button>') +
+                    "</div>";
 
-                if (marcarLidasAoAbrir && !jaLida && n.id_usuario != null) {
-                    fetch("/notificacoes/ler/" + n.id_notificacao, { method: "PUT" })
-                        .catch(function (erro) { console.log(erro); });
+                var btnOk = item.querySelector(".btn-notificacao-ok");
+                if (btnOk) {
+                    btnOk.addEventListener("click", function () {
+                        btnOk.disabled = true;
+                        btnOk.textContent = "...";
+                        fetch("/notificacoes/ler/" + encodeURIComponent(n.id_notificacao), { method: "PUT" })
+                            .then(function (res) {
+                                if (!res.ok) throw new Error("HTTP " + res.status);
+                                item.style.opacity = "0.6";
+                                var status = document.createElement("span");
+                                status.className = "notificacao-lida-status";
+                                status.textContent = "Lida";
+                                btnOk.replaceWith(status);
+                            })
+                            .catch(function (erro) {
+                                console.log(erro);
+                                btnOk.disabled = false;
+                                btnOk.textContent = "OK";
+                            });
+                    });
                 }
+
+                container.appendChild(item);
             });
         })
         .catch(function (erro) {
@@ -228,7 +263,7 @@ function abrirNotificacoes() {
         panel.style.display = "block";
         panel.classList.add("notificacoes-abertas");
     }
-    carregarNotificacoes(true);
+    carregarNotificacoes(false);
 }
 
 function fecharNotificacoes() {

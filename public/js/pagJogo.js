@@ -36,9 +36,9 @@ function formatarPrecoPagJogo(preco, descontoPct) {
     if (!Number.isFinite(n) || n <= 0) return "Gratuito";
     if (Number(descontoPct) > 0) {
         const comDesconto = n * (1 - Number(descontoPct) / 100);
-        return `R$ ${comDesconto.toFixed(2).replace(".", ",")} (-${descontoPct}%)`;
+        return `U$ ${comDesconto.toFixed(2).replace(".", ",")} (-${descontoPct}%)`;
     }
-    return `R$ ${n.toFixed(2).replace(".", ",")}`;
+    return `U$ ${n.toFixed(2).replace(".", ",")}`;
 }
 
 function limparItemTextoPagJogo(texto) {
@@ -64,7 +64,7 @@ function resolverImagemPagJogo(url) {
 }
 
 function preencherPaginaJogo(j) {
-    document.title = `${j.nome || "Jogo"} | INDIE LENS`;
+    document.title = `${j.nome || "Jogo"} | IndieLens`;
 
     const imgEl = document.getElementById("img-jogo");
     if (imgEl) {
@@ -215,4 +215,40 @@ async function iniciarPagJogoPublica() {
     }
 }
 
+function obterDestinoDashboardPagJogo() {
+    try {
+        const idUsuario = String(sessionStorage.getItem("ID_USUARIO") || "").trim();
+        if (!idUsuario) return null;
+
+        const perfil = String(sessionStorage.getItem("PERFIL_USUARIO") || "")
+            .trim()
+            .toUpperCase();
+
+        if (perfil === "LEAD" || perfil === "2" || perfil === "3") {
+            return "Dashboard/LeadGame/dashPrincipalLead.html";
+        }
+        return "Dashboard/Streamer/DashboardGeral.html";
+    } catch (erro) {
+        return null;
+    }
+}
+
+function atualizarBotaoAuthPagJogo() {
+    const btnAuth = document.getElementById("btnAuthNav") || document.querySelector(".nav-btnLogin .btn-entrar");
+    if (!btnAuth) return;
+
+    const destinoDashboard = obterDestinoDashboardPagJogo();
+    const textoSpan = btnAuth.querySelector("span");
+
+    if (destinoDashboard) {
+        btnAuth.href = destinoDashboard;
+        if (textoSpan) textoSpan.textContent = "Conta";
+    } else {
+        btnAuth.href = "login.html";
+        if (textoSpan) textoSpan.textContent = "Entrar";
+    }
+}
+
+window.addEventListener("pageshow", atualizarBotaoAuthPagJogo);
+atualizarBotaoAuthPagJogo();
 iniciarPagJogoPublica();

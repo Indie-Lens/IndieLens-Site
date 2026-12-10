@@ -13,6 +13,23 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     });
+
+    const senhaInput = document.getElementById("senha_input");
+    if (senhaInput) {
+        senhaInput.addEventListener("input", function () {
+            const card = document.getElementById("card_requisitos_senha");
+            if (!card || card.style.display === "none" || card.style.display === "") {
+                return;
+            }
+            const faltantes = obterRequisitosFaltantesSenha(senhaInput.value);
+            if (faltantes.length === 0) {
+                esconderCardRequisitosSenha();
+                document.getElementById("erro_senha").style.display = "none";
+            } else {
+                exibirCardRequisitosSenha(faltantes);
+            }
+        });
+    }
 });
 
 function normalizarTipoCadastro(valor) {
@@ -49,9 +66,11 @@ function cadastrar(){
     let emailValido = validarEmail(email);
 
     // MOSTRA O ERRO DA SENHA
-    let senhaValida = validarSenha(senha);
+    let requisitosFaltantes = obterRequisitosFaltantesSenha(senha);
+    let senhaValida = requisitosFaltantes.length === 0;
     if(!senhaValida){
         exibirErro("senha");
+        exibirCardRequisitosSenha(requisitosFaltantes);
     }
 
     // MOSTRA O ERRO DE CONFIRMAÇÃO
@@ -82,42 +101,67 @@ function validarNulo(input){
     return false;
 }
 
-function validarSenha(senha){
-    if(validarNulo(senha) || senha.length > 45){return false;}
+function obterRequisitosFaltantesSenha(senha){
+    const faltantes = [];
+    const valor = typeof senha === "string" ? senha : "";
 
     let maiuscula = false, minuscula = false, especial = false, numero = false;
 
-    //percorre cada letra da senha
-    for (let i = 0; i < senha.length; i++) {
-        let char = senha[i];
+    for (let i = 0; i < valor.length; i++) {
+        let char = valor[i];
 
-        //tem algum dos especiais?
         if (listaEspeciais.indexOf(char) != -1) {
             especial = true;
         }
 
-        //tem numero?
-        if(listaNumeros.indexOf(char) != -1){
+        if (listaNumeros.indexOf(char) != -1) {
             numero = true;
         }
 
-        //verifica igualdade em letras
         if (char.toUpperCase() !== char.toLowerCase()) {
-            if(char.toUpperCase() == char){
+            if (char.toUpperCase() == char) {
                 maiuscula = true;
             }
 
-            if(char.toLowerCase() == char){
+            if (char.toLowerCase() == char) {
                 minuscula = true;
             }
         }
-
-        if(maiuscula && minuscula && especial && numero){
-            return true;
-        }
     }
 
-    return false;
+    if (!maiuscula) faltantes.push("Pelo menos 1 letra maiúscula");
+    if (!minuscula) faltantes.push("Pelo menos 1 letra minúscula");
+    if (!numero) faltantes.push("Pelo menos 1 número");
+    if (!especial) faltantes.push("Pelo menos 1 caractere especial (ex: !@#$%)");
+    if (valor.length > 45) faltantes.push("A senha está muito longa");
+
+    return faltantes;
+}
+
+function validarSenha(senha){
+    return obterRequisitosFaltantesSenha(senha).length === 0;
+}
+
+function exibirCardRequisitosSenha(faltantes){
+    const card = document.getElementById("card_requisitos_senha");
+    const lista = document.getElementById("lista_requisitos_senha");
+    if (!card || !lista) return;
+
+    lista.innerHTML = "";
+    faltantes.forEach(function (item) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        lista.appendChild(li);
+    });
+
+    card.style.display = "block";
+}
+
+function esconderCardRequisitosSenha(){
+    const card = document.getElementById("card_requisitos_senha");
+    const lista = document.getElementById("lista_requisitos_senha");
+    if (lista) lista.innerHTML = "";
+    if (card) card.style.display = "none";
 }
 
 function validarEmail(email){
@@ -142,6 +186,7 @@ function esconderErros(){
     document.getElementById("erro_email").style.display = "none";
     document.getElementById("erro_senha").style.display = "none";
     document.getElementById("erro_confirmacao").style.display = "none";
+    esconderCardRequisitosSenha();
 }
 
 function exibirErro(campo){
@@ -156,7 +201,7 @@ function exibirErro(campo){
 
         case "senha" :
             document.getElementById("erro_senha").style.display = "block";
-            document.querySelector("#erro_senha .mensagem-erro").innerText = "Use maiúscula, minúscula, número e símbolo (máx. 45)";
+            document.querySelector("#erro_senha .mensagem-erro").innerText = "Senha inválida: veja o que falta abaixo";
             break;
 
         case "distintas" : 

@@ -54,6 +54,86 @@ body {
 
 .topo-direita { display: flex; align-items: center; gap: 20px; }
 
+.topo-acoes-live {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-live-acao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--borda-suave);
+    background-color: var(--fundo-elementos);
+    color: var(--texto-branco);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-live-acao.editar:hover {
+    border-color: var(--roxo-primario);
+    color: var(--roxo-primario);
+}
+
+.btn-live-acao.remover:hover {
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+}
+
+.btn-live-acao:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    z-index: 2000;
+}
+
+.modal-overlay.ativo {
+    display: flex;
+}
+
+.modal-container {
+    position: relative;
+    width: min(900px, 100%);
+    height: min(720px, 90vh);
+    background: var(--fundo-elementos);
+    border: 1px solid var(--borda-suave);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.modal-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: var(--fundo-conteudo);
+}
+
+.fechar-modal {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    z-index: 2;
+    border: none;
+    background: var(--fundo-elementos);
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
 .btn-notificacao {
     background: none; border: none;
     color: var(--texto-cinza); font-size: 20px;
@@ -280,3 +360,91 @@ body {
 
 .linha-atual td { color: var(--verde-primario); }
 .linha-atual:hover td { color: var(--verde-primario) !important; cursor: default !important; }
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+/* Telas médias: indicadores e gráficos reduzem colunas */
+@media (max-width: 1100px) {
+    .linha-indicadores {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .linha-graficos {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .linha-inferior {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Tablet: sidebar vira modo ícone (tratada em sidebar.css); ajusta o conteúdo */
+@media (max-width: 768px) {
+    .conteudo-principal {
+        padding: 20px 18px 24px 18px;
+    }
+
+    .topo-pagina {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .topo-esquerda h1 {
+        font-size: 1.1rem;
+    }
+
+    .perfil .nome {
+        display: none;
+    }
+
+    .linha-indicadores {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .linha-graficos {
+        grid-template-columns: 1fr;
+    }
+
+    .cartao-identidade {
+        grid-template-columns: 110px 1fr;
+    }
+
+    .container-grafico {
+        height: 230px;
+    }
+}
+
+/* Celular: coluna única e cartão de identidade empilhado */
+@media (max-width: 540px) {
+    .linha-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .cartao-identidade {
+        grid-template-columns: 1fr;
+    }
+
+    .identidade-capa {
+        min-height: 150px;
+    }
+
+    .identidade-meta {
+        gap: 10px;
+    }
+
+    .topo-esquerda p {
+        display: none;
+    }
+
+    /* tabela com rolagem horizontal pra não quebrar o layout */
+    .cartao-tabela,
+    .linha-inferior .cartao {
+        overflow-x: auto;
+    }
+
+    .tabela-recentes {
+        min-width: 480px;
+    }
+}

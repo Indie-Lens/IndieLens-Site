@@ -7,6 +7,7 @@ var modalAnalise = document.getElementById("modalAnalise");
 
 let prototipos = [];
 let editandoId = null;
+let prototipoAnaliseAtual = null;
 
 function obterIdUsuario() {
     return sessionStorage.ID_USUARIO;
@@ -80,6 +81,223 @@ function carregar() {
         });
 }
 
+function criarSeletorCatalogo({
+    tipo,
+    rotuloPopular,
+    rotuloBusca,
+    selecionadosEl,
+    buscaEl,
+    tituloListaEl,
+    listaEl,
+    avisoEl,
+    ocultoEl
+}) {
+    let selecionados = [];
+    let opcoesAtuais = [];
+    let debounceTimer = null;
+    let requisicaoId = 0;
+
+    function mostrarAviso(texto) {
+        if (!texto) {
+            avisoEl.hidden = true;
+            avisoEl.textContent = "";
+            return;
+        }
+        avisoEl.hidden = false;
+        avisoEl.textContent = texto;
+    }
+
+    function sincronizarValor() {
+        ocultoEl.value = selecionados.join(", ");
+    }
+
+    function jaSelecionado(nome) {
+        const chave = String(nome || "").trim().toLowerCase();
+        return selecionados.some((item) => item.toLowerCase() === chave);
+    }
+
+    function renderizarSelecionados() {
+        selecionadosEl.replaceChildren();
+        selecionados.forEach((nome, indice) => {
+            const chip = document.createElement("span");
+            chip.className = "seletor-chip";
+
+            const texto = document.createElement("span");
+            texto.textContent = nome;
+
+            const remover = document.createElement("button");
+            remover.type = "button";
+            remover.setAttribute("aria-label", `Remover ${nome}`);
+            remover.textContent = "×";
+            remover.addEventListener("click", () => {
+                selecionados.splice(indice, 1);
+                mostrarAviso("");
+                sincronizarValor();
+                renderizarSelecionados();
+                renderizarLista();
+            });
+
+            chip.append(texto, remover);
+            selecionadosEl.append(chip);
+        });
+    }
+
+    function adicionarItem(nome) {
+        const limpo = String(nome || "").trim();
+        if (!limpo || jaSelecionado(limpo)) return;
+
+        const proximoValor = [...selecionados, limpo].join(", ");
+        if (proximoValor.length > 100) {
+            mostrarAviso("Limite de 100 caracteres atingido para este campo.");
+            return;
+        }
+
+        selecionados.push(limpo);
+        mostrarAviso("");
+        sincronizarValor();
+        renderizarSelecionados();
+
+        if (buscaEl.value.trim()) {
+            buscaEl.value = "";
+            carregarOpcoes("");
+        } else {
+            renderizarLista();
+        }
+    }
+
+    function renderizarLista() {
+        listaEl.replaceChildren();
+
+        if (!opcoesAtuais.length) {
+            const vazioEl = document.createElement("span");
+            vazioEl.className = "seletor-estado-vazio";
+            vazioEl.textContent = buscaEl.value.trim()
+                ? "Nenhum resultado encontrado na base."
+                : "Nenhuma opção disponível na base.";
+            listaEl.append(vazioEl);
+            return;
+        }
+
+        opcoesAtuais.forEach((item) => {
+            const adicionado = jaSelecionado(item.nome);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = adicionado ? "seletor-opcao adicionada" : "seletor-opcao";
+            btn.disabled = adicionado;
+
+            const nomeSpan = document.createElement("span");
+            nomeSpan.textContent = adicionado ? `✓ ${item.nome}` : `+ ${item.nome}`;
+
+            btn.append(nomeSpan);
+            if (Number(item.total) > 0) {
+                const qtdSpan = document.createElement("span");
+                qtdSpan.className = "seletor-opcao-qtd";
+                qtdSpan.textContent = Number(item.total).toLocaleString("pt-BR");
+                btn.append(qtdSpan);
+            }
+
+            btn.addEventListener("click", () => adicionarItem(item.nome));
+            listaEl.append(btn);
+        });
+    }
+
+    async function carregarOpcoes(termo) {
+        const idAtual = ++requisicaoId;
+        const buscaLimpa = String(termo || "").trim();
+        tituloListaEl.textContent = buscaLimpa ? rotuloBusca : rotuloPopular;
+
+        try {
+            const params = new URLSearchParams({
+                tipo,
+                q: buscaLimpa,
+                limite: "12"
+            });
+            const res = await fetch(`/simularJogo/opcoes?${params.toString()}`);
+            if (!res.ok) throw new Error("Erro ao consultar opções");
+            const dados = await res.json();
+            if (idAtual !== requisicaoId) return;
+
+            opcoesAtuais = Array.isArray(dados) ? dados : [];
+            renderizarLista();
+        } catch (erro) {
+            if (idAtual !== requisicaoId) return;
+            opcoesAtuais = [];
+            renderizarLista();
+        }
+    }
+
+    buscaEl.addEventListener("input", () => {
+        mostrarAviso("");
+        clearTimeout(debounceTimer);
+        const valor = buscaEl.value;
+        debounceTimer = setTimeout(() => {
+            carregarOpcoes(valor);
+        }, 150);
+    });
+
+    buscaEl.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter") {
+            evento.preventDefault();
+            const disponivel = opcoesAtuais.find((item) => !jaSelecionado(item.nome));
+            if (disponivel) {
+                adicionarItem(disponivel.nome);
+            }
+        }
+    });
+
+    return {
+        definirValores(texto) {
+            const vistos = new Set();
+            selecionados = String(texto || "")
+                .split(",")
+                .map((s) => s.trim())
+                .filter((s) => {
+                    if (!s) return false;
+                    const chave = s.toLowerCase();
+                    if (vistos.has(chave)) return false;
+                    vistos.add(chave);
+                    return true;
+                });
+            buscaEl.value = "";
+            mostrarAviso("");
+            sincronizarValor();
+            renderizarSelecionados();
+            carregarOpcoes("");
+        },
+        obterValor() {
+            return ocultoEl.value.trim();
+        },
+        mostrarErro(msg) {
+            mostrarAviso(msg);
+            buscaEl.focus();
+        }
+    };
+}
+
+const seletorTags = criarSeletorCatalogo({
+    tipo: "tags",
+    rotuloPopular: "Tags mais populares",
+    rotuloBusca: "Tags encontradas na base",
+    selecionadosEl: document.getElementById("tagSelecionados"),
+    buscaEl: document.getElementById("tagBuscaInput"),
+    tituloListaEl: document.getElementById("tagListaTitulo"),
+    listaEl: document.getElementById("tagSugestoes"),
+    avisoEl: document.getElementById("tagAviso"),
+    ocultoEl: document.getElementById("tagValorOculto")
+});
+
+const seletorGeneros = criarSeletorCatalogo({
+    tipo: "generos",
+    rotuloPopular: "Gêneros mais populares",
+    rotuloBusca: "Gêneros encontrados na base",
+    selecionadosEl: document.getElementById("generoSelecionados"),
+    buscaEl: document.getElementById("generoBuscaInput"),
+    tituloListaEl: document.getElementById("generoListaTitulo"),
+    listaEl: document.getElementById("generoSugestoes"),
+    avisoEl: document.getElementById("generoAviso"),
+    ocultoEl: document.getElementById("generoValorOculto")
+});
+
 function renderizar() {
     grid.innerHTML = "";
     vazio.textContent = "Nenhum protótipo cadastrado ainda.";
@@ -90,20 +308,26 @@ function renderizar() {
 
         var card = document.createElement("article");
         card.className = "card";
+        card.dataset.cardId = p.id;
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
         card.innerHTML = `
             <h3 class="card-titulo">${escrita(p.nome)}</h3>
 
             <div class="card-info">
-                <div>Preço: <span class="preco">${formatarPreco(p.preco)}</span></div>
-                <div>Data: <span class="data">${formatarData(p.data)}</span></div>
-                <div>Tag: <span class="tag">${escrita(p.tag)}</span></div>
                 <div>Gênero: <span class="genero">${escrita(p.genero)}</span></div>
             </div>
 
             <div class="card-acoes">
-                <button type="button" title="Ver análise" data-ver="${p.id}">👁</button>
-                <button type="button" title="Editar" data-editar="${p.id}">✎</button>
-                <button type="button" title="Excluir" data-excluir="${p.id}">🗑</button>
+                <button type="button" title="Excluir" aria-label="Excluir protótipo" data-excluir="${p.id}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </button>
             </div>
         `;
         grid.appendChild(card);
@@ -120,24 +344,27 @@ function buscarPorId(id) {
 }
 
 grid.addEventListener("click", evento => {
-    var botao = evento.target.closest("button");
-    if (!botao) return;
-
-    var { ver, editar, excluir } = botao.dataset;
-
-    if (excluir !== undefined) {
-        deletar(Number(excluir));
+    var botaoExcluir = evento.target.closest("button[data-excluir]");
+    if (botaoExcluir) {
+        deletar(Number(botaoExcluir.dataset.excluir));
         return;
     }
 
-    if (editar !== undefined) {
-        abrirModal(buscarPorId(Number(editar)));
-        return;
-    }
+    var card = evento.target.closest(".card[data-card-id]");
+    if (!card) return;
 
-    if (ver !== undefined) {
-        abrirAnalise(buscarPorId(Number(ver)));
-    }
+    abrirAnalise(buscarPorId(Number(card.dataset.cardId)));
+});
+
+grid.addEventListener("keydown", evento => {
+    if (evento.key !== "Enter" && evento.key !== " ") return;
+    if (evento.target.closest("button[data-excluir]")) return;
+
+    var card = evento.target.closest(".card[data-card-id]");
+    if (!card) return;
+
+    evento.preventDefault();
+    abrirAnalise(buscarPorId(Number(card.dataset.cardId)));
 });
 
 function abrirModal(proto) {
@@ -155,8 +382,11 @@ function abrirModal(proto) {
         form.nome.value = proto.nome ?? "";
         form.preco.value = proto.preco ?? "";
         form.data.value = proto.data ? String(proto.data).slice(0, 10) : "";
-        form.tag.value = proto.tag ?? "";
-        form.genero.value = proto.genero ?? "";
+        seletorTags.definirValores(proto.tag ?? "");
+        seletorGeneros.definirValores(proto.genero ?? "");
+    } else {
+        seletorTags.definirValores("");
+        seletorGeneros.definirValores("");
     }
 
     modal.hidden = false;
@@ -165,6 +395,8 @@ function abrirModal(proto) {
 function fecharModal() {
     editandoId = null;
     form.reset();
+    seletorTags.definirValores("");
+    seletorGeneros.definirValores("");
     modal.hidden = true;
 }
 
@@ -181,13 +413,25 @@ form.addEventListener("submit", evento => {
         return;
     }
 
+    var tagSelecionada = seletorTags.obterValor();
+    var generoSelecionado = seletorGeneros.obterValor();
+
+    if (!tagSelecionada) {
+        seletorTags.mostrarErro("Adicione ao menos uma tag da lista.");
+        return;
+    }
+    if (!generoSelecionado) {
+        seletorGeneros.mostrarErro("Adicione ao menos um gênero da lista.");
+        return;
+    }
+
     var corpo = {
         idUsuario: Number(idUsuario),
         nome: form.nome.value.trim(),
         preco: Number(form.preco.value),
         data: form.data.value,
-        tag: form.tag.value.trim(),
-        genero: form.genero.value.trim()
+        tag: tagSelecionada,
+        genero: generoSelecionado
     };
 
     var url = editandoId ? `/simularJogo/atualizar/${editandoId}` : "/simularJogo/cadastrar";
@@ -227,29 +471,10 @@ function deletar(id) {
         });
 }
 
-function criarJogoParecido(j) {
-    var item = document.createElement("article");
-    item.className = "jogo-parecido";
-
-    var descricao = j.descricao ? `<p>${escrita(j.descricao)}</p>` : "";
-    var data = j.data ? `<span class="jogo-data">Lançamento: ${formatarData(j.data)}</span>` : "";
-
-    item.innerHTML = `
-        <div>
-            <span class="jogo-genero">${escrita(j.genero)}</span>
-            <h4>${escrita(j.nome)}</h4>
-            ${descricao}
-            <span class="jogo-tag">${escrita(j.tag)}</span>
-            ${data}
-        </div>
-        <span class="jogo-preco">${formatarPreco(j.preco)}</span>
-    `;
-
-    return item;
-}
-
 function abrirAnalise(p) {
     if (!p) return;
+
+    prototipoAnaliseAtual = p;
 
     document.getElementById("analiseNome").textContent = p.nome;
     document.getElementById("analisePreco").textContent = formatarPreco(p.preco);
@@ -257,43 +482,21 @@ function abrirAnalise(p) {
     document.getElementById("analiseTag").textContent = p.tag;
     document.getElementById("analiseGenero").textContent = p.genero;
 
-    var lista = document.getElementById("listaJogosParecidos");
-    var contador = document.getElementById("quantidadeJogos");
-    lista.innerHTML = "";
-    contador.textContent = "carregando...";
     modalAnalise.hidden = false;
     document.getElementById("fecharAnalise").focus();
-
-    fetch(`/simularJogo/semelhantes?genero=${encodeURIComponent(p.genero)}&tag=${encodeURIComponent(p.tag)}`)
-        .then(res => {
-            if (!res.ok) throw new Error("Erro ao buscar semelhantes");
-            return res.json();
-        })
-        .then(jogos => {
-            contador.textContent = `${jogos.length} jogo${jogos.length === 1 ? "" : "s"}`;
-
-            if (jogos.length === 0) {
-                lista.innerHTML = "<p>Nenhum jogo semelhante encontrado.</p>";
-                return;
-            }
-
-            for (let i = 0; i < jogos.length; i++) {
-                lista.appendChild(criarJogoParecido(jogos[i]));
-            }
-        })
-        .catch(erro => {
-            console.log(erro);
-            contador.textContent = "erro";
-            lista.innerHTML = "<p>Não foi possível carregar os jogos semelhantes.</p>";
-        });
 }
 
 function fecharAnalise() {
+    prototipoAnaliseAtual = null;
     modalAnalise.hidden = true;
 }
 
 document.getElementById("fecharAnalise").addEventListener("click", fecharAnalise);
 document.getElementById("fecharAnaliseRodape").addEventListener("click", fecharAnalise);
+document.getElementById("btnRealizarComparacao").addEventListener("click", () => {
+    if (!prototipoAnaliseAtual) return;
+    window.location.href = `./painelEspecifico.html?id=${encodeURIComponent(prototipoAnaliseAtual.id)}`;
+});
 
 modalAnalise.addEventListener("click", e => {
     if (e.target === modalAnalise) {

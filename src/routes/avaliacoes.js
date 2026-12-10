@@ -118,31 +118,6 @@ router.patch("/toggle", function (req, res) {
 
 /**
  * @openapi
- * /avaliacoes/nota:
- *   put:
- *     tags: [Avaliações]
- *     summary: Salva ou atualiza a nota pessoal sobre um jogo
- *     description: Envie notaPessoal como texto vazio para remover a nota.
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/NotaAvaliacaoInput'
- *     responses:
- *       '200':
- *         description: Nota pessoal atualizada.
- *       '400':
- *         description: IDs do streamer e do jogo são obrigatórios.
- *       '500':
- *         description: Erro ao atualizar a nota.
- */
-router.put("/nota", function (req, res) {
-    avaliacaoController.atualizarNota(req, res);
-});
-
-/**
- * @openapi
  * /avaliacoes/{idStreamer}/{idJogo}:
  *   delete:
  *     tags: [Avaliações]

@@ -1,0 +1,45 @@
+#!/bin/sh
+# Hook local de CD: ao fazer push da branch develop, executa build e push da imagem Docker.
+# Para pular em um push especÃ­fico: SKIP_DOCKER_CD=1 git push   (ou git push --no-verify)
+
+if [ "${SKIP_DOCKER_CD:-0}" = "1" ]; then
+    echo "[CD] SKIP_DOCKER_CD=1 detectado. Pulando build/push Docker."
+    exit 0
+fi
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+PUSH_DEVELOP=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/develop" ] && [ "$local_sha" != "$ZERO_SHA" ]; then
+        PUSH_DEVELOP=1
+    fi
+done
+
+if [ "$PUSH_DEVELOP" -eq 0 ]; then
+    exit 0
+fi
+
+IMAGEM="vixusdev/indielens-site:1.0"
+
+echo "[CD] Push para 'develop' detectado. Iniciando build e push de $IMAGEM..."
+
+if ! command -v docker >/dev/null 2>&1; then
+    echo "[CD] Erro: comando 'docker' nÃ£o encontrado no PATH." >&2
+    exit 1
+fi
+
+echo "[CD] Executando: docker build -t $IMAGEM ."
+if ! docker build -t "$IMAGEM" .; then
+    echo "[CD] Falha no docker build. Push abortado (use --no-verify para ignorar)." >&2
+    exit 1
+fi
+
+echo "[CD] Executando: docker push $IMAGEM"
+if ! docker push "$IMAGEM"; then
+    echo "[CD] Falha no docker push. Verifique se o Docker estÃ¡ ativo e autenticado (docker login)." >&2
+    exit 1
+fi
+
+echo "[CD] Imagem $IMAGEM publicada com sucesso no Docker Hub."
+exit 0

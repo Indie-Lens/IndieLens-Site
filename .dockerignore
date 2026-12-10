@@ -3,3 +3,6 @@ npm-debug.log
 .env
 .env.dev
 .git
+.githooks
+scripts
+AGENTS.md

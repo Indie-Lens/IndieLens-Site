@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informações do Jogo | INDIE LENS</title>
+    <title>Informações do Jogo | IndieLens</title>
     <link rel="stylesheet" href="../../components/sidebar.css">
     <link rel="stylesheet" href="./CSS/pagJogo.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -54,23 +54,11 @@
                         <span>Curtir</span>
                     </button>
 
-                    <button class="btn-acao" id="btn-desejos" onclick="toggleDesejos()" aria-label="Adicionar à lista de desejos">
-                        <i class="fa-regular fa-bookmark" id="icone-desejos"></i>
-                        <span id="texto-desejos">Lista de Desejos</span>
-                    </button>
-
                     <button class="btn-acao" id="btn-transmiti" onclick="toggleTransmiti()" aria-label="Marcar como já transmitido">
                         <i class="fa-solid fa-video" id="icone-transmiti"></i>
                         <span id="texto-transmiti">Já Transmiti</span>
                     </button>
 
-                </div>
-
-                <div class="acoes-grupo">
-                    <button class="btn-acao-nota" id="btn-nota" onclick="abrirModalNota()" aria-label="Adicionar nota pessoal">
-                        <i class="fa-regular fa-note-sticky"></i>
-                        <span id="texto-nota">Nota Pessoal</span>
-                    </button>
                 </div>
             </div>
 
@@ -207,30 +195,12 @@
         </main>
     </div>
 
-    <div class="modal-nota-overlay" id="modalNota">
-        <div class="modal-nota">
-            <div>
-                <h3>Nota Pessoal</h3>
-                <p id="modal-nota-subtitulo">Suas anotações sobre este jogo aparecem só para você.</p>
-            </div>
-            <textarea id="textarea-nota" placeholder="Ex.: Ótimo para noites de quinta. Público adora quando eu erro nos chefes..."></textarea>
-            <div class="modal-nota-acoes">
-                <button class="btn-modal-excluir" id="btn-excluir-nota" onclick="excluirNota()" style="display:none;">
-                    <i class="fa-solid fa-trash-can"></i> Excluir
-                </button>
-                <button class="btn-modal-cancelar" onclick="fecharModalNota()">Cancelar</button>
-                <button class="btn-modal-salvar" onclick="salvarNota()">Salvar</button>
-            </div>
-        </div>
-    </div>
-
     <script>
         const API_BASE = window.location.protocol === "file:" ? "http://localhost:3333" : "";
         const IMAGEM_FALLBACK = "../../assets/imgs/Logo.jpeg";
 
         const idStreamer = sessionStorage.getItem('ID_STREAMER') || 1;
         let idJogoAtual = null;
-        let notaAtual = '';
 
         function formatarMilhar(valor) {
             const n = Number(valor);
@@ -251,9 +221,9 @@
             if (!Number.isFinite(n) || n <= 0) return "Gratuito";
             if (Number(descontoPct) > 0) {
                 const comDesconto = n * (1 - Number(descontoPct) / 100);
-                return "R$ " + comDesconto.toFixed(2).replace(".", ",") + " (-" + descontoPct + "%)";
+                return "U$ " + comDesconto.toFixed(2).replace(".", ",") + " (-" + descontoPct + "%)";
             }
-            return "R$ " + n.toFixed(2).replace(".", ",");
+            return "U$ " + n.toFixed(2).replace(".", ",");
         }
 
         function limparItemTexto(texto) {
@@ -389,9 +359,7 @@
 
         function aplicarEstado(estado) {
             const curtido   = estado.curtido == 1;
-            const desejos   = estado.lista_desejos == 1;
             const transmiti = estado.ja_transmitido == 1;
-            notaAtual       = estado.nota_pessoal || '';
 
             const btnCurtir   = document.getElementById('btn-curtir');
             const iconeCurtir = document.getElementById('icone-curtir');
@@ -403,19 +371,6 @@
                 iconeCurtir.classList.replace('fa-solid', 'fa-regular');
             }
 
-            const btnDesejos   = document.getElementById('btn-desejos');
-            const iconeDesejos = document.getElementById('icone-desejos');
-            const textoDesejos = document.getElementById('texto-desejos');
-            if (desejos) {
-                btnDesejos.classList.add('ativo-desejos');
-                iconeDesejos.classList.replace('fa-regular', 'fa-solid');
-                textoDesejos.textContent = 'Na Lista de Desejos';
-            } else {
-                btnDesejos.classList.remove('ativo-desejos');
-                iconeDesejos.classList.replace('fa-solid', 'fa-regular');
-                textoDesejos.textContent = 'Lista de Desejos';
-            }
-
             const btnTransmiti   = document.getElementById('btn-transmiti');
             const textoTransmiti = document.getElementById('texto-transmiti');
             if (transmiti) {
@@ -424,16 +379,6 @@
             } else {
                 btnTransmiti.classList.remove('ativo-transmiti');
                 textoTransmiti.textContent = 'Já Transmiti';
-            }
-
-            const btnNota   = document.getElementById('btn-nota');
-            const textoNota = document.getElementById('texto-nota');
-            if (notaAtual) {
-                btnNota.classList.add('tem-nota');
-                textoNota.textContent = 'Ver Nota';
-            } else {
-                btnNota.classList.remove('tem-nota');
-                textoNota.textContent = 'Nota Pessoal';
             }
         }
 
@@ -460,52 +405,7 @@
         }
 
         function toggleCurtir()    { toggle('curtido'); }
-        function toggleDesejos()   { toggle('desejos'); }
         function toggleTransmiti() { toggle('transmitido'); }
-
-        function abrirModalNota() {
-            document.getElementById('textarea-nota').value = notaAtual;
-            document.getElementById('btn-excluir-nota').style.display = notaAtual ? 'inline-flex' : 'none';
-            document.getElementById('modal-nota-subtitulo').textContent =
-                notaAtual ? 'Edite ou exclua sua anotação sobre este jogo.' : 'Suas anotações aparecem só para você.';
-            document.getElementById('modalNota').classList.add('ativo');
-            setTimeout(() => document.getElementById('textarea-nota').focus(), 50);
-        }
-
-        function fecharModalNota() {
-            document.getElementById('modalNota').classList.remove('ativo');
-        }
-
-        function salvarNota() {
-            if (!idJogoAtual) return;
-            const texto = document.getElementById('textarea-nota').value.trim();
-            fetch(`${API_BASE}/avaliacoes/nota`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, notaPessoal: texto })
-            })
-                .then(() => { fecharModalNota(); carregarEstado(); })
-                .catch(erro => console.log('Erro ao salvar nota:', erro));
-        }
-
-        function excluirNota() {
-            if (!idJogoAtual) return;
-            fetch(`${API_BASE}/avaliacoes/nota`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ idStreamer, idJogo: idJogoAtual, notaPessoal: '' })
-            })
-                .then(() => { fecharModalNota(); carregarEstado(); })
-                .catch(erro => console.log('Erro ao excluir nota:', erro));
-        }
-
-        document.getElementById('modalNota').addEventListener('click', function(e) {
-            if (e.target === this) fecharModalNota();
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') fecharModalNota();
-        });
 
         (async function iniciar() {
             const params = new URLSearchParams(window.location.search);
@@ -550,6 +450,7 @@
             .then(data => { document.getElementById("sidebar").innerHTML = data; })
             .catch(erro => console.log(erro));
     </script>
+    <script src="/js/logUsuario.js"></script>
     <script src="./JS/global.js"></script>
 </body>
 

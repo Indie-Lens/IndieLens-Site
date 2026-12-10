@@ -407,6 +407,18 @@ select {
 
 
 
+@media (min-width: 1500px) {
+
+    .conteudo {
+        padding: 36px clamp(32px, 4vw, 64px);
+    }
+
+    .grafico-dispersao .grafico {
+        height: 340px;
+    }
+
+}
+
 @media (max-width: 1100px) {
 
     .kpis {
@@ -426,13 +438,13 @@ select {
 @media (max-width: 850px) {
 
     .sidebar {
-        width: 160px;
-        min-width: 160px;
+        width: 170px;
+        min-width: 170px;
     }
 
     .conteudo {
-        width: calc(100% - 160px);
-        margin-left: 160px;
+        width: calc(100% - 170px);
+        margin-left: 170px;
 
         padding: 20px 15px;
     }
@@ -447,30 +459,57 @@ select {
 
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
+
+    .dashboard {
+        flex-direction: column;
+    }
 
     .sidebar {
-        width: 125px;
-        min-width: 125px;
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid #30233f;
+    }
+
+    .sidebar-top {
+        height: auto;
+        padding: 12px 16px;
+    }
+
+    .menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 6px 12px 12px;
+    }
+
+    .menu-item {
+        height: 36px;
+        padding: 0 12px;
+    }
+
+    .sidebar-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
     }
 
     .conteudo {
-        width: calc(100% - 125px);
-        margin-left: 125px;
-
-        padding: 15px 10px;
+        width: 100%;
+        margin-left: 0;
+        padding: 18px 14px;
     }
 
     .kpis {
+        grid-template-columns: 1fr;
         gap: 10px;
     }
 
     .kpi-valor strong {
         font-size: 22px;
-    }
-
-    .kpi h3 {
-        font-size: 10px;
     }
 
     .grafico-container {
