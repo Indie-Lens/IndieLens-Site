@@ -165,15 +165,36 @@ window.carregarNotificacoes = async (marcarLidasAoAbrir = false) => {
             item.innerHTML = `
                 <h3>${escaparTextoNotificacao(n.titulo)}</h3>
                 <p>${escaparTextoNotificacao(n.mensagem)}</p>
-                <span>${escaparTextoNotificacao(n.tipo)}</span>
+                <div class="notificacao-rodape">
+                    <span>${escaparTextoNotificacao(n.tipo)}</span>
+                    ${jaLida
+                        ? '<span class="notificacao-lida-status">Lida</span>'
+                        : '<button type="button" class="btn-notificacao-ok">OK</button>'}
+                </div>
             `;
-            container.appendChild(item);
 
-            if (marcarLidasAoAbrir && !jaLida && n.id_usuario != null) {
-                fetch(`/notificacoes/ler/${n.id_notificacao}`, { method: 'PUT' }).catch((erro) =>
-                    console.error('Erro ao marcar notificação como lida:', erro)
-                );
+            const btnOk = item.querySelector('.btn-notificacao-ok');
+            if (btnOk) {
+                btnOk.addEventListener('click', async () => {
+                    btnOk.disabled = true;
+                    btnOk.textContent = '...';
+                    try {
+                        const res = await fetch(`/notificacoes/ler/${encodeURIComponent(n.id_notificacao)}`, { method: 'PUT' });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        item.style.opacity = '0.6';
+                        const status = document.createElement('span');
+                        status.className = 'notificacao-lida-status';
+                        status.textContent = 'Lida';
+                        btnOk.replaceWith(status);
+                    } catch (erro) {
+                        console.error('Erro ao marcar notificação como lida:', erro);
+                        btnOk.disabled = false;
+                        btnOk.textContent = 'OK';
+                    }
+                });
             }
+
+            container.appendChild(item);
         });
     } catch (erro) {
         console.error('Erro ao carregar notificações:', erro);
@@ -207,7 +228,7 @@ window.abrirNotificacoes = () => {
         panel.style.display = 'block';
         panel.classList.add('notificacoes-abertas');
     }
-    window.carregarNotificacoes(true);
+    window.carregarNotificacoes(false);
 };
 
 window.fecharNotificacoes = () => {

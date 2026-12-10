@@ -367,6 +367,41 @@ body {
     font-weight: bold;
 }
 
+.notificacao-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.btn-notificacao-ok {
+    padding: 4px 12px;
+    border: 1px solid rgba(156, 255, 0, 0.5);
+    border-radius: 4px;
+    background: rgba(156, 255, 0, 0.14);
+    color: var(--verde-primario, #9cff00);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-notificacao-ok:hover:not(:disabled) {
+    background: rgba(156, 255, 0, 0.28);
+    border-color: var(--verde-primario, #9cff00);
+}
+
+.btn-notificacao-ok:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.notificacao-lida-status {
+    color: var(--texto-secundario, #aab5c7) !important;
+    font-size: 0.7rem !important;
+    font-weight: 500 !important;
+}
+
 @media (max-width: 1100px) {
     .barra-notificacoes {
         left: 260px;
