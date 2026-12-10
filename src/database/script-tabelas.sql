@@ -334,8 +334,8 @@ SELECT * FROM projeto_simulacao;
 
 -- Inserindo usuarios
 INSERT INTO usuario (id_usuario, tipo_usuario, nome, email, senha) VALUES
-(1, 'LEAD', "dev teste", "Dev@Teste.com", "123"),
-(2, 'STREAMER', "Streamer Teste", "indielens.inc@gmail.com", "123"),
+(1, 'LEAD', "Vinicius Menezes", "Dev@Teste.com", "123"),
+(2, 'STREAMER', "Thiago Fernandes", "indielens.inc@gmail.com", "123"),
 (3, 'STREAMER', "Lucas Andrade", "lucas.plays@indielens.mock", "123"),
 (4, 'STREAMER', "Marina Costa", "marina.pixel@indielens.mock", "123"),
 (5, 'STREAMER', "Rafael Nogueira", "rafa.souls@indielens.mock", "123"),
