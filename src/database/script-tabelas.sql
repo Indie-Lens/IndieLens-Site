@@ -335,21 +335,80 @@ SELECT * FROM projeto_simulacao;
 -- Inserindo usuarios
 INSERT INTO usuario (id_usuario, tipo_usuario, nome, email, senha) VALUES
 (1, 'LEAD', "dev teste", "Dev@Teste.com", "123"),
-(2, 'STREAMER', "Streamer Teste", "indielens.inc@gmail.com", "123");
+(2, 'STREAMER', "Streamer Teste", "indielens.inc@gmail.com", "123"),
+(3, 'STREAMER', "Lucas Andrade", "lucas.plays@indielens.mock", "123"),
+(4, 'STREAMER', "Marina Costa", "marina.pixel@indielens.mock", "123"),
+(5, 'STREAMER', "Rafael Nogueira", "rafa.souls@indielens.mock", "123"),
+(6, 'STREAMER', "Beatriz Lima", "bia.cozy@indielens.mock", "123"),
+(7, 'STREAMER', "Thiago Rocha", "thiago.strat@indielens.mock", "123"),
+(8, 'STREAMER', "Camila Ferreira", "camila.horror@indielens.mock", "123");
 
 INSERT INTO corporacao (id_usuario, nome_studio, url_studio, tipo_jogo) VALUES
 (1, "Studio Teste", "studioteste.com", "Action");
 
-INSERT INTO streamer (id_usuario, nickname, nome_twitch, url_canal) VALUES
-(2, "StreamerTeste", "StreamerTeste", "twitch.tv/streamerteste");
+INSERT INTO streamer (id_streamer, id_usuario, nickname, nome_twitch, url_canal) VALUES
+(1, 2, "StreamerTeste", "StreamerTeste", "twitch.tv/streamerteste"),
+(2, 3, "LucasPlays", "lucasplays_tv", "twitch.tv/lucasplays_tv"),
+(3, 4, "MarinaPixel", "marinapixel", "twitch.tv/marinapixel"),
+(4, 5, "RafaSouls", "rafasouls", "twitch.tv/rafasouls"),
+(5, 6, "BiaCozy", "biacozy", "twitch.tv/biacozy"),
+(6, 7, "ThiagoStrat", "thiagostrat", "twitch.tv/thiagostrat"),
+(7, 8, "CamilaHorror", "camilahorror", "twitch.tv/camilahorror");
 
 INSERT INTO configuracao (id_usuario, base_atualizada, promo, lancamento, trends) VALUES
 (1, 1, 1, 1, 1),
-(2, 1, 1, 1, 1);
+(2, 1, 1, 1, 1),
+(3, 1, 1, 1, 1),
+(4, 1, 1, 1, 1),
+(5, 1, 1, 1, 1),
+(6, 1, 1, 1, 1),
+(7, 1, 1, 1, 1),
+(8, 1, 1, 1, 1);
+
+-- Dados mocados para popular a média dos streamers no gráfico "Seu perfil de jogos"
+INSERT INTO avaliacao_jogo (id_streamer, id_jogo, curtido, lista_desejos, ja_transmitido, nota_pessoal) VALUES
+(2, 1145360, 1, 0, 1, "Ótimo ritmo para live com o chat"),
+(2, 588650, 1, 0, 1, "Runs rápidas e desafiadoras"),
+(2, 1794680, 1, 0, 0, "Bom para fechar a transmissão"),
+(2, 1145350, 1, 1, 0, "Acompanhando novidades da sequência"),
+(3, 367520, 1, 0, 1, "Exploração incrível"),
+(3, 504230, 1, 0, 1, "Plataforma de precisão muito boa"),
+(3, 268910, 1, 0, 0, "Visual clássico e chefes difíceis"),
+(4, 1245620, 1, 0, 1, "Maratona de chefes"),
+(4, 367520, 1, 0, 1, "Panteão em live"),
+(4, 250900, 1, 0, 0, "Build aleatória a cada run"),
+(5, 413150, 1, 0, 1, "Live relaxante com a comunidade"),
+(5, 105600, 1, 0, 1, "Série coop com seguidores"),
+(5, 892970, 1, 1, 0, "Construção de base em grupo"),
+(6, 2379780, 1, 0, 1, "Chat adora dar call nas cartas"),
+(6, 646570, 1, 0, 1, "Estratégia por turnos"),
+(6, 1086940, 1, 0, 0, "Campanha longa de RPG"),
+(7, 1966720, 1, 0, 1, "Sustos e coop engraçado"),
+(7, 1623730, 1, 0, 1, "Exploração e sobrevivência"),
+(7, 1091500, 1, 0, 0, "RPG de mundo aberto");
+
+INSERT INTO live (
+    id_streamer, nome_jogo, categoria, titulo_live, descricao,
+    data_live, hora_inicio, hora_termino, duracao,
+    media_espectadores, pico_espectadores, visualizacoes_totais, novos_seguidores,
+    nota_avaliacao, engajamento_chat, ponto_alto, ponto_melhoria, data_registro
+) VALUES
+(2, "Hades", "Indie, Roguelike", "Tentando escapar do submundo", "Run focada em armas novas", "2026-11-10", "19:00:00", "22:00:00", "03:00", 140, 210, 1250, 18, 5, "Alto", "Derrotar o chefe final ao vivo", "Ajustar áudio do microfone", CURRENT_TIMESTAMP),
+(2, "Dead Cells", "Indie, Roguelike", "5BC sem tomar dano", "Desafio sugerido pelo chat", "2026-11-14", "20:00:00", "22:30:00", "02:30", 155, 230, 1410, 22, 5, "Alto", "Build de tática absurda", "Fazer menos pausas entre runs", CURRENT_TIMESTAMP),
+(3, "Hollow Knight", "Indie, Metroidvania", "Explorando Hallownest 112%", "Busca pelos últimos amuletos", "2026-11-11", "18:30:00", "21:30:00", "03:00", 180, 265, 1620, 25, 5, "Alto", "Luta contra a Radiância", "Melhorar iluminação da webcam", CURRENT_TIMESTAMP),
+(3, "Celeste", "Indie, Plataforma, Precision", "Capítulos B-Side em live", "Superando fases difíceis com o chat", "2026-11-16", "19:00:00", "21:00:00", "02:00", 165, 220, 1180, 15, 4, "Médio", "Passar do capítulo 7B", "Reduzir atraso nas respostas do chat", CURRENT_TIMESTAMP),
+(4, "ELDEN RING", "RPG, Souls-like", "Chefes sem invocação", "Sequência de batalhas difíceis", "2026-11-12", "21:00:00", "00:30:00", "03:30", 310, 480, 3200, 44, 5, "Alto", "Vitória na primeira tentativa da fase 2", "Organizar melhor os clipes", CURRENT_TIMESTAMP),
+(4, "The Binding of Isaac: Rebirth", "Indie, Roguelike", "Streak infinito", "Runs aleatórias com enquetes", "2026-11-18", "20:00:00", "22:30:00", "02:30", 240, 330, 2100, 27, 4, "Alto", "Sinergia rara no último andar", "Explicar mais os itens para novatos", CURRENT_TIMESTAMP),
+(5, "Stardew Valley", "Indie, Simulação", "Ano 3 na fazenda comunitária", "Organizando plantações e pesca", "2026-11-13", "15:00:00", "18:00:00", "03:00", 120, 175, 980, 19, 5, "Alto", "Conversas e dicas com o chat", "Aumentar ritmo no meio da live", CURRENT_TIMESTAMP),
+(5, "Terraria", "Indie, Aventura", "Construindo base no modo mestre", "Coop com inscritos do canal", "2026-11-19", "16:00:00", "19:00:00", "03:00", 135, 190, 1120, 16, 4, "Médio", "Invasão vencida em equipe", "Definir regras do servidor antes", CURRENT_TIMESTAMP),
+(6, "Balatro", "Indie, Estratégia, Roguelike", "Subindo apostas no baralho", "Montando combos multiplicadores", "2026-11-15", "19:30:00", "22:00:00", "02:30", 205, 290, 1790, 31, 5, "Alto", "Combo recorde de fichas", "Mostrar histórico de cartas na tela", CURRENT_TIMESTAMP),
+(6, "Slay the Spire", "Indie, Estratégia, Roguelike", "Ascensão 20 com Silent", "Analisando cada escolha de carta", "2026-11-20", "19:00:00", "21:30:00", "02:30", 175, 245, 1490, 20, 5, "Médio", "Vitória contra o Coração", "Melhorar transição entre cenas", CURRENT_TIMESTAMP),
+(7, "Lethal Company", "Indie, Terror", "Quota impossível com o squad", "Coop de terror e muita resenha", "2026-11-17", "22:00:00", "01:00:00", "03:00", 280, 410, 2750, 39, 5, "Alto", "Fuga no último segundo da nave", "Balancear volume do Discord", CURRENT_TIMESTAMP),
+(7, "Palworld", "Aventura, RPG", "Explorando novas ilhas", "Capturas e construção de base", "2026-11-21", "20:00:00", "23:00:00", "03:00", 220, 305, 1980, 24, 4, "Médio", "Chefe de torre derrotado", "Reduzir queda de FPS em combate", CURRENT_TIMESTAMP);
 
 INSERT INTO notificacao (id_usuario, id_jogo, tipo, titulo, mensagem) VALUES
 (NULL, NULL, 'GLOBAL', 'Atualização da base de dados!', 'Nossa base de dados foi atualizada! confira seus interesses!'),
-(1, NULL, 'INDIVIDUAL', 'Bem vindo a Indie Lens!', 'Seja muito bem vindo a indieLens! agradecemos por criar sua conta!');
+(2, NULL, 'INDIVIDUAL', 'Bem vindo a Indie Lens!', 'Seja muito bem vindo a indieLens! agradecemos por criar sua conta!');
 
 -- VERIFICANDO SE O JOGO EXISTEs
 SELECT COUNT(*) AS quantidade
