@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard da Live | INDIE LENS</title>
+    <title>Dashboard da Live | IndieLens</title>
     <link rel="stylesheet" href="../../components/sidebar.css">
     <link rel="stylesheet" href="./CSS/dashboardLive.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,9 +28,12 @@
                             <p>Análise baseada nos dados que você registrou.</p>
                         </div>
                     </div>
-                    <div class="topo-direita">
-                        <button class="btn-notificacao" aria-label="Notificações" onclick="abrirNotificacoes()">
-                            <i class="fa-regular fa-bell"></i>
+                    <div class="topo-acoes-live">
+                        <button type="button" class="btn-live-acao editar" id="btnEditarLive">
+                            <i class="fa-solid fa-pen-to-square"></i> Editar
+                        </button>
+                        <button type="button" class="btn-live-acao remover" id="btnRemoverLive">
+                            <i class="fa-solid fa-trash"></i> Remover
                         </button>
                     </div>
                 </div>
@@ -152,6 +155,11 @@
                                 <span class="avaliacao-valor-texto" id="avMelhoria"></span>
                             </div>
 
+                            <div class="avaliacao-item avaliacao-item-texto">
+                                <span class="avaliacao-label">Descrição da live</span>
+                                <span class="avaliacao-valor-texto" id="avDescricao"></span>
+                            </div>
+
                         </div>
                     </div>
 
@@ -180,6 +188,15 @@
 
             </div>
         </main>
+    </div>
+
+    <div class="modal-overlay" id="modalEditarLive">
+        <div class="modal-container">
+            <button class="fechar-modal" id="fecharModalEditarLive" aria-label="Fechar edição">
+                &times;
+            </button>
+            <iframe id="iframeEditarLive" src="about:blank" title="Editar live"></iframe>
+        </div>
     </div>
 
     <script src="./JS/lives.js"></script>
@@ -211,6 +228,7 @@ function fecharMenuMobile() {
 
 }
 </script>
+    <script src="/js/logUsuario.js"></script>
     <script src="./JS/global.js"></script>
 
 </body>

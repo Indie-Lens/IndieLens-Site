@@ -71,7 +71,7 @@ const LivesAPI = (function () {
     }
 
     // PUT /lives/:id
-    function atualizar(idLive, dados) {
+    async function atualizar(idLive, dados) {
         const { idStreamer: idStr, idUsuario: idUsr } = exigirIdentificacao();
         const payload = Object.assign({}, dados);
         if (idStr) payload.idStreamer = idStr;

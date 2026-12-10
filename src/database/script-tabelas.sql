@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS jogo_main (
   PRIMARY KEY (id_jogo_rastreavel, id_jogo, id_historico),
   CONSTRAINT uq_jogo_main_jogo_historico
     UNIQUE (id_jogo, id_historico),
+  INDEX idx_jogo_main_hist_preco (id_historico, preco, id_jogo),
   CONSTRAINT fk_jogo_main_historico_base1
     FOREIGN KEY (id_historico)
     REFERENCES historico_base (id_historico)
@@ -141,6 +142,7 @@ CREATE TABLE IF NOT EXISTS jogo_metricas (
   qtd_conquistas INT NULL,
   nota_score INT NULL,
   PRIMARY KEY (id_jogo, id_historico),
+  INDEX idx_jogo_metricas_hist_jogo (id_historico, id_jogo),
   CONSTRAINT fk_jogo_metricas_jogo_main1
     FOREIGN KEY (id_jogo, id_historico)
     REFERENCES jogo_main (id_jogo, id_historico)
@@ -244,7 +246,6 @@ CREATE TABLE IF NOT EXISTS avaliacao_simulacao (
 CREATE TABLE IF NOT EXISTS streamer (
   id_streamer INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
   id_usuario INT NOT NULL,
-  nickname VARCHAR(50) NULL,
   nome_twitch VARCHAR(50) NULL,
   url_canal VARCHAR(255) NULL,
   CONSTRAINT uq_streamer_usuario
@@ -274,9 +275,7 @@ CREATE TABLE IF NOT EXISTS avaliacao_jogo (
   id_streamer INT NOT NULL,
   id_jogo INT NOT NULL,
   curtido TINYINT(1) NOT NULL DEFAULT 0,
-  lista_desejos TINYINT(1) NOT NULL DEFAULT 0,
   ja_transmitido TINYINT(1) NOT NULL DEFAULT 0,
-  nota_pessoal VARCHAR(500) NULL,
   data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   data_atualizacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT uq_avaliacao_streamer_jogo UNIQUE (id_streamer, id_jogo),
@@ -341,8 +340,8 @@ INSERT INTO usuario (id_usuario, tipo_usuario, nome, email, senha) VALUES
 INSERT INTO corporacao (id_usuario, nome_studio, url_studio, tipo_jogo) VALUES
 (1, "Studio Teste", "studioteste.com", "Indie");
 
-INSERT INTO streamer (id_usuario, nickname, nome_twitch, url_canal) VALUES
-(2, "StreamerTeste", "StreamerTeste", "twitch.tv/streamerteste");
+INSERT INTO streamer (id_usuario, nome_twitch, url_canal) VALUES
+(2, "StreamerTeste", "twitch.tv/streamerteste");
 
 INSERT INTO configuracao (id_usuario, base_atualizada, promo, lancamento, trends) VALUES
 (1, 1, 1, 1, 1),

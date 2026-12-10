@@ -53,8 +53,7 @@ function marcarComoLida(idNotificacao) {
         SET
             lida = 1,
             data_leitura = CURRENT_TIMESTAMP
-        WHERE id_notificacao = ?
-          AND id_usuario IS NOT NULL;
+        WHERE id_notificacao = ?;
     `;
     return database.executar(instrucaoSQL, [idNotificacao]);
 }

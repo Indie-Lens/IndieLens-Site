@@ -25,8 +25,8 @@ function cadastrar(dados) {
 
         if (dados.tipoUsuario === "STREAMER") {
             const resStreamer = await executarNaConexao(
-                `INSERT INTO streamer (id_usuario, nickname, nome_twitch, url_canal) VALUES (?, ?, ?, ?);`,
-                [idUsuario, dados.nickname, dados.nomeTwitch, dados.urlCanal]
+                `INSERT INTO streamer (id_usuario, nome_twitch, url_canal) VALUES (?, ?, ?);`,
+                [idUsuario, dados.nomeTwitch, dados.urlCanal]
             );
             idStreamer = resStreamer.insertId;
 
@@ -74,7 +74,6 @@ function autenticar(email, senha) {
             u.nome,
             u.email,
             s.id_streamer,
-            s.nickname,
             s.nome_twitch,
             s.url_canal,
             c.id_corporacao,
@@ -97,7 +96,6 @@ async function buscarPerfil(idUsuario) {
             u.nome,
             u.email,
             s.id_streamer,
-            s.nickname,
             s.nome_twitch,
             s.url_canal,
             c.id_corporacao,
@@ -135,8 +133,7 @@ async function buscarPerfil(idUsuario) {
                     m.nome AS nome,
                     d.generos AS generos,
                     mid.imagem_cabecalho AS imagem,
-                    a.curtido AS curtido,
-                    a.lista_desejos AS listaDesejos
+                    a.curtido AS curtido
                  FROM avaliacao_jogo a
                  JOIN jogo_main m
                    ON m.id_jogo = a.id_jogo AND m.id_historico = ?
@@ -145,8 +142,8 @@ async function buscarPerfil(idUsuario) {
                  LEFT JOIN jogo_midia mid
                    ON mid.id_jogo = m.id_jogo AND mid.id_historico = m.id_historico
                  WHERE a.id_streamer = ?
-                   AND (a.curtido = 1 OR a.lista_desejos = 1)
-                 ORDER BY a.curtido DESC, a.data_atualizacao DESC
+                   AND a.curtido = 1
+                 ORDER BY a.data_atualizacao DESC
                  LIMIT 6;`,
                 [idHistoricoAtual, perfil.id_streamer]
             );
@@ -188,13 +185,9 @@ function atualizarPerfil(idUsuario, dados) {
             );
         }
 
-        if (dados.nomeTwitch !== undefined || dados.urlCanal !== undefined || dados.nickname !== undefined) {
+        if (dados.nomeTwitch !== undefined || dados.urlCanal !== undefined) {
             const camposStreamer = [];
             const paramsStreamer = [];
-            if (dados.nickname !== undefined) {
-                camposStreamer.push("nickname = ?");
-                paramsStreamer.push(dados.nickname);
-            }
             if (dados.nomeTwitch !== undefined) {
                 camposStreamer.push("nome_twitch = ?");
                 paramsStreamer.push(dados.nomeTwitch);

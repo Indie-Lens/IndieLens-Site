@@ -39,10 +39,12 @@
         el("capaJogo").src = live.imagemJogo || LivesFmt.imagemJogo(live.nomeJogo);
         el("capaJogo").onerror = function () { this.onerror = null; this.src = "../../assets/imgs/Logo.jpeg"; };
         el("capaJogo").alt = live.nomeJogo;
-        el("badgeCategoria").textContent = live.categoria;
+        const badgeCategoria = el("badgeCategoria");
+        badgeCategoria.textContent = live.categoria || "";
+        badgeCategoria.style.display = live.categoria ? "" : "none";
         el("badgeNota").textContent = `★ ${live.notaAvaliacao} / 5`;
         el("tituloLive").textContent = `${live.nomeJogo} — ${live.tituloLive}`;
-        document.title = `${live.tituloLive} | INDIE LENS`;
+        document.title = `${live.tituloLive} | IndieLens`;
 
         el("metaData").textContent = LivesFmt.data(live.dataLive);
         el("metaHorario").textContent = horario;
@@ -69,6 +71,7 @@
         el("avChat").className = "avaliacao-valor " + chat.classe;
         el("avPontoAlto").textContent = live.pontoAlto || "—";
         el("avMelhoria").textContent = live.pontoMelhoria || "—";
+        if (el("avDescricao")) el("avDescricao").textContent = live.descricao || "—";
     }
 
     function preencherTabela(todas, atual) {
@@ -171,7 +174,66 @@
         });
     }
 
+    let liveAtual = null;
+
+    function configurarAcoesLive() {
+        const btnEditar = el("btnEditarLive");
+        const btnRemover = el("btnRemoverLive");
+        const modalEditar = el("modalEditarLive");
+        const btnFechar = el("fecharModalEditarLive");
+        const iframeEditar = el("iframeEditarLive");
+
+        function fecharModalEdicao() {
+            if (modalEditar) modalEditar.classList.remove("ativo");
+            if (iframeEditar) iframeEditar.src = "about:blank";
+        }
+
+        if (btnEditar && modalEditar && iframeEditar) {
+            btnEditar.addEventListener("click", () => {
+                if (!liveAtual) return;
+                iframeEditar.src = `./CadastrarLive.html?id=${encodeURIComponent(liveAtual.idLive)}`;
+                modalEditar.classList.add("ativo");
+            });
+        }
+
+        if (btnFechar) btnFechar.addEventListener("click", fecharModalEdicao);
+        if (modalEditar) {
+            modalEditar.addEventListener("click", (e) => {
+                if (e.target === modalEditar) fecharModalEdicao();
+            });
+        }
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && modalEditar && modalEditar.classList.contains("ativo")) {
+                fecharModalEdicao();
+            }
+        });
+
+        window.addEventListener("message", (e) => {
+            if (e.origin !== window.location.origin || !e.data || e.data.tipo !== "live-atualizada") return;
+            fecharModalEdicao();
+            window.location.reload();
+        });
+
+        if (btnRemover) {
+            btnRemover.addEventListener("click", async () => {
+                if (!liveAtual) return;
+                const nome = `${liveAtual.nomeJogo} — ${liveAtual.tituloLive}`;
+                if (!confirm(`Tem certeza que deseja remover a live "${nome}"?`)) return;
+
+                btnRemover.disabled = true;
+                try {
+                    await LivesAPI.excluir(liveAtual.idLive);
+                    window.location.href = "./selecionarLive.html";
+                } catch (erro) {
+                    alert(erro.message || "Não foi possível remover a live.");
+                    btnRemover.disabled = false;
+                }
+            });
+        }
+    }
+
     async function iniciar() {
+        configurarAcoesLive();
         const idLive = new URLSearchParams(window.location.search).get("id");
         if (!idLive) {
             window.location.href = "./selecionarLive.html";
@@ -181,6 +243,7 @@
         let todas;
         try {
             const [live, lista] = await Promise.all([LivesAPI.buscarPorId(idLive), LivesAPI.listar()]);
+            liveAtual = live;
             todas = lista;
             const outras = todas.filter(l => l.idLive !== live.idLive);
 

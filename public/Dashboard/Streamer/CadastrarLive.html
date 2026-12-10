@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="stylesheet" href="../../css/style.css" />
         <link rel="stylesheet" href="./CSS/cadastrarLive.css" />
-        <title>Cadastrar Live | INDIE LENS</title>
+        <title>Cadastrar Live | IndieLens</title>
     </head>
 
     <body class="pagina-cadastro">
@@ -45,7 +45,7 @@
                     <h2 class="etapa-titulo">Sobre a Live</h2>
                     <section class="form-secao">
                         <div class="form-grid">
-                            <div class="campo">
+                            <div class="campo campo-completo">
                                 <label for="jogo">Jogo *</label>
                                 <div class="autocomplete-jogo" id="autocompleteJogo">
                                     <input
@@ -62,20 +62,6 @@
                                     <ul id="listaSugestoesJogo" class="autocomplete-lista" role="listbox"></ul>
                                 </div>
                                 <small id="statusBuscaJogo" class="autocomplete-status"></small>
-                            </div>
-                            <div class="campo">
-                                <label for="categoria">Categoria *</label>
-                                <select id="categoria" name="categoria" required>
-                                    <option value="">Selecione uma categoria</option>
-                                    <option>RPG</option>
-                                    <option>Roguelike</option>
-                                    <option>Aventura</option>
-                                    <option>Simulação</option>
-                                    <option>Plataforma</option>
-                                    <option>Ação</option>
-                                    <option>Puzzle</option>
-                                    <option>Outros</option>
-                                </select>
                             </div>
                             <div class="campo campo-completo">
                                 <label for="tituloLive">Título da transmissão *</label>
@@ -117,12 +103,8 @@
                                 <input type="time" id="horaTermino" name="horaTermino" required />
                             </div>
                             <div class="campo campo-completo">
-                                <label for="duracao">Duração</label>
-                                <input
-                                    type="text" id="duracao" name="duracao"
-                                    placeholder="Calculada automaticamente"
-                                    readonly
-                                />
+                                <span class="campo-label-estatico">Duração</span>
+                                <div id="duracao" class="duracao-resultado" aria-live="polite">0h 00min</div>
                             </div>
                         </div>
                     </section>
@@ -229,14 +211,6 @@
             let etapaAtual = 1;
             const totalEtapas = 4;
             const notasTexto = ['', 'Fraca', 'Abaixo do esperado', 'Regular', 'Boa', 'Excelente'];
-            const idLiveEdicao = new URLSearchParams(window.location.search).get("id");
-            const botaoSalvar = document.querySelector('.btn-salvar-final');
-
-            if (idLiveEdicao) {
-                document.getElementById("tituloFormulario").textContent = "Editar Live";
-                document.getElementById("descricaoFormulario").textContent = "Atualize os dados da sua transmissão.";
-                botaoSalvar.textContent = "Salvar alterações";
-            }
 
             function atualizarStepper() {
                 document.querySelectorAll('.stepper-etapa').forEach(el => {
@@ -271,6 +245,8 @@
             let requisicaoBuscaId = 0;
             let sugestoesAtuais = [];
             let indiceSugestaoAtiva = -1;
+            const idLiveEdicao = new URLSearchParams(window.location.search).get('id');
+            let liveEmEdicao = null;
 
             function obterNomeJogoSelecionado() {
                 return document.getElementById('jogo').value.trim();
@@ -373,12 +349,12 @@
                         return;
                     }
 
-                    status.textContent = 'Aguardando você terminar de digitar...';
+                    status.textContent = '';
 
                     timerBuscaJogo = setTimeout(async () => {
                         const reqAtual = ++requisicaoBuscaId;
                         controllerBuscaJogo = new AbortController();
-                        status.textContent = 'Buscando jogos parecidos...';
+                        status.textContent = '';
 
                         try {
                             const res = await fetch(
@@ -430,8 +406,6 @@
                 if (n === 1) {
                     if (!obterNomeJogoSelecionado())
                         return alert('Selecione ou informe o jogo.'), false;
-                    if (!document.getElementById('categoria').value)
-                        return alert('Selecione a categoria.'), false;
                     if (!document.getElementById('tituloLive').value.trim())
                         return alert('Informe o título da live.'), false;
                 }
@@ -474,20 +448,28 @@
                 return true;
             }
 
-            ['horaInicio', 'horaTermino'].forEach(id =>
-                document.getElementById(id).addEventListener('change', () => {
-                    const ini = document.getElementById('horaInicio').value;
-                    const fim = document.getElementById('horaTermino').value;
-                    if (!ini || !fim) return;
-                    const [hI, mI] = ini.split(':').map(Number);
-                    const [hF, mF] = fim.split(':').map(Number);
-                    let total = (hF * 60 + mF) - (hI * 60 + mI);
-                    if (total < 0) total += 1440;
-                    const h = Math.floor(total / 60), m = total % 60;
-                    document.getElementById('duracao').value =
-                        h > 0 ? `${h}h ${String(m).padStart(2,'0')}min` : `${m}min`;
-                })
-            );
+            function atualizarDuracao() {
+                const ini = document.getElementById('horaInicio').value;
+                const fim = document.getElementById('horaTermino').value;
+                const duracaoEl = document.getElementById('duracao');
+                if (!ini || !fim) {
+                    duracaoEl.textContent = '0h 00min';
+                    return;
+                }
+                const [hI, mI] = ini.split(':').map(Number);
+                const [hF, mF] = fim.split(':').map(Number);
+                let total = (hF * 60 + mF) - (hI * 60 + mI);
+                if (total < 0) total += 1440;
+                const h = Math.floor(total / 60), m = total % 60;
+                duracaoEl.textContent =
+                    h > 0 ? `${h}h ${String(m).padStart(2,'0')}min` : `${m}min`;
+            }
+
+            ['horaInicio', 'horaTermino'].forEach(id => {
+                const campoHora = document.getElementById(id);
+                campoHora.addEventListener('input', atualizarDuracao);
+                campoHora.addEventListener('change', atualizarDuracao);
+            });
 
             const notaInput = document.getElementById('notaLive');
             const notaEl    = document.getElementById('notaTexto');
@@ -514,47 +496,6 @@
                 }
             });
 
-            async function carregarLiveParaEdicao() {
-                if (!idLiveEdicao) return;
-
-                botaoSalvar.disabled = true;
-                botaoSalvar.textContent = "Carregando...";
-                try {
-                    const live = await LivesAPI.buscarPorId(idLiveEdicao);
-                    const campos = {
-                        jogo: live.nomeJogo,
-                        categoria: live.categoria,
-                        tituloLive: live.tituloLive,
-                        descricao: live.descricao,
-                        dataLive: live.dataLive,
-                        horaInicio: live.horaInicio.slice(0, 5),
-                        horaTermino: live.horaTermino.slice(0, 5),
-                        mediaEspectadores: live.mediaEspectadores,
-                        picoEspectadores: live.picoEspectadores,
-                        visualizacoes: live.visualizacoesTotais,
-                        novosSeguidores: live.novosSeguidores,
-                        engajamentoChat: live.engajamentoChat,
-                        pontoAlto: live.pontoAlto,
-                        pontoMelhoria: live.pontoMelhoria
-                    };
-                    Object.entries(campos).forEach(([id, valor]) => {
-                        document.getElementById(id).value = valor == null ? "" : valor;
-                    });
-                    jogoSelecionado = { nome: live.nomeJogo };
-                    notaInput.value = live.notaAvaliacao;
-                    notaEl.textContent = notasTexto[live.notaAvaliacao] || "";
-                    iluminar(Number(live.notaAvaliacao));
-                    document.getElementById("horaTermino").dispatchEvent(new Event("change"));
-                } catch (erro) {
-                    window.alert(erro.message);
-                    botaoSalvar.disabled = true;
-                    return;
-                }
-
-                botaoSalvar.disabled = false;
-                botaoSalvar.textContent = "Salvar alterações";
-            }
-
             document.getElementById('formCadastroLive').addEventListener('submit', async e => {
                 e.preventDefault();
                 if (!notaInput.value)
@@ -564,9 +505,41 @@
                 // campos opcionais em branco viram 0 (a API exige inteiro não negativo)
                 const inteiro = id => valor(id) === '' ? 0 : Number(valor(id));
 
+                function resolverCategoriaEnvio(nomeJogo) {
+                    if (jogoSelecionado && jogoSelecionado.generos) {
+                        const limpa = String(jogoSelecionado.generos)
+                            .replace(/^[\s\[\]'"]+|[\s\[\]'"]+$/g, '')
+                            .split(',')
+                            .map(item => item.replace(/[\[\]'"]/g, '').trim())
+                            .filter(Boolean)
+                            .slice(0, 3)
+                            .join(', ');
+                        if (limpa) return limpa.slice(0, 100);
+                    }
+                    const chave = String(nomeJogo || '').trim().toLowerCase();
+                    const sugestaoExata = sugestoesAtuais.find(
+                        j => String(j.nome || '').trim().toLowerCase() === chave && j.generos
+                    );
+                    if (sugestaoExata) {
+                        const limpaSug = String(sugestaoExata.generos)
+                            .replace(/^[\s\[\]'"]+|[\s\[\]'"]+$/g, '')
+                            .split(',')
+                            .map(item => item.replace(/[\[\]'"]/g, '').trim())
+                            .filter(Boolean)
+                            .slice(0, 3)
+                            .join(', ');
+                        if (limpaSug) return limpaSug.slice(0, 100);
+                    }
+                    if (liveEmEdicao && liveEmEdicao.categoria) {
+                        return String(liveEmEdicao.categoria).trim().slice(0, 100);
+                    }
+                    return 'Indie';
+                }
+
+                const nomeJogoEnvio = obterNomeJogoSelecionado();
                 const dados = {
-                    nomeJogo: obterNomeJogoSelecionado(),
-                    categoria: valor('categoria'),
+                    nomeJogo: nomeJogoEnvio,
+                    categoria: resolverCategoriaEnvio(nomeJogoEnvio),
                     tituloLive: valor('tituloLive'),
                     descricao: valor('descricao'),
                     dataLive: valor('dataLive'),
@@ -582,8 +555,9 @@
                     pontoMelhoria: valor('pontoMelhoria')
                 };
 
-                botaoSalvar.disabled = true;
-                botaoSalvar.textContent = idLiveEdicao ? 'Salvando alterações...' : 'Salvando...';
+                const botao = document.querySelector('.btn-salvar-final');
+                botao.disabled = true;
+                botao.textContent = idLiveEdicao ? 'Atualizando...' : 'Salvando...';
 
                 try {
                     if (idLiveEdicao) {
@@ -596,24 +570,76 @@
                         const destinoOrigin = window.location.origin && window.location.origin !== 'null'
                             ? window.location.origin
                             : '*';
-                        window.parent.postMessage({
-                            tipo: idLiveEdicao ? 'live-atualizada' : 'live-cadastrada'
-                        }, destinoOrigin);
+                        window.parent.postMessage(
+                            { tipo: idLiveEdicao ? 'live-atualizada' : 'live-cadastrada', idLive: idLiveEdicao || null },
+                            destinoOrigin
+                        );
                     } else {
                         window.location.href = './selecionarLive.html';
                     }
                 } catch (erro) {
                     alert(erro.message);
-                    botaoSalvar.disabled = false;
-                    botaoSalvar.textContent = idLiveEdicao ? 'Salvar alterações' : 'Salvar Live';
+                    botao.disabled = false;
+                    botao.textContent = idLiveEdicao ? 'Salvar Alterações' : 'Salvar Live';
                 }
             });
 
+            function aplicarModoEdicao(live) {
+                liveEmEdicao = live;
+                document.getElementById('jogo').value = live.nomeJogo || '';
+                jogoSelecionado = {
+                    idJogo: null,
+                    nome: live.nomeJogo || '',
+                    generos: null,
+                    tags: null
+                };
+                document.getElementById('tituloLive').value = live.tituloLive || '';
+                document.getElementById('descricao').value = live.descricao || '';
+                document.getElementById('dataLive').value = String(live.dataLive || '').slice(0, 10);
+                document.getElementById('horaInicio').value = String(live.horaInicio || '').slice(0, 5);
+                document.getElementById('horaTermino').value = String(live.horaTermino || '').slice(0, 5);
+                atualizarDuracao();
+
+                document.getElementById('mediaEspectadores').value = live.mediaEspectadores ?? '';
+                document.getElementById('picoEspectadores').value = live.picoEspectadores ?? '';
+                document.getElementById('visualizacoes').value = live.visualizacoesTotais ?? '';
+                document.getElementById('novosSeguidores').value = live.novosSeguidores ?? '';
+
+                const nota = Number(live.notaAvaliacao) || 0;
+                if (nota >= 1 && nota <= 5) {
+                    notaInput.value = String(nota);
+                    notaEl.textContent = notasTexto[nota] || 'Clique para avaliar';
+                    iluminar(nota);
+                }
+                document.getElementById('engajamentoChat').value = live.engajamentoChat || '';
+                document.getElementById('pontoAlto').value = live.pontoAlto || '';
+                document.getElementById('pontoMelhoria').value = live.pontoMelhoria || '';
+            }
+
+            async function inicializarModoEdicao() {
+                if (!idLiveEdicao) return;
+                document.title = 'Editar Live | IndieLens';
+                const headerH1 = document.querySelector('.cadastro-header h1');
+                const headerP = document.querySelector('.cadastro-header p');
+                const btnSalvar = document.querySelector('.btn-salvar-final');
+                if (headerH1) headerH1.textContent = 'Editar Live';
+                if (headerP) headerP.textContent = 'Atualize as informações e métricas da sua transmissão.';
+                if (btnSalvar) btnSalvar.textContent = 'Salvar Alterações';
+
+                try {
+                    const live = await LivesAPI.buscarPorId(idLiveEdicao);
+                    aplicarModoEdicao(live);
+                } catch (erro) {
+                    alert(erro.message || 'Não foi possível carregar os dados da live para edição.');
+                }
+            }
+
             atualizarStepper();
             configurarAutocompleteJogo();
-            carregarLiveParaEdicao();
+            document.addEventListener('DOMContentLoaded', inicializarModoEdicao);
         </script>
 
+        <script src="/js/logUsuario.js"></script>
         <script src="./JS/global.js"></script>
     </body>
 </html>

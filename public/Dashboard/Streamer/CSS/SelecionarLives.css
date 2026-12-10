@@ -353,6 +353,15 @@ body {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.card-live:hover,
+.card-live:focus-visible {
+    border-color: var(--roxo-primario);
+    transform: translateY(-2px);
+    outline: none;
 }
 
 .card-live-conteudo {
@@ -396,6 +405,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 8px;
 }
 
 .topo-info h3 {
@@ -404,12 +414,43 @@ body {
     color: var(--texto-branco);
 }
 
-.btn-opcoes {
-    background: transparent;
-    border: none;
+.acoes-live {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-acao-live {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--borda-suave);
+    background-color: var(--fundo-conteudo);
     color: var(--texto-cinza);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.btn-acao-live.btn-editar-live:hover {
+    border-color: var(--roxo-primario);
+    color: var(--roxo-primario);
+    background-color: rgba(151, 73, 224, 0.12);
+}
+
+.btn-acao-live.btn-remover-live:hover {
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+    background-color: rgba(255, 107, 107, 0.12);
+}
+
+.btn-acao-live:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .card-acoes {

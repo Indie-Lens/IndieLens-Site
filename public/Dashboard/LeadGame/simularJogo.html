@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>IndieLens - Protótipos</title>
+    <title>Criador de Simulações | IndieLens</title>
 
     <link rel="stylesheet" href="../../components/sidebar.css">
     <link rel="stylesheet" href="../Streamer/CSS/CompararJogo.css">
@@ -21,6 +21,10 @@
         <main class="conteudo">
 
             <div class="conteudo-topo">
+                <div class="conteudo-topo-texto">
+                    <h1>Criador de simulações</h1>
+                    <p class="conteudo-subtitulo">Utilize nosso simulador de jogos para planejar seus próximos lançamentos!</p>
+                </div>
                 <button class="btn-cadastrar" id="btnCadastrar" type="button">
                     Simular Jogo +
                 </button>
@@ -44,54 +48,74 @@
 
             <h2 id="modalTitulo"> Jogo</h2>
 
-            <label>
-                Nome
-                <input 
-                    name="nome"
-                    placeholder="Ex: Hollow Knight"
-                    required>
-            </label>
+            <div class="modal-linha-campos">
+                <label class="campo-nome">
+                    Nome
+                    <input 
+                        name="nome"
+                        placeholder="Ex: Hollow Knight"
+                        required>
+                </label>
 
-            <label>
-                Preço
-                <input
-                    type="number"
-                    name="preco"
-                    placeholder="Ex: 49.90"
-                    min="0"
-                    step="0.01"
-                    required
-                >
-            </label>
+                <label>
+                    Preço
+                    <input
+                        type="number"
+                        name="preco"
+                        placeholder="Ex: 49.90"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+                </label>
 
-            <label>
-                Data
-                <input
-                    type="date"
-                    name="data"
-                    required
-                >
-            </label>
+                <label>
+                    Data
+                    <input
+                        type="date"
+                        name="data"
+                        required
+                    >
+                </label>
+            </div>
 
-            <label>
-                Tag
-                <input
-                    type="text"
-                    name="tag"
-                    placeholder="Ex: Multiplayer, Indie, RPG"
-                    required
-                >
-            </label>
+            <div class="modal-linha-seletores">
+                <div class="campo-seletor">
+                    <span class="campo-seletor-titulo">Tags</span>
+                    <div class="seletor-card" id="seletorTagCard">
+                        <div class="seletor-selecionados" id="tagSelecionados"></div>
+                        <input
+                            type="text"
+                            class="seletor-busca"
+                            id="tagBuscaInput"
+                            placeholder="Digite para buscar tags na base..."
+                            autocomplete="off"
+                        >
+                        <div class="seletor-lista-titulo" id="tagListaTitulo">Tags mais populares</div>
+                        <div class="seletor-lista" id="tagSugestoes"></div>
+                        <p class="seletor-aviso" id="tagAviso" hidden></p>
+                        <input type="hidden" name="tag" id="tagValorOculto">
+                    </div>
+                </div>
 
-            <label>
-                Gênero
-                <input
-                    type="text"
-                    name="genero"
-                    placeholder="Ex: Aventura, Terror, RPG"
-                    required
-                >
-            </label>
+                <div class="campo-seletor">
+                    <span class="campo-seletor-titulo">Gêneros</span>
+                    <div class="seletor-card" id="seletorGeneroCard">
+                        <div class="seletor-selecionados" id="generoSelecionados"></div>
+                        <input
+                            type="text"
+                            class="seletor-busca"
+                            id="generoBuscaInput"
+                            placeholder="Digite para buscar gêneros na base..."
+                            autocomplete="off"
+                        >
+                        <div class="seletor-lista-titulo" id="generoListaTitulo">Gêneros mais populares</div>
+                        <div class="seletor-lista" id="generoSugestoes"></div>
+                        <p class="seletor-aviso" id="generoAviso" hidden></p>
+                        <input type="hidden" name="genero" id="generoValorOculto">
+                    </div>
+                </div>
+            </div>
 
             <div class="modal-acoes">
 
@@ -178,37 +202,20 @@
 
         </section>
 
-        <!-- JOGOS SEMELHANTES -->
-
-        <section class="jogos-parecidos">
-
-            <div class="parecidos-titulo">
-
-                <div>
-                    <h3>Jogos semelhantes</h3>
-                    <p>Referências para o seu próximo projeto</p>
-                </div>
-
-                <span class="parecidos-contador" id="quantidadeJogos">
-                    0 jogos
-                </span>
-
-            </div>
-
-            <div class="parecidos-lista" id="listaJogosParecidos">
-            </div>
-
-        </section>
-
         <div class="analise-rodape">
 
-           
+            <button
+                type="button"
+                class="btn-cancelar"
+                id="fecharAnaliseRodape">
+                Fechar
+            </button>
 
             <button
                 type="button"
                 class="btn-cadastrar"
-                id="fecharAnaliseRodape">
-                Fechar análise
+                id="btnRealizarComparacao">
+                Realizar comparação
             </button>
 
         </div>
@@ -217,6 +224,7 @@
 
 </div>
     <script src="../LeadGame/JS/simularJogo.js"></script>
+    <script src="/js/logUsuario.js"></script>
     <script src="../../components/dashboard-sidebar.js"></script>
 
     <script>
@@ -229,6 +237,10 @@
             })
             .then((data) => {
                 document.getElementById("sidebar").innerHTML = data;
+
+                if (typeof window.atualizarUsuarioSidebar === "function") {
+                    window.atualizarUsuarioSidebar(document.getElementById("sidebar"));
+                }
 
                 if (typeof inicializarFuturosLancamentos === "function") {
                     inicializarFuturosLancamentos(document.getElementById("sidebar"));

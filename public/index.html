@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Indie Lens - Home</title>
+        <title>Home | IndieLens</title>
         <link rel="stylesheet" href="./css/landingPage.css" />
         <link rel="stylesheet" href="./components/FuturosLancamentos.css" />
         <link
@@ -26,11 +26,11 @@
                     </li>
 
                     <li>
-                        <a href="#jogosPopu"> Jogos<br />populares </a>
+                        <a href="#jogosPopu"> Jogos <br />populares </a>
                     </li>
 
                     <li>
-                        <a href="#generoPopu"> Gêneros<br />populares </a>
+                        <a href="#generoPopu"> Gêneros <br />populares </a>
                     </li>
 
                     <li>
@@ -43,7 +43,7 @@
                 </ul>
 
                 <div class="nav-btnLogin">
-                    <a href="login.html" class="btn-entrar">
+                    <a href="login.html" class="btn-entrar" id="btnAuthNav">
                         <span>Entrar</span>
                     </a>
                 </div>
@@ -70,12 +70,12 @@
                     <div class="header-para">
                         <p>
                             UM LUGAR QUE REÚNE OS JOGOS MAIS <br> PROCURADOS E BEM
-                            AVALIDADOS PARA VOCÊ <br>ARRASAR NAS TRANSMISSÕES
+                            AVALIDADOS PARA VOCÊ <br> ARRASAR NAS TRANSMISSÕES
                         </p>
                     </div>
 
                     <div class="header-DivBtn">
-                        <button class="header-btn">
+                        <button class="header-btn" type="button" id="btnConferirJogos">
                             <span>Conferir Jogos</span>
                         </button>
                     </div>
@@ -123,7 +123,7 @@
                 <h2 class="generos-titulo">Ver jogos por gêneros</h2>
 
                 <div class="generos-Cards">
-                    <a href="#" class="generos-Card">
+                    <a href="login.html" class="generos-Card">
                         <img
                             src="./assets/imgs/IconRpg2.png"
                             alt=""
@@ -136,7 +136,7 @@
                         </p>
                     </a>
 
-                    <a href="#" class="generos-Card">
+                    <a href="login.html" class="generos-Card">
                         <img
                             src="./assets/imgs/IconRogue2.png"
                             alt=""
@@ -149,7 +149,7 @@
                         </p>
                     </a>
 
-                    <a href="#" class="generos-Card">
+                    <a href="login.html" class="generos-Card">
                         <img
                             src="./assets/imgs/IconSimu2.png"
                             alt=""
@@ -162,7 +162,7 @@
                         </p>
                     </a>
 
-                    <a href="#" class="generos-Card">
+                    <a href="login.html" class="generos-Card">
                         <img
                             src="./assets/imgs/IconAcao2.png"
                             alt=""
@@ -175,7 +175,7 @@
                         </p>
                     </a>
 
-                    <a href="#" class="generos-Card">
+                    <a href="login.html" class="generos-Card">
                         <img
                             src="./assets/imgs/IconFps2.png"
                             alt=""
@@ -358,23 +358,54 @@
                     return lista.length > 0 ? lista.join(", ") : "Indie";
                 }
 
-                function formatarPlataformas(jogo) {
-                    const plataformas = [];
-                    if (Number(jogo.suporteWindows) === 1) plataformas.push("Windows");
-                    if (Number(jogo.suporteMac) === 1) plataformas.push("macOS");
-                    if (Number(jogo.suporteLinux) === 1) plataformas.push("Linux");
-                    return plataformas.length > 0 ? plataformas.join(" / ") : "PC";
+                function obterDestinoDashboard() {
+                    try {
+                        const idUsuario = String(
+                            sessionStorage.getItem("ID_USUARIO") || ""
+                        ).trim();
+                        if (!idUsuario) return null;
+
+                        const perfil = String(
+                            sessionStorage.getItem("PERFIL_USUARIO") || ""
+                        )
+                            .trim()
+                            .toUpperCase();
+
+                        if (perfil === "LEAD" || perfil === "2" || perfil === "3") {
+                            return "Dashboard/LeadGame/dashPrincipalLead.html";
+                        }
+                        return "Dashboard/Streamer/DashboardGeral.html";
+                    } catch (erro) {
+                        return null;
+                    }
                 }
 
-                function usuarioAutenticado() {
-                    try {
-                        return Boolean(
-                            sessionStorage.getItem("ID_USUARIO") ||
-                            sessionStorage.getItem("ID_STREAMER")
-                        );
-                    } catch (erro) {
-                        return false;
+                function atualizarBotaoAuth() {
+                    const btnAuth = document.getElementById("btnAuthNav");
+                    if (!btnAuth) return;
+
+                    const destinoDashboard = obterDestinoDashboard();
+                    const textoSpan = btnAuth.querySelector("span");
+
+                    if (destinoDashboard) {
+                        btnAuth.href = destinoDashboard;
+                        if (textoSpan) textoSpan.textContent = "Conta";
+                    } else {
+                        btnAuth.href = "login.html";
+                        if (textoSpan) textoSpan.textContent = "Entrar";
                     }
+                }
+
+                function inicializarScrollConferirJogos() {
+                    const btnConferir = document.getElementById("btnConferirJogos");
+                    if (!btnConferir) return;
+
+                    btnConferir.addEventListener("click", function () {
+                        const sessaoPopulares = document.getElementById("jogosPopu");
+                        if (sessaoPopulares) {
+                            sessaoPopulares.scrollIntoView({ behavior: "smooth" });
+                        }
+                    });
                 }
 
                 function renderizarMensagemPopulares(container, texto) {
@@ -405,25 +436,24 @@
                             const generosEscapados = escaparHtml(
                                 formatarGeneros(jogo.generos)
                             );
-                            const plataformasEscapadas = escaparHtml(
-                                formatarPlataformas(jogo)
-                            );
                             const imgUrl = escaparHtml(
                                 normalizarUrlImagem(jogo.imagem)
                             );
                             const linkPublico = `pagJogo.html?id=${idJogo}&jogo=${nomeEncoded}`;
-                            const linkInteresse = `Dashboard/Streamer/pagJogo.html?id=${idJogo}&jogo=${nomeEncoded}`;
 
                             return `
-                                <div class="div-Card">
+                                <div
+                                    class="div-Card"
+                                    data-href="${escaparHtml(linkPublico)}"
+                                    role="link"
+                                    tabindex="0"
+                                >
                                     <div class="card-Ranq">
                                         <span>#${index + 1}</span>
                                     </div>
 
                                     <div class="card-img">
-                                        <a href="${linkPublico}">
-                                            <img src="${imgUrl}" alt="${nomeEscapado}" />
-                                        </a>
+                                        <img src="${imgUrl}" alt="${nomeEscapado}" />
                                     </div>
 
                                     <div class="card-InfoBase">
@@ -431,17 +461,12 @@
                                         <span>${generosEscapados}</span>
                                     </div>
 
-                                    <div class="card-Plataformas">
-                                        <span>${plataformasEscapadas}</span>
-                                    </div>
-
                                     <div class="card-DivBtn">
                                         <button
                                             class="card-Btn"
                                             type="button"
-                                            data-destino="${escaparHtml(linkInteresse)}"
                                         >
-                                            <span>LISTA DE INTERESSE</span>
+                                            <span>SAIBA MAIS</span>
                                         </button>
                                     </div>
                                 </div>
@@ -457,14 +482,21 @@
                         });
                     });
 
-                    container.querySelectorAll(".card-Btn").forEach((botao) => {
-                        botao.addEventListener("click", function () {
-                            if (usuarioAutenticado()) {
-                                window.location.href =
-                                    botao.dataset.destino ||
-                                    "Dashboard/Streamer/pagJogo.html";
-                            } else {
-                                window.location.href = "login.html";
+                    container.querySelectorAll(".div-Card[data-href]").forEach((card) => {
+                        card.addEventListener("click", function () {
+                            const destino = card.dataset.href;
+                            if (destino) {
+                                window.location.href = destino;
+                            }
+                        });
+
+                        card.addEventListener("keydown", function (event) {
+                            if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                const destino = card.dataset.href;
+                                if (destino) {
+                                    window.location.href = destino;
+                                }
                             }
                         });
                     });
@@ -499,10 +531,18 @@
                     }
                 }
 
-                if (document.readyState === "loading") {
-                    document.addEventListener("DOMContentLoaded", carregarJogosPopulares);
-                } else {
+                function inicializarHome() {
+                    atualizarBotaoAuth();
+                    inicializarScrollConferirJogos();
                     carregarJogosPopulares();
+                }
+
+                window.addEventListener("pageshow", atualizarBotaoAuth);
+
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", inicializarHome);
+                } else {
+                    inicializarHome();
                 }
             })();
 
@@ -525,6 +565,7 @@
                 .catch((erro) => console.log(erro));
         </script>
 
+        <script src="/js/logUsuario.js"></script>
         <script src="./components/FuturosLancamentos.js"></script>
     </body>
 </html>

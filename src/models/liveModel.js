@@ -234,8 +234,8 @@ async function resolverIdStreamer(idStreamer, idUsuario) {
     );
     if (usuarios && usuarios[0] && String(usuarios[0].tipoUsuario || "").toUpperCase() === "STREAMER") {
         const resInsercao = await database.executar(
-            "INSERT INTO streamer (id_usuario, nickname) VALUES (?, ?);",
-            [idUsuarioBusca, usuarios[0].nome || null]
+            "INSERT INTO streamer (id_usuario) VALUES (?);",
+            [idUsuarioBusca]
         );
         if (resInsercao && resInsercao.insertId) {
             return Number(resInsercao.insertId);

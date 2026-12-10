@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explorar Jogos | INDIE LENS</title>
+    <title>Explorar Jogos | IndieLens</title>
     <link rel="stylesheet" href="../../components/sidebar.css">
     <link rel="stylesheet" href="./CSS/explorarJogos.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,11 +21,6 @@
                     <div>
                         <p>Descubra jogos indie com potencial para suas transmissões.</p>
                     </div>
-                    <div class="acoes-usuario">
-                        <button class="btn-notificacao" aria-label="Notificações" onclick="abrirNotificacoes()">
-                            <i class="fa-regular fa-bell"></i>
-                        </button>
-                    </div>
                 </div>
 
                 <div class="cartao">
@@ -37,7 +32,7 @@
                             </div>
                             <div class="select-grupo">
                                 <select id="filtroOrdem">
-                                    <option value="viewers">Maior avg. viewers</option>
+                                    <option value="viewers">Maior CCU médio</option>
                                     <option value="avaliacao">Melhor avaliados</option>
                                     <option value="recentes">Lançamentos recentes</option>
                                     <option value="horas">Mais horas jogadas</option>
@@ -180,8 +175,7 @@
                 const descricao = escaparHtml(jogo.descricao || "Sem descrição disponível.");
                 const imagemSegura = escaparHtml(resolverImagem(jogo.imagem));
                 const avaliacao = Math.round(Number(jogo.avaliacaoPct) || 0) + "%";
-                const avgViewers = formatarCompacto(jogo.avgViewers);
-                const horasMedianas = Math.round(Number(jogo.horasMedianas) || 0) + "h";
+                const horasMedias = Number(((Number(jogo.horasMedias ?? jogo.horasMedianas) || 0) / 1000).toFixed(1)).toLocaleString("pt-BR") + "h";
                 const ccuMedio = formatarCompacto(jogo.ccuMedio);
                 const emAltaHtml = Number(jogo.emAlta) === 1 ? '<span class="badge-alta">↑ Em alta</span>' : "";
                 const slug = gerarSlug(jogo.nome);
@@ -203,12 +197,8 @@
                         '</div>' +
                         '<div class="card-metricas">' +
                             '<div class="card-stat">' +
-                                '<span class="card-stat-label">Avg. viewers</span>' +
-                                '<span class="card-stat-valor verde">' + avgViewers + '</span>' +
-                            '</div>' +
-                            '<div class="card-stat">' +
-                                '<span class="card-stat-label">Horas median.</span>' +
-                                '<span class="card-stat-valor">' + horasMedianas + '</span>' +
+                                '<span class="card-stat-label">Horas médias</span>' +
+                                '<span class="card-stat-valor">' + horasMedias + '</span>' +
                             '</div>' +
                             '<div class="card-stat">' +
                                 '<span class="card-stat-label">CCU médio</span>' +
@@ -364,6 +354,7 @@
             .then(data => { document.getElementById("sidebar").innerHTML = data; })
             .catch(erro => console.log(erro));
     </script>
+    <script src="/js/logUsuario.js"></script>
     <script src="./JS/global.js"></script>
 </body>
 

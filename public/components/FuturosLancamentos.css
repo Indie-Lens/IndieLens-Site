@@ -231,17 +231,88 @@
     color: #f5f5f5;
     text-shadow: 1px 1px #111;
 }
-@media (max-width: 650px) {
+@media (min-width: 1500px) {
+    .fl-cabecalho {
+        width: 100%;
+        max-width: 1240px;
+        margin: 20px auto 24px;
+        padding-left: 0;
+        justify-content: flex-start;
+    }
+
+    .fl-painel {
+        max-width: 1240px;
+        min-height: 440px;
+    }
+
+    .fl-dia {
+        height: 54px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 1080px) {
+    .fl-cabecalho {
+        width: 100%;
+        height: auto;
+        padding: 0 28px;
+        justify-content: flex-start;
+    }
+
+    .fl-painel {
+        margin: 0 24px;
+    }
+}
+
+@media (max-width: 768px) {
+    .fl-cabecalho {
+        padding: 0 18px;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .fl-cabecalho p {
+        font-size: 16px;
+    }
+
     .fl-painel {
         grid-template-columns: 1fr;
+        margin: 0 14px;
     }
+
     .fl-calendario {
         padding: 16px;
     }
+
     .fl-dia {
-        height: 38px;
+        height: 40px;
     }
+
     .fl-lista {
         padding: 20px 14px;
+    }
+}
+
+@media (max-width: 420px) {
+    .fl-cabecalho h2 {
+        font-size: 17px;
+        padding: 8px 18px 8px 22px;
+    }
+
+    .fl-cabecalho p {
+        font-size: 14px;
+    }
+
+    .fl-painel {
+        margin: 0 10px;
+    }
+
+    .fl-jogo {
+        grid-template-columns: 46px minmax(0, 1fr) 74px;
+    }
+
+    .fl-nome-jogo {
+        font-size: 13px;
+        padding: 5px;
     }
 }

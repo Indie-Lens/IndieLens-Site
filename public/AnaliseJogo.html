@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>IndieLens - Análise de Jogo</title>
+    <title>Análise de Jogo | IndieLens</title>
 
     <link rel="stylesheet" href="css/AnaliseJogo.css">
 
@@ -108,10 +108,10 @@
                     <h3>Preço vs Mercado</h3>
 
                     <div class="kpi-valor">
-                        <strong>R$ 34,99</strong>
+                        <strong>U$ 34,99</strong>
                     </div>
 
-                    <span class="kpi-legenda">+R$ 10 vs. média</span>
+                    <span class="kpi-legenda">+U$ 10 vs. média</span>
                 </div>
 
             </section>
@@ -343,7 +343,7 @@
                                 const preco = contexto.raw.x;
                                 const avaliacao = contexto.raw.y;
 
-                                return "R$ " + preco.toFixed(2).replace(".", ",")
+                                return "U$ " + preco.toFixed(2).replace(".", ",")
                                     + " | " + avaliacao + "% positivas";
 
                             }

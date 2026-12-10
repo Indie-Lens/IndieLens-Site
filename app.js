@@ -23,6 +23,7 @@ var avaliacaoRouter = require("./src/routes/avaliacoes");
 var simularJogoRouter = require("./src/routes/simularJogo");
 var notificacaoRouter = require("./src/routes/notificacoes");
 var jogoRouter = require("./src/routes/jogos");
+var logRouter = require("./src/routes/logs");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -44,6 +45,7 @@ app.use("/avaliacoes", avaliacaoRouter);
 app.use("/simularJogo", simularJogoRouter);
 app.use("/notificacoes", notificacaoRouter);
 app.use("/jogos", jogoRouter);
+app.use("/logs", logRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

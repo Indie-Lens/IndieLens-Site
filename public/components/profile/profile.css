@@ -27,6 +27,9 @@
 .small-title{display:flex;align-items:center;gap:6px}.small-title>svg{width:15px;height:15px;color:#b995e2;stroke-width:1.9;flex:none}
 
 .profile-shell.leadgame-shell{display:block}
-.profile-shell.leadgame-shell .profile-main{width:calc(100% - 260px);max-width:1120px;margin:0 0 0 260px}
-@media(max-width:768px){.profile-shell.leadgame-shell .profile-main{width:calc(100% - 220px);margin-left:220px;padding:22px 16px}}
-@media(max-width:480px){.profile-shell.leadgame-shell .profile-main{width:calc(100% - 180px);margin-left:180px;padding:18px 11px}}
+.profile-shell.leadgame-shell .profile-main{width:calc(100% - 260px);max-width:none;margin:0 0 0 260px;padding:32px clamp(24px,4vw,60px) 56px}
+.profile-shell.leadgame-shell .profile-main>*{max-width:1280px;margin-inline:auto}
+@media(min-width:1500px){.profile-shell.leadgame-shell .profile-main>*{max-width:1400px}}
+@media(max-width:1024px){.profile-shell.leadgame-shell .profile-main{padding:26px 22px 44px}.profile-shell.leadgame-shell .profile-grid,.profile-shell.leadgame-shell .preferences-grid,.profile-shell.leadgame-shell .developer .preferences-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.profile-shell.leadgame-shell .profile-main{width:100%;margin-left:0;padding:70px 16px 36px}}
+@media(max-width:480px){.profile-shell.leadgame-shell .profile-main{width:100%;margin-left:0;padding:66px 12px 28px}.profile-shell.leadgame-shell .profile-header h1{font-size:21px}}

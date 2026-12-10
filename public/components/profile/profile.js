@@ -61,7 +61,6 @@ function sincronizarSessao(perfil) {
     if (perfil.email !== undefined && perfil.email !== null) sessionStorage.setItem('EMAIL_USUARIO', perfil.email);
     if (perfil.nomeTwitch) sessionStorage.setItem('TWITCH_STREAMER', perfil.nomeTwitch);
     if (perfil.urlCanal) sessionStorage.setItem('URL_CANAL_STREAMER', perfil.urlCanal);
-    if (perfil.nickname) sessionStorage.setItem('NICKNAME_STREAMER', perfil.nickname);
     if (perfil.nomeEstudio) sessionStorage.setItem('NOME_ESTUDIO', perfil.nomeEstudio);
     if (perfil.urlEstudio) sessionStorage.setItem('URL_ESTUDIO', perfil.urlEstudio);
     if (perfil.tipoJogo) sessionStorage.setItem('TIPO_JOGO', perfil.tipoJogo);
@@ -114,7 +113,7 @@ function renderizarPerfil() {
                 <img class="game-cover" src="${escapeHtmlProfile(resolverCapaJogo(g.imagem))}" alt="${escapeHtmlProfile(g.nome)}" onerror="this.onerror=null;this.src='${CAPA_FALLBACK}';">
             </a>
         `).join('')
-        : `<span class="chip">Nenhum jogo curtido ou na lista de desejos. <a href="/Dashboard/Streamer/explorarJogos.html" style="color:#9cff00;margin-left:4px;">Explorar jogos</a></span>`;
+        : `<span class="chip">Nenhum jogo curtido ainda. <a href="/Dashboard/Streamer/explorarJogos.html" style="color:#9cff00;margin-left:4px;">Explorar jogos</a></span>`;
 
     const generosHtml = generos.length > 0
         ? generos.map((g) => `<span class="chip">${escapeHtmlProfile(g)}</span>`).join('')
