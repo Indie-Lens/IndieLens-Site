@@ -79,6 +79,7 @@ const opcoes = {
                     type: "object",
                     properties: {
                         id: { type: "integer", example: 12 },
+                        idSessao: { type: "integer", nullable: true, example: 45 },
                         tipoUsuario: { type: "string", enum: ["STREAMER", "LEAD"], example: "STREAMER" },
                         perfil: { type: "string", enum: ["STREAMER", "LEAD"], example: "STREAMER" },
                         nome: { type: "string", example: "Ana Silva" },
@@ -167,6 +168,30 @@ const opcoes = {
                         idStreamer: { type: "integer", example: 12 },
                         idJogo: { type: "integer", example: 456 },
                         notaPessoal: { type: "string", nullable: true, maxLength: 500 }
+                    }
+                },
+                LogUsuarioInput: {
+                    type: "object",
+                    required: ["idUsuario", "descricaoEvento"],
+                    properties: {
+                        idUsuario: { type: "integer", example: 12 },
+                        idSessao: { type: "integer", nullable: true, example: 45 },
+                        tipoEvento: { type: "string", maxLength: 50, example: "CLIQUE" },
+                        descricaoEvento: {
+                            type: "string",
+                            maxLength: 200,
+                            example: "Usuário clicou no botão \"Notificações\" na tela DashboardGeral"
+                        }
+                    }
+                },
+                LogUsuario: {
+                    type: "object",
+                    properties: {
+                        idLog: { type: "integer", example: 101 },
+                        idSessao: { type: "integer", example: 45 },
+                        idUsuario: { type: "integer", example: 12 },
+                        tipoEvento: { type: "string", example: "CLIQUE" },
+                        descricaoEvento: { type: "string", example: "Usuário clicou no botão \"Notificações\" na tela DashboardGeral" }
                     }
                 }
             }

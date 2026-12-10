@@ -244,6 +244,8 @@
             let requisicaoBuscaId = 0;
             let sugestoesAtuais = [];
             let indiceSugestaoAtiva = -1;
+            const idLiveEdicao = new URLSearchParams(window.location.search).get('id');
+            let liveEmEdicao = null;
 
             function obterNomeJogoSelecionado() {
                 return document.getElementById('jogo').value.trim();
@@ -504,7 +506,7 @@
 
                 const dados = {
                     nomeJogo: obterNomeJogoSelecionado(),
-                    categoria: null,
+                    categoria: liveEmEdicao ? (liveEmEdicao.categoria || null) : null,
                     tituloLive: valor('tituloLive'),
                     descricao: valor('descricao'),
                     dataLive: valor('dataLive'),
@@ -522,32 +524,91 @@
 
                 const botao = document.querySelector('.btn-salvar-final');
                 botao.disabled = true;
-                botao.textContent = 'Salvando...';
+                botao.textContent = idLiveEdicao ? 'Atualizando...' : 'Salvando...';
 
                 try {
-                    await LivesAPI.cadastrar(dados);
+                    if (idLiveEdicao) {
+                        await LivesAPI.atualizar(idLiveEdicao, dados);
+                    } else {
+                        await LivesAPI.cadastrar(dados);
+                    }
 
                     if (window.parent !== window) {
                         // aberto dentro do modal do histórico: avisa a página pai
                         const destinoOrigin = window.location.origin && window.location.origin !== 'null'
                             ? window.location.origin
                             : '*';
-                        window.parent.postMessage({ tipo: 'live-cadastrada' }, destinoOrigin);
+                        window.parent.postMessage(
+                            { tipo: idLiveEdicao ? 'live-atualizada' : 'live-cadastrada', idLive: idLiveEdicao || null },
+                            destinoOrigin
+                        );
                     } else {
                         window.location.href = './selecionarLive.html';
                     }
                 } catch (erro) {
                     alert(erro.message);
                     botao.disabled = false;
-                    botao.textContent = 'Salvar Live';
+                    botao.textContent = idLiveEdicao ? 'Salvar Alterações' : 'Salvar Live';
                 }
             });
 
+            function aplicarModoEdicao(live) {
+                liveEmEdicao = live;
+                document.getElementById('jogo').value = live.nomeJogo || '';
+                jogoSelecionado = {
+                    idJogo: null,
+                    nome: live.nomeJogo || '',
+                    generos: null,
+                    tags: null
+                };
+                document.getElementById('tituloLive').value = live.tituloLive || '';
+                document.getElementById('descricao').value = live.descricao || '';
+                document.getElementById('dataLive').value = String(live.dataLive || '').slice(0, 10);
+                document.getElementById('horaInicio').value = String(live.horaInicio || '').slice(0, 5);
+                document.getElementById('horaTermino').value = String(live.horaTermino || '').slice(0, 5);
+                atualizarDuracao();
+
+                document.getElementById('mediaEspectadores').value = live.mediaEspectadores ?? '';
+                document.getElementById('picoEspectadores').value = live.picoEspectadores ?? '';
+                document.getElementById('visualizacoes').value = live.visualizacoesTotais ?? '';
+                document.getElementById('novosSeguidores').value = live.novosSeguidores ?? '';
+
+                const nota = Number(live.notaAvaliacao) || 0;
+                if (nota >= 1 && nota <= 5) {
+                    notaInput.value = String(nota);
+                    notaEl.textContent = notasTexto[nota] || 'Clique para avaliar';
+                    iluminar(nota);
+                }
+                document.getElementById('engajamentoChat').value = live.engajamentoChat || '';
+                document.getElementById('pontoAlto').value = live.pontoAlto || '';
+                document.getElementById('pontoMelhoria').value = live.pontoMelhoria || '';
+            }
+
+            async function inicializarModoEdicao() {
+                if (!idLiveEdicao) return;
+                document.title = 'Editar Live | IndieLens';
+                const headerH1 = document.querySelector('.cadastro-header h1');
+                const headerP = document.querySelector('.cadastro-header p');
+                const btnSalvar = document.querySelector('.btn-salvar-final');
+                if (headerH1) headerH1.textContent = 'Editar Live';
+                if (headerP) headerP.textContent = 'Atualize as informações e métricas da sua transmissão.';
+                if (btnSalvar) btnSalvar.textContent = 'Salvar Alterações';
+
+                try {
+                    const live = await LivesAPI.buscarPorId(idLiveEdicao);
+                    aplicarModoEdicao(live);
+                } catch (erro) {
+                    alert(erro.message || 'Não foi possível carregar os dados da live para edição.');
+                }
+            }
+
             atualizarStepper();
             configurarAutocompleteJogo();
+            document.addEventListener('DOMContentLoaded', inicializarModoEdicao);
         </script>
 
         <script src="./JS/lives.js"></script>
+        <script src="/js/logUsuario.js"></script>
         <script src="./JS/global.js"></script>
     </body>
 </html>

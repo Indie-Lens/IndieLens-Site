@@ -21,6 +21,7 @@ function normalizarPerfilLogin(valor) {
 function salvarSessaoUsuario(json, tipoUsuario) {
     const chavesLimpar = [
         "ID_USUARIO",
+        "ID_SESSAO",
         "NOME_USUARIO",
         "EMAIL_USUARIO",
         "PERFIL_USUARIO",
@@ -38,6 +39,7 @@ function salvarSessaoUsuario(json, tipoUsuario) {
     });
 
     sessionStorage.ID_USUARIO = String(json.id);
+    if (json.idSessao) sessionStorage.ID_SESSAO = String(json.idSessao);
     sessionStorage.NOME_USUARIO = json.nome || "";
     sessionStorage.EMAIL_USUARIO = json.email || "";
     sessionStorage.PERFIL_USUARIO = tipoUsuario;
