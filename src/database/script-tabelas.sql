@@ -367,8 +367,8 @@ VALUES (
     1,
     1,
     'JOGO_NOVO',
-    'Novo jogo disponível!',
-    'Um novo jogo foi adicionado à plataforma.');
+    'Jogos novos disponíveis!',
+    'Novos jogos foram adicionada à base de dados.');
 
 -- MARCANDO UMA NOTIFICAÇÃO COMO LIDA
 UPDATE notificacao
@@ -383,10 +383,6 @@ SELECT COUNT(*) AS total_notificacoes
 FROM notificacao
 WHERE id_usuario = 1
   AND lida = 0;
-  
--- APAGANDO TODAS AS NOTIFICAÇÕES DO USUÁRIO 
-DELETE FROM notificacao
-WHERE id_usuario = 1;
 
 -- CASO DE ALGUM BO
 -- DROP DATABASE indieLens;
