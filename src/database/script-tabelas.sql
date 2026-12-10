@@ -440,7 +440,7 @@ WHERE id_notificacao = 1
 -- SELECIONANDO QUANTIDADE DE NOTIFICACOES NAO LIDAS (USAR NO CONTADOR)
 SELECT COUNT(*) AS total_notificacoes
 FROM notificacao
-WHERE id_usuario = 1
+WHERE id_usuario = 2
   AND lida = 0;
 
 -- CASO DE ALGUM BO
