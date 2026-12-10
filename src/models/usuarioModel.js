@@ -20,6 +20,16 @@ function cadastrar(dados) {
             [idUsuario]
         );
 
+        await executarNaConexao(
+            `INSERT INTO notificacao (id_usuario, id_jogo, tipo, titulo, mensagem)
+             VALUES (?, NULL, 'INDIVIDUAL', ?, ?);`,
+            [
+                idUsuario,
+                "Bem vindo a Indie Lens!",
+                "Seja muito bem vindo a indieLens! agradecemos por criar sua conta!"
+            ]
+        );
+
         let idStreamer = null;
         let idCorporacao = null;
 
