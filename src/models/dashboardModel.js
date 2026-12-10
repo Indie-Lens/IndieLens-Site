@@ -161,7 +161,7 @@ async function obterCondicaoGenerosStreamer(idHistoricoAtual, idStreamer, idUsua
              JOIN jogo_detalhes d
                ON d.id_jogo = av.id_jogo AND d.id_historico = ?
              WHERE av.id_streamer = ?
-               AND (av.curtido = 1 OR av.lista_desejos = 1 OR av.ja_transmitido = 1)
+               AND (av.curtido = 1 OR av.ja_transmitido = 1)
                AND d.generos IS NOT NULL
                AND TRIM(d.generos) <> '';`,
             [idHistoricoAtual, idStreamerResolvido]
@@ -1131,7 +1131,6 @@ async function graficoPerfil(idStreamer, idUsuario) {
         LEFT JOIN jogo_auxiliar a
             ON a.id_jogo = av.id_jogo AND a.id_historico = ?
         WHERE av.curtido = 1
-           OR av.lista_desejos = 1
            OR av.ja_transmitido = 1;
     `;
 

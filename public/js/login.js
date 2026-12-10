@@ -26,7 +26,6 @@ function salvarSessaoUsuario(json, tipoUsuario) {
         "EMAIL_USUARIO",
         "PERFIL_USUARIO",
         "ID_STREAMER",
-        "NICKNAME_STREAMER",
         "TWITCH_STREAMER",
         "URL_CANAL_STREAMER",
         "ID_CORPORACAO",
@@ -45,7 +44,6 @@ function salvarSessaoUsuario(json, tipoUsuario) {
     sessionStorage.PERFIL_USUARIO = tipoUsuario;
 
     if (json.idStreamer) sessionStorage.ID_STREAMER = String(json.idStreamer);
-    if (json.nickname) sessionStorage.NICKNAME_STREAMER = json.nickname;
     if (json.nomeTwitch) sessionStorage.TWITCH_STREAMER = json.nomeTwitch;
     if (json.urlCanal) sessionStorage.URL_CANAL_STREAMER = json.urlCanal;
     if (json.idCorporacao) sessionStorage.ID_CORPORACAO = String(json.idCorporacao);
